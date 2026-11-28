@@ -1,11 +1,13 @@
 ﻿# Estructura Dakinis + desarrollo activo — 2026-11-27
 
-> **Naturaleza:** documento de **desarrollo activo** (inventario + restricciones arquitectónicas). 
-> **No** es la arquitectura definitiva del ecosistema. 
-> Conserva ~80–85 % del inventario; el foco del ciclo es **funcionalidad, integración y validación**. 
-> Canónicos: STATUS · SYSTEMS · OPERATIONS · SECURITY · inventario-d.
+> **Naturaleza:** documento de **desarrollo activo** (inventario + restricciones arquitectónicas).  
+> **No** es la arquitectura definitiva del ecosistema.  
+> Conserva ~80–85 % del inventario; el foco del ciclo es **funcionalidad, integración y validación**.  
+> Canónicos: STATUS · SYSTEMS · OPERATIONS · SECURITY · inventario-d.  
+> **Actualizado:** 2026-11-28 — consolidado desde `tmp/DEV-*.md`, `tmp/ux-dakinis-completo-*.md`, `B-residual-board`, checklist revalidación.
 
-**Worktree ops:** `D:\dakinis-systems-wt-ops` · **Orquestación:** `D:\dakinis-systems` · Org `dakinissystems` (~26 repos · 1 miembro)
+**Worktree ops:** `D:\dakinis-systems-wt-ops` · **Orquestación:** `D:\dakinis-systems` · Org `dakinissystems` (~26 repos · 1 miembro)  
+**Ops docs branch:** `docs/dev-001-006-cycle` @ `3083d178` (main protegido → PR)
 
 **Estados:** `[impl]` · `[partial]` · `[tested]` · `[verified]` · `[prop]` · `[blocked]` — no usar un solo semáforo para “todo el servicio”.
 
@@ -15,33 +17,46 @@
 
 ### 1. Objetivo del ciclo
 
-Completar un **recorrido funcional** Dakinis One + Hub Mi día con datos reales, de forma que Copérnico opere sin intervención continua. 
+Completar un **recorrido funcional** Dakinis One + Hub Mi día con datos reales, de forma que Copérnico opere sin intervención continua.  
 **No** cobro Stripe real (B6 ⏸) hasta cerrar verificaciones y walkthrough.
 
-**Foto 27 nov (tarde):** código DEV-002 + DEV-003 en `main` · login Hub `[verified]` · UX MD → spec funcional · siguiente = **DEV-005** (luego DEV-006, no antes).
+**Foto 28 nov:** DEV-002/003 en `main` · login Hub `[verified]` · walkthrough Copérnico → **go condicional** · **DEV-006C+006D desplegados** en prod · **siguiente = smoke humano** (`DEV-005-revalidacion-checklist.md`) + pregunta 18 → go formal.
 
 ### 2. Funcionalidades activas (fichas `tmp/DEV-*.md`)
 
-| ID | Funcionalidad | Producto | Estado | Repo / PRs |
-|----|---------------|----------|--------|------------|
-| DEV-001 | Estabilización seguridad (revoke, RBAC API, tenant, audit, UNIQUE SQL) | Platform/One | In Progress · live ⬜ | auth/core/billing/search |
-| DEV-002 | One operativo E2E (login→org→ubicación→staff→RBAC→ops→inventario→audit→onboarding) | One | **Code complete** | Core `#22`–`#25` · `a1e5b55` |
-| DEV-003 | Hub Mi día ops center + widgets inventario/ops + deep links + invite→One | Hub↔One | **Code complete** | Hub `#7`–`#11` · Internal `#5`–`#6` |
-| DEV-004 | Onboarding Landing→primera operación | One+Hub | Planned (tras go piloto) | core/hub/landing |
-| DEV-005 | Walkthrough humano + métricas + comprensión Hub↔One | Piloto | **Go condicional** · smoke humano residual | `DEV-005-revalidacion-checklist.md` |
-| DEV-006 | UX Functional Consistency | Hub+One | **In progress** | **006C live** Core `1ce1bda` · Internal `c9319f3` · Hub `ad8e77d` · 006B status=`open` · A/D/E/F diferidos | `DEV-006-ux-functional-consistency.md` |
+| ID | Funcionalidad | Producto | Estado | Evidencia / commits |
+|----|---------------|----------|--------|---------------------|
+| DEV-001 | Estabilización seguridad (revoke, RBAC API, tenant, audit, UNIQUE SQL) | Platform/One | **In progress** · código `[tested]` · live ⬜ | Auth #3+#4 · Core rbac/audit · Billing UNIQUE · Search tenant · `DEV-001-*.md` |
+| DEV-002 | One operativo E2E | One | **Code complete** | Core `#22`–`#25` (+ `#26`–`#31` fixes walkthrough) · `DEV-002-*.md` |
+| DEV-003 | Hub Mi día + widgets inventario/ops + deep links + invite→One | Hub↔One | **Code complete** | Hub `#7`–`#14` · Internal `#5`–`#7` · `DEV-003-*.md` |
+| DEV-004 | Onboarding Landing→primera operación | One+Hub | **Planned** (tras go piloto) · B10 `[partial]` | `DEV-004-*.md` |
+| DEV-005 | Walkthrough humano + métricas + comprensión Hub↔One | Piloto | **Go condicional** · smoke residual ⬜ | `DEV-005-walkthrough-piloto.md` · `DEV-005-intervenciones-log.md` · `DEV-005-revalidacion-checklist.md` · `DEV-005-preflight.md` |
+| DEV-006 | UX Functional Consistency | Hub+One | **In progress** — 006C+006D **código+deploy** · smoke ⬜ | Core `1ce1bda` · Internal `c9319f3` · Hub `ad8e77d`/`fa7cd85` · `DEV-006-*.md` |
+
+#### DEV-006 subtareas (desde ficha)
+
+| Slice | Resultado | Estado |
+|-------|-----------|--------|
+| 006A | Matriz roles × superficies | Diferido |
+| 006B | Severity ≠ status · filter open/ack · Info split | **Parcial** · Ack/Snooze UI **diferido** post go DEV-005 |
+| 006C | Live `stock.summary` / `order.summary` + last_update | **Código + deploy** · smoke humano ⬜ |
+| 006D | loading \| error \| empty \| ready en cards One | **Código + deploy** Hub `fa7cd85` · chunk prod `DashboardPage-BsQgrL7c.js` · smoke ⬜ |
+| 006E | Deep links allowlist + permiso | Diferido |
+| 006F | Tablet hospitality a11y | Diferido |
 
 ### Responsabilidad documental (evitar duplicar UX)
 
 | Documento | Contiene |
 |-----------|----------|
-| **Este MD** | Qué construimos · estados DEV · bloqueos · pruebas · siguiente tarea |
+| **Este MD** | Qué construimos · estados DEV · bloqueos · pruebas · siguiente tarea · catálogo §2 |
 | `tmp/ux-dakinis-completo-2026-11-27.md` | Superficies · rutas · nav · contratos UX · madurez Scaffold→User Accepted |
 | `tmp/DEV-*.md` | Comportamiento + aceptación de una ficha |
+| `tmp/B-residual-board.md` | Cola residual corta → remite aquí (§2 · §10 · §11.9) |
+| `tmp/B9` · `B10` · `B11` · `B-cond*` · `B-live-runbook` | Evidencias / checklists operador |
 
 **UX de referencia:** `tmp/ux-dakinis-completo-2026-11-27.md`  
 **Scope activo ciclo:** Hub Mi día + 2 widgets One.  
-**Criterios aceptación ciclo:** DEV-003 (código) · **DEV-005** (usuario) · DEV-006 (siguiente ciclo).
+**Criterios aceptación ciclo:** DEV-003 (código) · **DEV-005** (usuario / go formal) · DEV-006C/D (código listo; smoke con 005).
 
 ### 3. Bloqueos
 
@@ -49,24 +64,25 @@ Completar un **recorrido funcional** Dakinis One + Hub Mi día con datos reales,
 |---------|---------|--------|
 | ~~Hub login IdP → Core exchange~~ | — | Core `#21` OK |
 | ~~Hub `/api/hub/me/*` 401 / 502~~ | — | Hub `#7` · Internal `#5` · login OK |
-| ~~Hub sin sesión browser~~ | — | Piloto entró y vio Mi día `[verified]` |
-| Hub events/stream 503 | Canal live Notifications | No bloquea snapshot Mi día · P2 ES256 notifications |
-| Cond live 1/3/5/7 | DEV-001 | Operador + SQL Billing (§11.9) |
+| ~~Hub sin sesión browser~~ | — | Piloto Mi día `[verified]` 27-nov |
+| ~~Hub Inv 0 vs One stock (I-4/I-11)~~ código | Widget mentía | **006C** live summary en main+prod · ⬜ smoke ≈ Panel |
+| ~~Hub Ops vs comandas (I-5)~~ código | Conteo status legacy | Core `#29`/`#31` · Internal `#7` · **006C** `order.summary` · ⬜ smoke |
+| Smoke humano residual | Go formal DEV-005 | `DEV-005-revalidacion-checklist.md` |
+| Hub events/stream 503 | Canal live Notifications | No bloquea snapshot Mi día · P2 ES256 |
+| Cond live 1/3/5/7/8 | DEV-001 | Operador + SQL Billing (§11.9) |
 | `apps/akoenet` **NOGIT** | Riesgo perder cambios | Remotes **antes** de editar |
 | MCP Internal → localhost | list_workspaces | URL prod gateway si se usa MCP |
-| Staging ⏸ | Rotación / ensayos | Solo si bloquea |
-| Deploy Railway Hub/Core | Smoke deep links / Settings en prod | Confirmar deploy tras `#11`/`#25` |
+| Staging ⏸ · B6 cobro ⏸ | Rotación / pago | Solo si bloquea |
 
-### 4. Estado código funcional (foto desarrollo)
+### 4. Estado código funcional (foto 28 nov)
 
 | Área | Qué hay | Gap |
 |------|---------|-----|
-| **Auth / JWT** | ES256 JWKS: Core `#21` · Hub `#7` · Internal `#5` `[tested]` | Notifications actor ES256 P2 |
-| **Hub UX** | `#8`–`#11` · **nav ciclo** `#12` merged (`db4fa26`) solo Mi día + Cuenta | Deploy Railway + smoke deep links en DEV-005 |
-| **Hub Mi día browser** | Login + día de hoy `[verified]` 2026-11-27 | Cards One + CTAs en walkthrough |
-| **Internal Hub data** | `#6` `core-stock-alerts` desde `core_low_stock_count` | Valores reales dependen de datos One |
-| **One / Core** | `#22` member≠Settings · `#23` onboarding cuenta Hub · `#24` sucursales CRUD · `#25` audit role/stock | Walkthrough DEV-005 |
-| **Core local** | `main` @ `a1e5b55` limpio | — |
+| **Auth / JWT** | ES256 JWKS: Core `#21` · Hub `#7` · Internal `#5` `[tested]` | Notifications actor ES256 P2 · revoke live ⬜ |
+| **Hub UX** | `#8`–`#14` · nav ciclo `#12` · attention stock · LifeFlow→Info (I-2) · **006D** estados widget | Smoke hard-refresh + deep links |
+| **Hub Mi día** | Login + widgets One `[verified]` · Inv timeline→live summary | Smoke Inventario≈Panel · Operaciones≈comandas |
+| **Internal Hub data** | `#6` counts · `#7` I-5 · **006C** prefer `stock.summary`/`order.summary` + `*_updated_at` | Smoke post-summary |
+| **One / Core** | `#22`–`#25` + walkthrough `#26`–`#31` · **006C** `StockSummary`/`OrderSummary` `1ce1bda` · StockLowSync `#30` | Salón «Ya enviado»/Libre smoke · Settings/invite smoke |
 | **Auth tenant** | `dakinisPickTenantRef` ignora header con Bearer `[tested]` | Live cross-tenant ⬜ |
 
 ### 5. Pruebas (entorno)
@@ -76,38 +92,52 @@ Completar un **recorrido funcional** Dakinis One + Hub Mi día con datos reales,
 | Circuit live/ready + request-id | Prod | `[verified]` 10/10 |
 | B11 commercial smoke | Prod | `[verified]` 2026-11-27 |
 | Auth revoke / Core rbac / audit / Search tenant / Billing UNIQUE | Local CI-style | `[tested]` |
-| Hub login + Mi día | Prod UI | `[verified]` 2026-11-27 |
-| Hub/Auth/Gateway health | Prod | `[verified]` preflight 2026-11-27 |
-| Hub Mi día + widgets One visibles | Prod UI | `[verified]` 2026-11-27 (Inv 0 · Ops 2 · nav ciclo OK) |
-| Hub→One SSO / Panel Copérnico | Prod UI | `[verified]` 21:23 · onboarding 2/5 · stock One=11 |
-| Hub widgets vs One datos | Prod UI | **FAIL** I-4/I-5/I-8 — Hub Inv 0; Panel 11; Inventario Alertas «sin alertas» + **error carga** |
-| Inventario Reintentar no-op | Prod UI | I-10 · Core `#26` · síntoma UI limpio 21:39 (sin banner sistema) |
-| Panel 11 refs vs Hub Inv 0 | Prod UI | **I-11 confirmed** — Stock bajo mínimo; Hub widget no refleja |
-| Primera venta Copérnico | Prod UI | **PASS** Comanda #1 Mozzarella 3,50 € · Salón 1 (21:43) |
-| Mesa libre tras comanda | Prod UI | **I-13** · `#27` merged · modal enviados `#28` merged |
-| Hub Inv 0 vs One stock live | Prod | **I-4/I-11** — Hub timeline `stock.low`; One lee `tenant_stock_items` → DEV-006C |
-| Panel comandas_abiertas=0 | Prod | **I-5** parcial · Core `#29` (`status` vs `estado`) |
-| One Settings gate / sucursales / invite | Prod UI | ⬜ smoke en DEV-005 |
-| Cond live 1/3/5/7 | Prod | `[blocked]` operador |
+| Hub login + Mi día + nav ciclo | Prod UI | `[verified]` 2026-11-27 |
+| Hub→One SSO / Panel Copérnico | Prod UI | `[verified]` · onboarding 2/5 · 1ª comanda PASS |
+| Hub widgets vs One (27-nov) | Prod UI | **FAIL histórico** I-4/I-5/I-8/I-11 → mitigado código 006C |
+| Hub Inventario post-timeline / 006C | Prod | smoke parcial Inv=1 · ⬜ revalidar ≈ Panel + «Actualizado …» |
+| I-2 LifeFlow→Información | Prod bundle | demote en Hub · ⬜ hard refresh checklist |
+| I-13/I-14 Salón | Prod web | «Ya enviado» en bundle · ⬜ cobro→Libre |
+| 006D loading/error/empty | Prod Hub | chunk `DashboardPage-BsQgrL7c.js` contiene markers · ⬜ reload humano |
+| Hub/Core health | Prod | `[verified]` 2026-11-28 |
+| Cond live 1/3/5/7/8 | Prod | `[blocked]` operador |
+| Pregunta 18 Hub↔One | Piloto | ⬜ |
+
+### 5b. Incidencias walkthrough (síntesis `DEV-005-intervenciones-log.md`)
+
+| ID | Sev | Estado |
+|----|-----|--------|
+| I-1 asuntos vs Información | P1 | **PASS** smoke 28-nov · taxonomía → 006B |
+| I-2 LifeFlow en atención | P1 | demote Info **prod** · ⬜ hard refresh |
+| I-3 SSO Hub→One | — | **PASS** |
+| I-4/I-11 Hub Inv vs stock | **P0** | 006C live · ⬜ smoke |
+| I-5 Hub Ops vs comandas | **P0** | 006C live · ⬜ smoke |
+| I-8 error carga alertas | P0 | mitigado UI |
+| I-10 Reintentar no-op | P0 | Core `#26` |
+| I-13 mesa libre | P0 | `#27` · ⬜ Salón |
+| I-14 modal enviados | P0 | `#28` · ⬜ Salón |
 
 ### 6. Criterios de finalización del ciclo
 
-Usuario real: entra en One · configura negocio · trabaja · ve atención en Hub · resuelve sin que el desarrollador intervenga continuamente. 
-Seguridad: API **403** real (UI oculta ≠ control) · tenant no confiado desde el body · audit en ops sensibles.
+Usuario real: entra en One · configura negocio · trabaja · ve atención en Hub · resuelve sin que el desarrollador intervenga continuamente.  
+Seguridad: API **403** real (UI oculta ≠ control) · tenant no confiado desde el body · audit en ops sensibles.  
+**Go pleno DEV-005** cuando checklist revalidación + pregunta 18 cierren; entonces DEV-004 / cobro.
 
 ### 7. Próximas tareas (orden)
 
-1. **DEV-005** — ejecutar guion (incl. pregunta relación Hub↔One) + log intervenciones → go/no-go  
-2. DEV-001 live residual (revoke / UNIQUE / cross-tenant) con operador  
-3. DEV-004 Landing→primera operación **solo si** go del piloto  
-4. **DEV-006** consistencia UX **después** de DEV-005 (no interrumpir walkthrough)  
-5. P2 Notifications ES256 si el stream 503 molesta en el walkthrough  
+1. **Smoke humano** — `DEV-005-revalidacion-checklist.md` (atención · Inventario≈Panel · Ops≈comandas · reload 006D · Salón · p18 → go/no-go)  
+2. Cerrar go formal en `DEV-005-intervenciones-log.md`  
+3. DEV-001 live residual (revoke / UNIQUE / cross-tenant / suplente) con operador — §11.9  
+4. DEV-004 Landing→primera operación **solo si** go del piloto  
+5. 006B lifecycle Ack/Snooze **diferido** hasta go · 006A/E/F diferidos o P2  
+6. P2 Notifications ES256 si stream 503 molesta  
 
-**Backlog UX P0 (walkthrough):** Mi día datos reales · widgets · deep links · permisos · errores/stale · invite · comprensión Hub↔One.  
-**P1 (post-005 / DEV-006):** taxonomía atención · contrato widgets · multi-tenant · onboarding · responsive · empty/error.  
-**P2:** Agenda · Inbox · Actividad · search · assistant · widgets ≥2 productos · DES.
+**Backlog UX P0 (smoke):** Mi día datos reales · widgets ≈ One · deep links · loading/error · Salón · comprensión Hub↔One.  
+**P1 (post go):** 006B lifecycle · 006A matriz · 006E deep-link allowlist · multi-tenant · DEV-004 · responsive.  
+**P2:** Agenda · Inbox · Actividad · search · assistant · widgets ≥2 productos · DES · 006F.
 
 En paralelo mínimo: no perder worktrees · AkoeNet remotes · staging solo si bloquea.
+
 ### Plantilla DEV
 
 ```text
@@ -128,13 +158,13 @@ Criterios de aceptación / Evidencias / Siguiente paso
 
 | Scope ciclo | Estado |
 |-------------|--------|
-| Hub Mi día + `core-stock-alerts` + `core-orders-pending` | Código complete · User ⬜ DEV-005 |
-| Deep links `/app/inventario` · `/app/ventas` | ⬜ smoke prod |
-| Nav Hub activa: Mi día · Admin · Miembros · Plan (parcial) | Backlog (Agenda/Actividad/…) ocultar o disabled |
+| Hub Mi día + `core-stock-alerts` + `core-orders-pending` | Código + live summary 006C · User smoke ⬜ |
+| Deep links `/app/inventario` · `/app/ventas` | Código · ⬜ smoke / 006E allowlist diferido |
+| Nav Hub ciclo: Mi día + Cuenta (`#12`) | `[verified]` walkthrough |
 | One App shell + Hospitality shell = **mismo dominio** | Regla UX MD §2.0 |
-| Atención: severity Critical/Warning/Info ≠ status Open/… | Formalizar en DEV-006B |
-| Widgets: loading · empty · error · last_update · action | Contrato UX MD §1.1c · DEV-006C |
-| Matriz Owner/Manager/Staff | Propuesta UX MD §2.4 · DEV-006A |
+| Atención: severity ≠ status · Info split | 006B parcial · Ack/Snooze diferido |
+| Widgets: loading · empty · error · last_update · action | **006C+006D** en prod · smoke ⬜ |
+| Matriz Owner/Manager/Staff | UX MD §2.4 · DEV-006A diferido |
 
 **Criterio ≤5 s + walkthrough:** el piloto debe entender Hub = atención/coordinación · One = resolución operativa.
 
@@ -217,8 +247,8 @@ Ejes: Ciclo · Tech · Comercial (ver §6 madurez).
 | `gateway` | Gateway | en systems · `infrastructure/gateway` | Active | Prod Verified | n/a | `api.dakinissystems.com` | — | OPERATIONS · smokes |
 | `dakinis-auth` | Auth IdP | `…/dakinis-auth` · `platform/auth` | Active | Prod smoke `[verified]` · revoke live ⬜ | Internal | request-id · live/ready · revoke código #3+#4 | Live refresh→401 | `B-cond3` · DEV-001 |
 | `dakinis-billing` | Billing | `…/dakinis-billing` · `platform/billing` | Active | CI+Prod smoke | Internal (0 pago) | UNIQUE código · request-id | SQL UNIQUE · B6 ⏸ | `B-cond5` · `B6` |
-| `dakinis-internal-api` | Internal | `…/dakinis-internal-api` · `platform/internal` | Active | Prod smoke | Internal | dual-key #4 · actor ES256 #5 · stock widgets #6 | Calle Brava · rotación staging | `B-calle-brava` · DEV-003 |
-| `dakinis-hub` | Hub | `…/dakinis-hub` · `platform/hub` | Active | Prod smoke · login `[verified]` | Pilot partial | Mi día ops `#9` · One widgets `#10` · invite→One `#11` · JWKS `#7` | Smoke deep links · DEV-005 | `B9` · DEV-003 |
+| `dakinis-internal-api` | Internal | `…/dakinis-internal-api` · `platform/internal` | Active | Prod smoke | Internal | dual-key #4 · actor ES256 #5 · stock `#6` · I-5 `#7` · **006C** summary prefer `c9319f3` | Calle Brava · rotación staging | DEV-003 · DEV-006 |
+| `dakinis-hub` | Hub | `…/dakinis-hub` · `platform/hub` | Active | Prod · login `[verified]` · 006C/D deploy | Pilot partial | `#7`–`#14` · widgets live + estados `fa7cd85` | Smoke revalidación DEV-005 | `B9` · DEV-003 · DEV-006 |
 | `dakinis-search` | Search | `…/dakinis-search` · `platform/search` | Active | CI 7/7 | Internal | tenant isolation | Worker · live cross-tenant | live COND-001 |
 | `dakinis-ai` | AI Gateway | `…/dakinis-ai` · `platform/ai` | Active | Prod | Internal | chat/coach | Cuotas · SoT checkout | DATA-OWNERSHIP |
 | `dakinis-knowledge` | Knowledge | `…/dakinis-knowledge` · `platform/knowledge` | Active | ? | Internal | API + workers | Ingest masivo | DATA-OWNERSHIP |
@@ -231,7 +261,7 @@ Ejes: Ciclo · Tech · Comercial (ver §6 madurez).
 
 | ID | Nombre | Repo / local | Ciclo | Tech | Comercial | Actual | Siguiente | Evidencia |
 |----|--------|--------------|-------|------|-----------|--------|-----------|-----------|
-| `dakinis-core` | **Dakinis One** | `…/dakinis-core` · `platform/core` | Active | Prod | Pilot gratis | `#21` ES256 · `#22`–`#25` Settings/invite/sucursales/audit | Walkthrough DEV-005 · live cond | `B1` `B2` `B10` · DEV-002 |
+| `dakinis-core` | **Dakinis One** | `…/dakinis-core` · `platform/core` | Active | Prod | Pilot gratis | `#21`–`#31` · **006C** summaries `1ce1bda` · Salón `#27`/`#28` | Smoke Salón + live cond | `B1` `B2` `B10` · DEV-002 · DEV-006 |
 | `lifeflow` | LifeFlow | `…/lifeflow` · `apps/lifeflow` | Active | Prod | Internal | finance.* · SQLite | Selectivo · no PG sin datos | PORTFOLIO |
 | `dakinis-streamautomator` | StreamAutomator | `…/dakinis-streamautomator` · `apps/` + `D:\…` | Active | Prod | Internal | SSO handoff · checkouts divergentes | Dependabot · sync | `B12` |
 | `akoenet-client` | AkoeNet FE | `…/akoenet-client` · `apps/akoenet/Client` **NOGIT** | Active | ? | Internal | Capacitor/Tauri | Mapear remoto | PORTFOLIO |
@@ -420,15 +450,18 @@ Criterio UX: en ≤5 s responder *qué pasa · qué requiere atención · qué p
 
 | Prioridad | Módulo | Estado ciclo |
 |-----------|--------|--------------|
-| **Hecho** | Mi día ops center | Hub `#9` · jerarquía + alertas por severidad `[tested]` |
-| **Hecho** | Widget inventario | Hub `#10` · Internal `#6` · deep-link `/app/inventario` |
-| **Hecho** | Widget operaciones | Hub `#10` · deep-link `/app/ventas` |
+| **Hecho** | Mi día ops center | Hub `#9` · severidad + Info split (006B parcial) `[tested]` |
+| **Hecho** | Widget inventario | `#10` + timeline recount + **006C** live summary · deep-link `/app/inventario` |
+| **Hecho** | Widget operaciones | `#10` + **006C** `order.summary` · deep-link `/app/ventas` |
+| **Hecho** | Estados loading/error/empty/ready | **006D** `fa7cd85` · soft `dbError` |
 | **Hecho** | Invite → One | Hub `#11` CTA tras accept |
-| Smoke | Deep links + cards en prod | DEV-005 |
-| Backlog | Workspace · Apps · Actividad · Inbox · Account | Después del recorrido One |
+| **Hecho** | Nav ciclo | `#12` solo Mi día + Cuenta `[verified]` |
+| Smoke | Revalidación widgets ≈ One + Salón + p18 | `DEV-005-revalidacion-checklist.md` |
+| Diferido | 006B Ack/Snooze · 006E allowlist | Post go formal |
+| Backlog | Workspace · Apps · Actividad · Inbox | Después del recorrido One |
 | Más adelante | Agenda · Search global · Assistant · 6 productos | No en este ciclo |
 
-**Prioridad:** Mi día + One — no seis integraciones. Estado: código `[tested]` · login browser `[verified]` · smoke walkthrough ⬜.
+**Prioridad:** Mi día + One — no seis integraciones. Estado: código+deploy 006C/D · login `[verified]` · **smoke humano residual**.
 
 ---
 
@@ -561,18 +594,27 @@ Dividir:
 - [ ] Smoke deep links en prod (DEV-005) 
 **No** ahora: agenda global, assistant, search global, 6 productos.
 
-### Cuarto — validación real (DEV-005) — **ahora**
+### Cuarto — validación real (DEV-005) — **go condicional · smoke ahora**
 
-Walkthrough otra persona · autonomía restaurante · incidencias · intervenciones · conversión (sin cobro live aún). 
-Guion: `tmp/DEV-005-walkthrough-piloto.md` · Log: `tmp/DEV-005-intervenciones-log.md`.
+Walkthrough Copérnico ejecutado (27-nov) → **go condicional**.  
+Pendiente: hard-refresh revalidación post-006C/D + pregunta 18 → go formal.  
+Guion: `tmp/DEV-005-walkthrough-piloto.md` · Log: `tmp/DEV-005-intervenciones-log.md` · Checklist: `tmp/DEV-005-revalidacion-checklist.md`.
+
+### Quinto — consistencia UX (DEV-006) — slice código cerrado; smoke con 005
+
+- [x] 006C live summaries Core/Internal/Hub  
+- [x] 006D loading/error/empty/ready Hub  
+- [x] 006B mínimo (status open + Info split)  
+- [ ] Smoke aceptación 006C/D (misma checklist 005)  
+- [ ] 006B Ack/Snooze · 006A · 006E · 006F — diferidos  
 
 ### En paralelo mínimo
 
-Worktrees seguros · proteger repos críticos · remotes AkoeNet · staging solo si hace falta.
+Worktrees seguros · proteger repos críticos · remotes AkoeNet · staging solo si hace falta · PR ops `docs/dev-001-006-cycle`.
 
-### Cola ops (foto 27 nov tarde)
+### Cola ops (foto 28 nov)
 
-Smoke 10/10 · Hub login `[verified]` · DEV-002/003 código 🟢 · DEV-005 ready · cond 1/3/5/7 live ⬜ · B6/staging ⏸ · Notifications stream 503 P2
+Smoke 10/10 · Hub login `[verified]` · DEV-002/003 🟢 · **006C+006D deploy** · DEV-005 **go condicional** · smoke humano ⬜ · cond 1/3/5/7/8 live ⬜ · B6/staging ⏸ · Notifications stream 503 P2
 
 ---
 
@@ -594,8 +636,8 @@ Usar como **restricciones** al desarrollar; el trabajo diario está en **DESARRO
 | Infra & Engineering | Deploy / obs | CF·Railway·Supabase·Redis·GHA·Sentry |
 
 **Flujos C4 `[prop]`:** login+tenant Hub · operación One (venta/stock→Mi día) · suscripción checkout→webhook→entitlement. 
-**Hub:** Mi día ops + widgets One `[tested]` · login browser `[verified]` · Workspace/Apps/Inbox backlog · smoke walkthrough ⬜. 
-**Promoción canónica:** un PR docs cuando DES + Chat/AkoeNet + suplente estén decididos.
+**Hub:** Mi día ops + widgets One + 006C/D `[tested]`/deploy · login `[verified]` · Workspace/Apps/Inbox backlog · smoke revalidación ⬜.  
+**Promoción canónica:** PR docs ops `docs/dev-001-006-cycle`; canónicos STATUS cuando DES + Chat/AkoeNet + suplente estén decididos.
 
 ### 11.2 Platform boundaries
 
@@ -669,10 +711,10 @@ Breaking = major + dual-run (p. ej. `*_PREVIOUS`).
 
 ### 11.6 Engineering roadmap
 
-**Canónico de trabajo = §10 + DESARROLLO ACTUAL.** 
-Hecho reciente: smokes · Hub/One código DEV-002/003 · login Hub `[verified]` · MFA · inventario. 
-Operador: **DEV-005 walkthrough** · live conditions 1/3/5/7 · suplente. 
-Merge: PRs de feature ya en main; docs/ops cuando toque lote.
+**Canónico de trabajo = §10 + DESARROLLO ACTUAL.**  
+Hecho reciente: smokes · DEV-002/003 · walkthrough go condicional · fixes I-* · **DEV-006C/D** · MFA.  
+Operador: **smoke revalidación DEV-005** · live conditions 1/3/5/7/8 · suplente.  
+Merge: features Hub/Core/Internal en `main`; docs ops vía PR (`docs/dev-001-006-cycle`).
 
 ### 11.7 Repository registry (resumen)
 
@@ -836,36 +878,58 @@ Otros repos en `D:\` (checkout único, no multi-worktree hoy): hub · internal �
 
 ---
 
-## 14. Evidencias ops (`tmp/B*`)
+## 14. Evidencias ops (`tmp/`)
 
 Catálogo de sistemas = **§2 de este archivo** (unificado; no hay `tmp/systems/` sueltos).
 
-Circuito / puerta: `B1` Copérnico · `B2` roles · `B6` cobro ⏸ · `B9` Mi día · `B10` onboarding · `B11` smoke · `B12` SA · `B-cond2/3/5/6/7/8` · `B-ocho` · `B-live-runbook` · `B-railway-*` · `B-mfa` · `B-calle-brava` · `B-residual-board` · `B-tmp-coverage-audit`
+### 14.1 Ciclo DEV (fuente de verdad operativa)
+
+| Ficha | Rol |
+|-------|-----|
+| `DEV-001-estabilizacion-seguridad.md` | Condiciones seguridad + live residual |
+| `DEV-002-one-operativo-e2e.md` | One E2E código |
+| `DEV-003-hub-mi-dia-widgets.md` | Hub Mi día + widgets |
+| `DEV-004-onboarding-path.md` | Onboarding post-go |
+| `DEV-005-walkthrough-piloto.md` | Guion piloto |
+| `DEV-005-intervenciones-log.md` | Incidencias I-* · go condicional |
+| `DEV-005-revalidacion-checklist.md` | Smoke post-deploy **ahora** |
+| `DEV-005-preflight.md` | Preflight health |
+| `DEV-006-ux-functional-consistency.md` | 006A–F · C/D entregados |
+| `ux-dakinis-completo-2026-11-27.md` | Spec UX / madurez |
+
+### 14.2 Circuito / puerta B*
+
+`B1` Copérnico · `B2` roles · `B6` cobro ⏸ · `B9` Mi día · `B10` onboarding · `B11` smoke · `B12` SA · `B-cond2/3/5/6/7/8` · `B-ocho` · `B-live-runbook` · `B-railway-*` · `B-mfa` · `B-calle-brava` · `B-residual-board` · `B-tmp-coverage-audit`
 
 Auth cond3+CI: #3+#4 en main · Railway 🟢
+
+Drafts no canónicos aún: `DAKINIS-SYSTEMS-ARCHITECTURE-draft.md` · `DATA-OWNERSHIP-draft.md` · `ENGINEERING-ROADMAP-draft.md` · `INTEGRATION-CONTRACTS-draft.md` · `PLATFORM-BOUNDARIES-draft.md` · `PRODUCT-PORTFOLIO-draft.md` (contenido útil absorbido aquí / §11; no promover sin revisión).
 
 ---
 
 ## 15. Notas técnicas (correcciones)
 
-1. Inventario §2: columnas Repo/local mezclan GitHub y disco — usar §3.2 para correspondencia. 
-2. Auth: smoke prod ≠ revoke live verificado. 
-3. AkoeNet NOGIT = P0 de **seguridad de cambios**, no de feature. 
-4. DES: no tocar hasta diff. 
-5. Hub: backlog futuro (agenda/assistant/search) fuera del ciclo; Mi día+One widgets ya en main. 
-6. Cond 2: exigir **403 API**; UI oculta secundaria (`#22` member Settings). 
-7. Congelar Chat/Nexus features hasta decisión (P2).
+1. Inventario §2: columnas Repo/local mezclan GitHub y disco — usar §3.2 para correspondencia.  
+2. Auth: smoke prod ≠ revoke live verificado.  
+3. AkoeNet NOGIT = P0 de **seguridad de cambios**, no de feature.  
+4. DES: no tocar hasta diff.  
+5. Hub: backlog futuro (agenda/assistant/search) fuera del ciclo; Mi día+One widgets + 006C/D ya en main/prod.  
+6. Cond 2: exigir **403 API**; UI oculta secundaria (`#22` member Settings).  
+7. Congelar Chat/Nexus features hasta decisión (P2).  
+8. Hub widgets: counts live vía Internal summary (006C); estados honestos (006D) — no volver a timeline-only como SoT.
 
 ---
 
 ## 16. Conclusión / meta del ciclo
 
-El riesgo mayor **no** es arquitectura insuficiente: es no **validar en persona** el recorrido ya implementado.
+El riesgo mayor **no** es arquitectura insuficiente: es **cerrar el smoke humano** del recorrido ya desplegado.
 
-**Hecho en código (27 nov):** Hub Mi día ops + widgets One · invite→One · One Settings gate · sucursales · audit role/stock · login ES256 end-to-end. 
-**Falta:** walkthrough humano (DEV-005) + live DEV-001 residual + go/no-go antes de DEV-004 / cobro.
+**Hecho en código (28 nov):** Hub Mi día ops + widgets One · invite→One · One Settings/sucursales/audit · login ES256 · fixes walkthrough I-* · **live stock/order.summary (006C)** · **widget states (006D)**.  
+**Hecho en piloto:** go **condicional** (One operable; Hub widgets no fiables hasta 006C — ahora en prod, falta revalidar).  
+**Falta:** checklist revalidación + pregunta 18 → go formal · live DEV-001 residual · luego DEV-004 / cobro.
 
-**Meta:** usuario entra en One, configura, trabaja, consulta desde Hub, resuelve sin intervención continua. 
+**Meta:** usuario entra en One, configura, trabaja, consulta desde Hub, resuelve sin intervención continua.  
 Eso informa mejor las siguientes mejoras técnicas y comerciales que otro inventario.
 
-**Merge:** PRs del ciclo ya en `main` (`#22`–`#25` Core · `#7`–`#11` Hub · `#5`–`#6` Internal).
+**Merge producto:** Core `#22`–`#31` + `1ce1bda` · Hub `#7`–`#14` + `ad8e77d`/`fa7cd85` · Internal `#5`–`#7` + `c9319f3`.  
+**Merge docs ops:** rama `docs/dev-001-006-cycle` → PR a `main`.

@@ -1,28 +1,29 @@
 # Tablero residual — circuito / puerta 2º negocio
 
-**Actualizado:** 2026-11-27  
-**Fuente unificada:** `estructura-dakinis-y-D-2026-11-27.md` (§2 catálogo · §10 cola · **§11 gobierno+live**)  
-**Hub:** ⬜ login
+**Actualizado:** 2026-11-28  
+**Fuente unificada:** `estructura-dakinis-y-D-2026-11-27.md` (DESARROLLO ACTUAL · §2 · §10 · §11.9 · §14)  
+**Hub:** login `[verified]` · 006C/D deploy · smoke revalidación ⬜
 
-## Cerrado
+## Cerrado (código / ops)
 
-#98 ops · smokes 10/10 + B11 · cond 3/4/6 código · MFA · pack gobierno **embebido en estructura §11** · catálogo §2
+#98 ops · smokes 10/10 + B11 · cond 3/4/6 código · MFA · DEV-002/003 · walkthrough go condicional · fixes I-* · **DEV-006C+006D** en prod · pack gobierno en estructura §11
 
-## Abierto — operador (detalle en estructura §11.9)
+## Abierto — operador (detalle en estructura)
 
-1. B9 Mi día browser  
-2. SQL UNIQUE (COND-005)  
-3. Refresh→401 (COND-003)  
-4. Audit row (COND-007)  
-5. Cross-tenant (COND-001)  
-6. Member sin admin (COND-002)  
-7. Nombrar suplente (COND-008)  
-8. Walkthrough B10  
+1. **Smoke DEV-005 revalidación** (`DEV-005-revalidacion-checklist.md`) — Inventario≈Panel · Ops≈comandas · reload 006D · Salón · p18  
+2. Go formal en `DEV-005-intervenciones-log.md`  
+3. SQL UNIQUE (COND-005)  
+4. Refresh→401 (COND-003)  
+5. Audit row (COND-007)  
+6. Cross-tenant (COND-001)  
+7. Member sin admin (COND-002)  
+8. Nombrar suplente (COND-008)  
+9. Walkthrough B10 / DEV-004 (tras go)
 
 ## Aparcado
 
-Staging · B6 cobro
+Staging · B6 cobro · 006B Ack/Snooze · 006A/E/F
 
 ## Merge
 
-No pedir ahora. Cuando toque: **un** PR docs desde estructura (+ registry yaml si aplica).
+Producto: ya en `main`. Docs: PR desde `docs/dev-001-006-cycle`.
