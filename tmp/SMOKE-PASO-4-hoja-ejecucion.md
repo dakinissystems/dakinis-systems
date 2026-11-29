@@ -8,7 +8,7 @@
 
 - [x] Hub `/health` OK · Core `/health` OK (17:25 · API uptime ~12 h)  
 - [ ] Ctrl+Shift+R en Hub y One (una vez; no spamear Reintentar)  
-- [ ] Builds: Hub **`7f91efa`** · Core **`a7d3605`** (429 backoff) · `576461b` cobro · `1eb74fb` summaries · `0428331` openOrders
+- [ ] Builds: Hub **`7f91efa`** · Core **`bb36a1f`** (Caja vs mesa) · `a7d3605` 429 · `1eb74fb`/`0428331` summaries
 
 ## Comparadores (no improvisar)
 
@@ -20,12 +20,12 @@
 ## Pasos rápidos (orden de esta sesión)
 
 **A — Contraste (bloquea Go A)**  
-1. One Panel → **Actualizar** → anotar `stock_alertas` y `comandas_abiertas` (con #2 abierta → comandas≈**1**).  
-2. Hub Mi día → Inventario **=** stock · Operaciones **=** comandas · «Actualizado …» sí/no.  
+1. One Panel → **Actualizar** → anotar `stock_alertas` y `comandas_abiertas` (ambas cobradas → comandas≈**0**).  
+2. Hub Mi día → Inventario **=** stock · Operaciones **=** comandas (≈**0**) · «Actualizado …» sí/no.  
 3. Pegar ambos textos aquí / en el log.
 
 **B — Salón / 006D**  
-4. Salón 1 **Libre** · Salón 2 **ocupada** (comanda #2).  
+4. Salón 1 y 2 **Libre** (ambas cobradas; Caja 2×tarjeta 6.49 € = ya cobrado, no pendiente).  
 5. Reload Hub: cards loading→ready (no falso OK).  
 6. CTA Inventario / Operaciones (deep link con sesión).
 
@@ -39,11 +39,12 @@
 |---|-----------|------|
 | Hub Mi día (paste) | **parcial PASS** | Inv=1 · Ops=2 · LifeFlow en Info · 03:38 · **stale** vs fixes posteriores |
 | Inv Hub=Panel | **FAIL→revalidar** | Hub=1 · Panel stock=**9** (04:09) · Actualizar Panel empuja StockSummary (`1eb74fb`) |
-| Ops Hub=Panel | **revalidar** | #1 cobrada · **#2 Piripi abierta** (Salón 2, 04:52) · esperar comandas=**1** y Hub Ops=**1** |
+| Ops Hub=Panel | **revalidar** | #1+#2 cobradas (Caja 6.49 €) · esperar comandas=**0** y Hub Ops=**0** |
 | «Actualizado …» | **fix→revalidar** | Hub `7f91efa` |
-| 429 storms | **fix** | `a7d3605` · GTM/FB = adblock · esperar 1 min si vuelve el 429 |
+| 429 storms | **fix** | `a7d3605` · GTM/FB = adblock |
+| Caja vs mesa vacía | **PASS/clarificado** | Caja = ya cobrado · Core `bb36a1f` lead + pay muted |
 | 006D reload | ⬜ | |
-| Salón mesa | **parcial** | #1 Ya enviado + cobro PASS · #2 Ya enviado + ticket PASS · ⬜ Salón 1 Libre / Salón 2 ocupada |
+| Salón mesa | **parcial** | cobros PASS · ⬜ confirmar mesas Libre post-cobro |
 | User Accepted ×6 | ⬜ | |
 | **Go A** | ⬜ | bloqueado en este re-paste |
 
