@@ -1,7 +1,7 @@
 # B11 — Smoke E2E automático diario (circuito comercial)
 
-**Fecha:** 2026-11-26  
-**Resultado:** **PASS** — systems [#97](https://github.com/dakinissystems/dakinis-systems/pull/97) en main (`b96df1fe`) · venta real → inventario sigue fuera (B6 aparcado)
+**Fecha:** 2026-11-26 · **reconfirm:** 2026-11-27 04:38 (`B11-smoke-20261127-043848.md`)  
+**Resultado:** **PASS** — [#97](https://github.com/dakinissystems/dakinis-systems/pull/97)+[#98](https://github.com/dakinissystems/dakinis-systems/pull/98) en main · venta real → inventario sigue fuera (B6 aparcado)
 
 ## Criterio backlog
 

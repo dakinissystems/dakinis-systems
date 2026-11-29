@@ -1,7 +1,7 @@
 # Hub Mi día — residual B9
 
-**Código:** **PASS** — `hub-live-attention.test.js` 5/5 en Hub main (`146d193`)  
-**Browser ops:** ⬜ **bloqueado** — 2026-11-27 `https://hub.dakinissystems.com/login` (sin sesión piloto en el agente)
+**Código:** **PASS** — live events 5/5 · One attention builder 3/3 (`feat/dev-003-one-widgets-midia`)  
+**Browser ops:** parcial — login + Mi día + cards OK 2026-11-27 · deep links click ⬜ (ver `DEV-005-intervenciones-log.md`)
 
 ## Cubierto en tests (sin cobro)
 
@@ -10,6 +10,7 @@
 | `stock.low` → Ver inventario → `open-core-inventory` | `test/hub-live-attention.test.js` |
 | Path seguro `/app/inventario` | `test/hub-core-action-path.test.js` |
 | Pedidos → `/app/ventas` | mismos suites |
+| Mi día One: stock+ops, sin demo, CTAs | `test/hub-one-attention.test.js` |
 
 ## Browser (cuando haya sesión)
 
