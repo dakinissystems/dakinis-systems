@@ -1,5 +1,7 @@
 # B11 — Circuito comercial diario (venta/inventario/Hub/plan = probes públicos).
-# Full E2E con cobro real sigue siendo B6 (operador). Este job falla el workflow si un probe cae.
+# Full E2E con cobro real sigue siendo B6 (operador).
+# Hard-fails only on real downtime. Cloudflare Bot Fight from GH runners = warning
+# (same policy as uptime-probes.yml). UptimeRobot remains the paging source.
 
 name: Smoke commercial circuit
 
