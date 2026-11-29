@@ -55,7 +55,8 @@ Desktop.ini
 # --- Ruido local (no versionar) ---
 /backups/
 *.code-workspace
-# Tabletop vive en /apps/tabletop/ (cubierto por /apps/; ya no se trackea /DND/)
+# Tabletop vive en /apps/tabletop/. /DND/ es copia local (no versionar).
+/DND/
 
 # D-05 artifacts
 *.tsbuildinfo
@@ -71,15 +72,8 @@ Desktop.ini
 **/scripts/tmp-probe-*.cjs
 
 
-# Local WIP inside nested internal clone (lives in dakinis-internal-api)
-/internal/Dockerfile.worker
-/internal/docker-entrypoint.sh
-/internal/scripts/enable-*-pilot.cjs
-/internal/scripts/tmp-probe-*.cjs
-/internal/src/services/levels-mirror.js
-/internal/src/services/moderation-ai.js
-/internal/src/services/welcome-announce.js
-/internal/test/moderation-ai.test.js
+# Copia local de dakinis-internal-api (repo propio). No versionar el árbol.
+/internal/
 
 # Local secrets (never commit)
 supabase-recovery-codes.txt
