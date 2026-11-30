@@ -11,7 +11,7 @@
     "./bullmq-bus": "./src/bullmq-bus.js"
   },
   "optionalDependencies": {
-    "redis": "^6.2.1",
+    "redis": "^6.4.0",
     "bullmq": "^6.7.7"
   },
   "files": [
