@@ -50,7 +50,7 @@ node scripts/prepare-dakinissystems-package.mjs <dir> [<dir>...]
 3. Actions → **Publish Dakinis package** → `package=<dir>`.
 4. Comprobar en GitHub → Packages (org `dakinissystems`).
 
-Install smoke (opcional): workflow **Packages install smoke** (usa secreto `NODE_AUTH_TOKEN`).
+Install smoke (opcional): workflow **Packages install smoke** → `scripts/packages-install-smoke.mjs` (pins desde `packages/*/package.json`, import Node-safe, install-only si root JSX/CLI). Secreto `NODE_AUTH_TOKEN`.
 
 ## Consumers
 
@@ -67,3 +67,5 @@ Install smoke (opcional): workflow **Packages install smoke** (usa secreto `NODE
 | 401/403 install | PAT sin `read:packages` o `.npmrc` mal |
 | 403 publish | Job sin `packages: write` |
 | Package not found | Aún no publicado o nombre/versión incorrectos |
+| `ERR_UNKNOWN_FILE_EXTENSION` (.jsx) | Root reexporta JSX — el smoke lo clasifica install-only; consumers necesitan bundler |
+| Smoke pin drift | Ya no: versiones se leen del `package.json` del mono en el commit del workflow |
