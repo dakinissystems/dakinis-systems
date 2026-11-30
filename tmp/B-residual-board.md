@@ -21,4 +21,4 @@ Staging · B6 cobro · 006B Ack/Snooze · 006A/F
 
 ## Merge
 
-Producto Hub/Core/Internal: `main`. Meta CI: **#103** merged (`0c8532ec`). Docs delta: PR **#104** (solo CICLO + board / DEV-006E·I-7 notes).
+Producto Hub/Core/Internal: `main`. Meta CI: **#103** merged (`0c8532ec`). Docs CICLO: **#104** merged (`42886a26`).
