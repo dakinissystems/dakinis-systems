@@ -7,7 +7,7 @@ GitHub te manda correo cuando un **workflow falla** y estás en watch del repo /
 | Asunto (patrón) | Repo | Qué es | ¿Urgente? |
 |-----------------|------|--------|-----------|
 | `Smoke commercial circuit - main` | `dakinis-systems` | Cron diario 07:00 UTC (`smoke-commercial-circuit.yml`) | **Ruido** si es Cloudflare desde runners · no es caída real |
-| `Uptime - main` | `dakinis-chat` (y similares) | Probe periódico de health | Revisar si UptimeRobot también alerta |
+| `Uptime - main` | `dakinis-chat` | Probe periódico · **fix** `c237330` CF 403 = warning | Solo si UptimeRobot también alerta |
 | `Packages install smoke` | `dakinis-systems` | Smoke de `packages/` | Revisar si rompe install |
 | `CI - …` / `PR run failed` | core / billing / search / notifications / … | CI de PR o push (deps shared-*, etc.) | Solo si el PR sigue abierto |
 | Dependabot `chore(deps)` | varios | Bumps automáticos | No operativo |
@@ -20,7 +20,9 @@ GitHub te manda correo cuando un **workflow falla** y estás en watch del repo /
 - Causa típica en Actions: **Cloudflare Bot Fight** a IPs de GitHub → 403 / interstitial → el script tiraba el job → **mail**.
 - Bug colateral: el smoke usaba `core…/health` (SPA marketing HTML con 200) en vez de **`/api/health`**.
 
-**Fix en esta sesión:** script CF-aware + `/api/health` JSON. Tras merge a `main`, el cron no debería spamear por CF.
+**Fix merged:** `#99` `0300e90b` (29-nov) — script CF-aware + `/api/health` JSON.
+
+**Regresión run #4 (30-nov):** `HTTP 0` en `core…/api/health` — en runners Linux `curl.exe` no existe → el catch dejaba código 0 y hard-fail. Fix: binario `curl`/`curl.exe`, probe gateway primero, HTTP 0 = warning (UptimeRobot pagea caídas reales).
 
 ## Cómo silenciar mails (sin apagar monitores reales)
 

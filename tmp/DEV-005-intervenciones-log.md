@@ -49,7 +49,7 @@
 | I-4/I-11 | Hub Inv vs stock en actividad / atención | **P0** | DEV-006C live `stock.summary` en main · ⬜ smoke Inventario≈Panel |
 | I-5 | Hub Ops vs One comandas | **P0** | DEV-006C live `order.summary` en main · ⬜ smoke Operaciones≈Panel |
 | I-6 | Módulos «no proporciona dato» | P2 | open |
-| I-7 | Críticas vs info stock no diferenciadas | P1 | open |
+| I-7 | Críticas vs info stock no diferenciadas | P1 | **Código** — Core `criticalCount`/`warningCount` · Hub severity split · ⬜ smoke |
 | I-8 | Error carga + sin alertas | P0 | mitigado UI |
 | I-10 | Reintentar no-op | P0 | `#26` merged |
 | I-12 | Stock inicial 0 | P1 ops | parcial (Harina OK) |
