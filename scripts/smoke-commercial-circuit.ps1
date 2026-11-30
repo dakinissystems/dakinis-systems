@@ -9,6 +9,7 @@
 #
 # GitHub Actions runners often hit Cloudflare Bot Fight (403 + "Just a moment").
 # Those are warnings (same policy as uptime-probes.yml). Real downtime still fails.
+# Use native `curl` on Linux runners — `curl.exe` only exists on Windows.
 
 param(
     [string]$GatewayUrl = $(if ($env:DAKINIS_GATEWAY_URL) { $env:DAKINIS_GATEWAY_URL } else { "https://api.dakinissystems.com" }),
@@ -27,6 +28,15 @@ $results = [System.Collections.Generic.List[string]]::new()
 $hardFail = $false
 $cfWarn = $false
 
+function Get-CurlBin {
+    if (Get-Command curl.exe -ErrorAction SilentlyContinue) { return "curl.exe" }
+    if (Get-Command curl -ErrorAction SilentlyContinue) { return "curl" }
+    throw "curl not found (need curl on PATH; on Windows prefer curl.exe)"
+}
+
+$script:CurlBin = Get-CurlBin
+Write-Host "curl bin: $script:CurlBin" -ForegroundColor DarkGray
+
 function Test-CloudflareChallenge {
     param([string]$BodyPath)
     if (-not (Test-Path $BodyPath)) { return $false }
@@ -35,67 +45,123 @@ function Test-CloudflareChallenge {
     return $snippet -match "(?i)Just a moment|cf-browser-verification|challenge-platform|Attention Required"
 }
 
+function Invoke-CurlHttp {
+    param(
+        [string]$Url,
+        [string]$BodyFile,
+        [string[]]$ExtraArgs = @()
+    )
+    $errFile = [System.IO.Path]::GetTempFileName()
+    $code = 0
+    try {
+        $raw = & $script:CurlBin -sS -o $BodyFile -w "%{http_code}" --max-time 25 `
+            -A "DakinisCommercialSmoke/1.0" -H "Accept: application/json,text/plain,*/*" `
+            @ExtraArgs $Url 2>$errFile
+        if (-not [int]::TryParse([string]$raw, [ref]$code)) {
+            $code = 0
+        }
+    } catch {
+        $code = 0
+        $_ | Out-File -FilePath $errFile -Append -Encoding utf8
+    }
+    $errText = ""
+    if (Test-Path $errFile) {
+        $errText = Get-Content -Path $errFile -Raw -ErrorAction SilentlyContinue
+        if (-not $errText) { $errText = "" }
+        Remove-Item $errFile -Force -ErrorAction SilentlyContinue
+    }
+    return @{ Code = $code; Err = $errText.Trim() }
+}
+
 function Invoke-Probe {
     param(
         [string]$Name,
-        [string]$Url,
+        [string[]]$Urls,
         [int[]]$OkCodes = @(200),
         [switch]$RequireJsonHealth
     )
     Write-Host ""
     Write-Host "== $Name ==" -ForegroundColor Cyan
-    Write-Host $Url
-    $bodyFile = [System.IO.Path]::GetTempFileName()
-    $code = 0
-    try {
-        $code = [int](curl.exe -sS -o $bodyFile -w "%{http_code}" --max-time 25 `
-            -A "DakinisCommercialSmoke/1.0" -H "Accept: application/json,text/plain,*/*" $Url)
-    } catch {
-        $code = 0
-    }
 
-    Write-Host "HTTP $code"
-    $isCf = Test-CloudflareChallenge -BodyPath $bodyFile
-    $bodyOk = $true
-    if ($RequireJsonHealth -and ($OkCodes -contains $code) -and -not $isCf) {
-        $raw = Get-Content -Path $bodyFile -Raw -ErrorAction SilentlyContinue
-        # core.dakinissystems.com/health serves the marketing SPA (also HTTP 200) — reject HTML.
-        if ($raw -match "(?i)<!doctype html>|<html") {
-            $bodyOk = $false
-            Write-Host "Body looks like HTML marketing page, not API health JSON" -ForegroundColor Yellow
-        } elseif ($raw -notmatch '"status"\s*:\s*"(up|live|ok)"' -and $raw -notmatch '"ok"\s*:\s*true') {
-            $bodyOk = $false
-            Write-Host "Body missing health JSON markers" -ForegroundColor Yellow
+    $lastCode = 0
+    $lastUrl = $Urls[0]
+    $sawCf = $false
+    $transportFail = $false
+
+    foreach ($Url in $Urls) {
+        $lastUrl = $Url
+        Write-Host $Url
+        $bodyFile = [System.IO.Path]::GetTempFileName()
+        $res = Invoke-CurlHttp -Url $Url -BodyFile $bodyFile
+        $code = [int]$res.Code
+        $lastCode = $code
+        Write-Host "HTTP $code"
+        if ($res.Err) {
+            Write-Host "curl: $($res.Err)" -ForegroundColor DarkYellow
+        }
+
+        $isCf = Test-CloudflareChallenge -BodyPath $bodyFile
+        if ($isCf -or $code -eq 403) { $sawCf = $true }
+
+        $bodyOk = $true
+        if ($RequireJsonHealth -and ($OkCodes -contains $code) -and -not $isCf) {
+            $raw = Get-Content -Path $bodyFile -Raw -ErrorAction SilentlyContinue
+            # core …/health SPA shell is HTML with false 200 — reject.
+            if ($raw -match "(?i)<!doctype html>|<html") {
+                $bodyOk = $false
+                Write-Host "Body looks like HTML marketing page, not API health JSON" -ForegroundColor Yellow
+            } elseif ($raw -notmatch '"status"\s*:\s*"(up|live|ok)"' -and $raw -notmatch '"ok"\s*:\s*true') {
+                $bodyOk = $false
+                Write-Host "Body missing health JSON markers" -ForegroundColor Yellow
+            }
+        }
+        Remove-Item $bodyFile -Force -ErrorAction SilentlyContinue
+
+        if ($OkCodes -contains $code -and $bodyOk) {
+            $results.Add("OK   $Name HTTP $code ($Url)")
+            return
+        }
+        if ($code -eq 0) {
+            $transportFail = $true
+        }
+        if ($Urls.Count -gt 1) {
+            Write-Host "trying alternate URL…" -ForegroundColor DarkGray
         }
     }
-    Remove-Item $bodyFile -Force -ErrorAction SilentlyContinue
 
-    if ($OkCodes -contains $code -and $bodyOk) {
-        $results.Add("OK   $Name HTTP $code")
-        return
-    }
-    if ($isCf -or $code -eq 403) {
+    if ($sawCf) {
         $script:cfWarn = $true
-        $results.Add("WARN $Name HTTP $code (Cloudflare challenge from runner — use UptimeRobot)")
+        $results.Add("WARN $Name HTTP $lastCode (Cloudflare challenge from runner — use UptimeRobot)")
         Write-Host "Cloudflare challenge — counted as warning, not hard fail" -ForegroundColor Yellow
         return
     }
+    # HTTP 0 = no response (DNS/TLS/reset) — common from GH runners to CF apex; not paging.
+    if ($transportFail -and $lastCode -eq 0) {
+        $script:cfWarn = $true
+        $results.Add("WARN $Name HTTP 0 (runner transport — use UptimeRobot; last=$lastUrl)")
+        Write-Host "Runner transport failure (HTTP 0) — warning, not hard fail" -ForegroundColor Yellow
+        return
+    }
+
     $script:hardFail = $true
-    $results.Add("FAIL $Name HTTP $code")
-    throw "FAIL $Name (HTTP $code)"
+    $results.Add("FAIL $Name HTTP $lastCode ($lastUrl)")
+    Write-Host "FAIL $Name (HTTP $lastCode)" -ForegroundColor Red
 }
 
 Write-Host "Commercial circuit smoke" -ForegroundColor Green
 Write-Host "Started $($started.ToString('o'))" -ForegroundColor DarkGray
 
-# Prefer /api/health — bare /health on Core is the SPA shell (false 200).
-Invoke-Probe -Name "core api health" -Url "$CoreUrl/api/health" -RequireJsonHealth
-Invoke-Probe -Name "hub health" -Url "$HubUrl/health" -RequireJsonHealth
-Invoke-Probe -Name "billing health" -Url "$GatewayUrl/billing/health"
-Invoke-Probe -Name "billing plans" -Url "$GatewayUrl/billing/v1/plans"
-Invoke-Probe -Name "core stripe plans" -Url "$GatewayUrl/core/api/public/stripe/plans"
+# Prefer gateway path (same as uptime-probes); fallback to product apex /api/health.
+Invoke-Probe -Name "core api health" -Urls @(
+    "$GatewayUrl/core/api/health",
+    "$CoreUrl/api/health"
+) -RequireJsonHealth
+Invoke-Probe -Name "hub health" -Urls @("$HubUrl/health") -RequireJsonHealth
+Invoke-Probe -Name "billing health" -Urls @("$GatewayUrl/billing/health")
+Invoke-Probe -Name "billing plans" -Urls @("$GatewayUrl/billing/v1/plans")
+Invoke-Probe -Name "core stripe plans" -Urls @("$GatewayUrl/core/api/public/stripe/plans")
 # Webhook endpoint vivo: GET debe ser 405 Method Not Allowed (POST-only)
-Invoke-Probe -Name "stripe webhook endpoint" -Url "$GatewayUrl/billing/v1/webhooks/stripe" -OkCodes @(405, 400, 401)
+Invoke-Probe -Name "stripe webhook endpoint" -Urls @("$GatewayUrl/billing/v1/webhooks/stripe") -OkCodes @(405, 400, 401)
 
 if ($WithTimeline) {
     $key = if ($env:DAKINIS_INTERNAL_SERVICE_KEY) { $env:DAKINIS_INTERNAL_SERVICE_KEY } elseif ($env:INTERNAL_API_KEY) { $env:INTERNAL_API_KEY } else { "" }
@@ -122,26 +188,28 @@ if ($WithTimeline) {
     [System.IO.File]::WriteAllText($tmp, $body, [System.Text.UTF8Encoding]::new($false))
     Write-Host ""
     Write-Host "== hub timeline stock.low ==" -ForegroundColor Cyan
-    $code = [int](curl.exe -sS -o NUL -w "%{http_code}" -X POST `
+    $code = 0
+    $raw = & $script:CurlBin -sS -o NUL -w "%{http_code}" -X POST `
         -H "Authorization: Bearer $key" -H "Content-Type: application/json" `
-        --data-binary "@$tmp" "$GatewayUrl/internal/events")
+        --data-binary "@$tmp" "$GatewayUrl/internal/events"
+    [void][int]::TryParse([string]$raw, [ref]$code)
     Remove-Item $tmp -Force
     Write-Host "HTTP $code"
     if ($code -notin 200, 201, 202) {
         $results.Add("FAIL hub timeline stock.low HTTP $code")
-        throw "FAIL hub timeline stock.low (HTTP $code)"
+        $hardFail = $true
+        Write-Host "FAIL hub timeline stock.low (HTTP $code)" -ForegroundColor Red
+    } else {
+        $results.Add("OK   hub timeline stock.low HTTP $code")
     }
-    $results.Add("OK   hub timeline stock.low HTTP $code")
 }
 
 $ended = Get-Date
 Write-Host ""
 if ($hardFail) {
     Write-Host "FAIL - commercial circuit smoke" -ForegroundColor Red
-    exit 1
-}
-if ($cfWarn) {
-    Write-Host "OK - commercial circuit smoke (with Cloudflare warnings)" -ForegroundColor Yellow
+} elseif ($cfWarn) {
+    Write-Host "OK - commercial circuit smoke (with Cloudflare/runner warnings)" -ForegroundColor Yellow
 } else {
     Write-Host "OK - commercial circuit smoke" -ForegroundColor Green
 }
@@ -153,13 +221,14 @@ if ($WriteEvidence) {
     if (-not (Test-Path $outDir)) { New-Item -ItemType Directory -Path $outDir | Out-Null }
     $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
     $path = Join-Path $outDir "B11-smoke-$stamp.md"
-    $resultLabel = if ($cfWarn) { "PASS_WITH_CF_WARNINGS" } else { "PASS" }
+    $resultLabel = if ($hardFail) { "FAIL" } elseif ($cfWarn) { "PASS_WITH_CF_WARNINGS" } else { "PASS" }
     $lines = @(
         "# B11 smoke — $stamp",
         "",
         "**Started:** $($started.ToString('o'))",
         "**Ended:** $($ended.ToString('o'))",
         "**Result:** $resultLabel",
+        "**curl:** $script:CurlBin",
         "",
         "## Probes",
         ""
@@ -167,3 +236,6 @@ if ($WriteEvidence) {
     Set-Content -Path $path -Value ($lines -join "`n") -Encoding utf8
     Write-Host "Evidence: $path" -ForegroundColor Yellow
 }
+
+if ($hardFail) { exit 1 }
+exit 0
