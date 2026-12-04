@@ -240,8 +240,8 @@ Sirven para:
 | Campo | Valor |
 |-------|--------|
 | Fecha | 2026-12-04 |
-| Decisión | **Aparcar deduct en prod** hasta señal piloto *o* flag explícito. Contrato listo para implementar. |
-| Artefactos | `shared/catalog/restaurant-kitchen.js` (`dakinisMenuMetaRecipeSlug`, `dakinisRestaurantSalePlanFromOrderLines`, `dakinisSaleDeductReferenceId`) · `restaurant-sale-deduct.test.js` (5/5) · `InventoryService.js` (preview + wire stub) |
+| Decisión | **Wire listo, default `off`.** Activar con `config_json.hospitality.saleDeductMode = "soft"` + `meta_json.recipeSlug` en platos. |
+| Artefactos | helpers + `InventoryService.js` listener `OrderPaid` · `api/test/sale-deduct.test.js` |
 
 **Contrato**
 
