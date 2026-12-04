@@ -119,7 +119,8 @@ URLs → [`OPERATIONS.md`](./OPERATIONS.md) · mapa → [`SYSTEMS.md`](./SYSTEMS
 ### Piloto Copérnico
 
 - [x] Workspace + menú seed + admin carta/floor/inventory
-- [ ] Invite staff + demo reunión + feedback
+- [x] Invite staff + demo browser (`tmp/B1-browser-copernico-evidencia.md`)
+- [ ] Feedback formal del piloto (criterios en `TEMP-OPORTUNIDADES-FUNCIONALES.md` §11) + operación diaria sin asistencia
 
 ### Hub SSO / Mi día
 
