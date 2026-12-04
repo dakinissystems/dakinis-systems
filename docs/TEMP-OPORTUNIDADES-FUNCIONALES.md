@@ -362,7 +362,7 @@ Hub Attention (action: hub-restock, actionPayload.sku)
 
 - Commit/PR higiene en `dakinis-streamautomator` (rama actual `feat/a3-hub-sso-handoff-code` o PR dedicado).
 - Smoke manual: `/login`, `/auth/hub-sso`, `/dashboard`, overlays.
-- API: generar `package-lock` y auditar en CI.
+- API: `package-lock` bloqueado aquí (401 GitHub Packages `@dakinissystems/*`) — regenerar con `NODE_AUTH_TOKEN` y auditar en CI.
 - Activar Dependabot alerts/workflow en el repo GitHub.
 
 **No hacer ahora:** Automation Rules Engine ni más features SA.
