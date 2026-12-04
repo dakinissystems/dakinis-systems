@@ -125,7 +125,7 @@ URLs → [`OPERATIONS.md`](./OPERATIONS.md) · mapa → [`SYSTEMS.md`](./SYSTEMS
 ### Hub SSO / Mi día
 
 - [x] SSO productos · Mi día operativo (`stub=false` en smoke)
-- [ ] Widgets con datos reales ≥2 productos
+- [ ] Widgets con datos reales ≥2 productos — código: Core live summary ✅ · **SA `stream.summary`** (Internal+Hub+SA, 2026-12-04) · falta validar en browser con usuario que tenga SA + One
 
 Smokes → [`OPERATIONS.md`](./OPERATIONS.md).
 
