@@ -40,6 +40,11 @@
 # sales/ = kit GTM local. Solo se versiona README (mapa). PLAYBOOK-NETWORKING es canónico.
 /docs/company/sales/*
 !/docs/company/sales/README.md
+# Análisis / tableros locales — no versionar
+/docs/TEMP*.md
+/docs/**/TEMP*.md
+/docs/inventario-d.md
+/tmp/
 
 # --- OS / editor ---
 .DS_Store
