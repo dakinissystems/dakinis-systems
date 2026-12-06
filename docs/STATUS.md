@@ -1,9 +1,21 @@
 # Dakinis — Estado actual
 
-> **Fuente canónica de estado** · actualizar al cerrar hitos · **9 nov 2026**  
+> **Fuente canónica de estado** · actualizar al cerrar hitos · **6 dic 2026**  
 > Sistemas → [`SYSTEMS.md`](./SYSTEMS.md) · Narrativa → [`company/WHAT-IS-DAKINIS.md`](./company/WHAT-IS-DAKINIS.md) · Ops → [`OPERATIONS.md`](./OPERATIONS.md) · Seguridad → [`SECURITY.md`](./SECURITY.md)
 
 **Leyenda madurez:** 🟢 Production · 🟡 Beta · 🟠 MVP · ⚪ Experimental
+
+### Deuda de código (agente) — **cerrada 6 dic 2026**
+
+No queda backlog shippable de producto/código sin abrir superficie ni desaparcar política. Último ítem: smoke nómina [`scripts/smoke-payroll.ps1`](../scripts/smoke-payroll.ps1) · systems [#106](https://github.com/dakinissystems/dakinis-systems/pull/106) · Core bool/DATE [#82](https://github.com/dakinissystems/dakinis-core/pull/82)/[#83](https://github.com/dakinissystems/dakinis-core/pull/83) · evidencia `tmp/B-payroll-smoke-mutante-20261206.md`.
+
+| Queda | Clase | Nota |
+|-------|-------|------|
+| Billing E2E Live (B6) | ⏸ aparcado | Hasta cliente verdadero |
+| System Health / SSE platform / Glovo·Uber | ⬜ diseño / stubs | No inventar dashboards |
+| Resend live · Search worker · SA API lockfile | 🔧 ops | Env / `read:packages` — código ya existe o está bloqueado por secreto |
+| LifeFlow / Tabletop cutover PG | 📦 migración | Bajo demanda, no bug abierto |
+| Hub UI API keys · Rules Engine · restock | 🚫 no superficie | API keys Core ✅; UI no |
 
 ---
 
@@ -47,9 +59,9 @@ Commercial  █████░░░░░  55%
 | Migración `060` fiscal VERI*FACTU base | ✅ SQL en Supabase el 12 nov 2026. Core `1c67ec5` en Railway desde las 19:03 CET. No es un SIF certificado. Falta recorrer Config → Fiscal ([runbook](./RUNBOOKS/fiscal-verifactu.md)) |
 | Migración `061` nómina | ✅ SQL en Supabase (9 nov 2026) · motor genérico, sin tarifas de país · [runbook](./RUNBOOKS/payroll.md) · API Core [#10](https://github.com/dakinissystems/dakinis-core/pull/10) · bool/DATE PG [#82](https://github.com/dakinissystems/dakinis-core/pull/82)/[#83](https://github.com/dakinissystems/dakinis-core/pull/83) · contrato [#92](https://github.com/dakinissystems/dakinis-systems/pull/92) · smoke mutante [`scripts/smoke-payroll.ps1`](../scripts/smoke-payroll.ps1) |
 | Migración `062` audit append-only | ✅ SQL en Supabase el 12 nov 2026. `UPDATE` y `DELETE` en `meta.audit_logs` fallan por trigger. El rol de la aplicación no está comprobado |
-| System Health unificado | ⬜ diseño |
-| SSE/WS pulse | ⬜ roadmap |
-| Glovo/Uber API partner real | ⬜ stubs |
+| System Health unificado | ⬜ diseño (no código pendiente) |
+| SSE/WS pulse | ⬜ roadmap (Hub product SSE ✅; pulse plataforma no) |
+| Glovo/Uber API partner real | ⬜ stubs (fuera de circuito) |
 
 Changelog → [`architecture/changelog/hospitality-2026-08.md`](./architecture/changelog/hospitality-2026-08.md).
 
@@ -75,9 +87,10 @@ Changelog → [`architecture/changelog/hospitality-2026-08.md`](./architecture/c
 | Billing / Internal / Hub request-id | ✅ Billing [#4](https://github.com/dakinissystems/dakinis-billing/pull/4) · Internal [#3](https://github.com/dakinissystems/dakinis-internal-api/pull/3) · Hub [#6](https://github.com/dakinissystems/dakinis-hub/pull/6) |
 | Circuit health smoke (prod) | ✅ `scripts/smoke-circuit-health.ps1` 10/10 |
 | Cond 4 dual-key · Cond 6 restore | ✅ Internal [#4](https://github.com/dakinissystems/dakinis-internal-api/pull/4) · `tmp/B-cond6-restore-checklist.md` |
-| Cond 5 UNIQUE | 🟡 código+tests · SQL vivo ⬜ · `tmp/B-cond5-webhook-unique-evidencia.md` |
-| Hub Mi día | ✅ tests · browser ⬜ `tmp/B9-hub-midia-browser-checklist.md` |
-| Residual puerta 2º negocio | ⬜ live + suplente · `tmp/B-residual-board.md` |
+| Cond 5 UNIQUE | ✅ código+tests · evidencia `tmp/B-cond5-webhook-unique-evidencia.md` |
+| Hub Mi día | ✅ tests + SSE live · `tmp/B-hub-sse-live-evidencia.md` |
+| Residual puerta 2º negocio | ✅ código/ops · tablero `tmp/B-residual-board.md` · B6 sigue aparcado |
+| Nómina smoke mutante | ✅ `scripts/smoke-payroll.ps1` · [#106](https://github.com/dakinissystems/dakinis-systems/pull/106) |
 
 ---
 
@@ -85,22 +98,22 @@ Changelog → [`architecture/changelog/hospitality-2026-08.md`](./architecture/c
 
 URLs → [`OPERATIONS.md`](./OPERATIONS.md) · mapa → [`SYSTEMS.md`](./SYSTEMS.md).
 
-| Servicio | Madurez | Pendiente clave |
-|----------|---------|-----------------|
+| Servicio | Madurez | Pendiente clave (no = deuda código) |
+|----------|---------|--------------------------------------|
 | Gateway | 🟢 | — |
 | Auth | 🟢 | — |
-| Hub | 🟡 | Widgets datos reales · screenshot landing |
-| Billing | 🟡 | **E2E live** |
-| Notifications | 🟠 | Resend live · worker |
-| Search | 🟠 | Worker · pgvector |
-| Knowledge | 🟠 | Ingest masivo |
+| Hub | 🟡 | Widgets datos reales · screenshot landing (producto) |
+| Billing | 🟡 | **E2E live** ⏸ B6 |
+| Notifications | 🟠 | Resend live · worker (**ops/env**) |
+| Search | 🟠 | Worker deploy · pgvector (**ops / diseño**) |
+| Knowledge | 🟠 | Ingest masivo (bajo demanda) |
 | AI | 🟢 | Costes / workspace |
 | Internal API | 🟡 | — |
-| Core | 🟡 | Piloto Copérnico · System Health |
-| LifeFlow | 🟢 | SQLite → PG (parcial) |
-| AkoeNet | 🟡 | Módulos Assistant (scaffolds ≠ todos live) |
-| StreamAutomator | 🟡 | Dependabot / cuotas |
-| Tabletop | 🟠 | SQLite → Supabase |
+| Core | 🟡 | Feedback piloto · System Health (**diseño**) |
+| LifeFlow | 🟢 | Cutover SQLite→PG (**migración**, sync parcial ✅) |
+| AkoeNet | 🟡 | Assistant scaffolds ≠ live (no expandir) |
+| StreamAutomator | 🟡 | Lockfile API ⏸ `read:packages` (**ops**) |
+| Tabletop | 🟠 | SQLite → Supabase (**migración**) |
 | Landing | 🟢 | Screenshot Hub real |
 
 **Supabase prod:** ver flags en [`supabase/migrations/RUN-ORDER.md`](./supabase/migrations/RUN-ORDER.md). `055`/`056`/`057` ✅ (ago 2026) · `058` ✅ (20 sep 2026).
@@ -172,5 +185,5 @@ Antes del segundo negocio, y fuera de estas ocho: reautenticación para exportar
 
 ---
 
-*Foto comercial: 3 oct 2026. Puerta de seguridad añadida el 11 nov 2026. Nómina 061 documentada 21 nov 2026. API Core payroll shipped 21 nov 2026.*  
+*Foto comercial: 3 oct 2026. Puerta de seguridad 11 nov 2026. Nómina 061 + smoke mutante 6 dic 2026. Deuda de código agente cerrada 6 dic 2026.*  
 *Pregunta guía: ¿Puede un restaurante real usar Dakinis 30 días y pagar sin que intervengas?*
