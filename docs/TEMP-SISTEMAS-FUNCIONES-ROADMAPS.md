@@ -59,7 +59,7 @@ Cloudflare → Gateway (api.dakinissystems.com)
 | Sistema | Funciones principales | Madurez |
 |---------|----------------------|---------|
 | **Landing** | Propuesta de valor, productos, CTA ecosistema | 🟢 · falta screenshot Hub / Golden Path nítido |
-| **Hub** | Mi día, Attention, deep-links SSO, admin miembros, widgets | 🟡 · datos reales ≥2 productos pendientes |
+| **Hub** | Mi día, Attention, deep-links SSO, admin miembros, widgets | 🟡 · widgets Core+LifeFlow **PASS** · P0 = contexto org/ubicación |
 | **Internal API** | Dashboard Hub, invites, eventos, assistant AkoeNet, dual-key | 🟡 |
 | **DES** (`dakinis-shared`) | Brand, layouts, UX Hub, charts, icons, SDK | 🟢 (paquetes) · sync inconsistente entre clones |
 
@@ -73,7 +73,7 @@ Cloudflare → Gateway (api.dakinissystems.com)
 | **Cocina / KDS** | Vista cocina | Parcial / evolución |
 | **Inventario** | Stock, alertas stock bajo → Hub | 🟢 |
 | **Delivery** | Channel Bus, registry, idempotencia; Glovo/Uber **stubs** | 🟢 bus · ⬜ partners |
-| **Caja / TPV** | Cobros, float inicio día (localStorage), cierre | 🟢 |
+| **Caja / TPV** | Cobros · `cash_day` servidor (float/arqueo) · localStorage = caché UI | 🟢 · turnos/movimientos ⬜ |
 | **CRM** | API v1, contactos/pipeline (mig 057) | 🟢 |
 | **Onboarding** | Checklist + CSV carta | 🟢 |
 | **Fiscal** | VERI\*FACTU base (060); **no** SIF certificado | 🟡 SQL+UI · revisión normativa |
@@ -197,16 +197,17 @@ Fuente: [`RUNBOOKS/circuito-comercial.md`](./RUNBOOKS/circuito-comercial.md) · 
 
 | Orden | Ítem | Estado |
 |------:|------|--------|
-| 1 | Invite + permisos piloto Copérnico (browser) | Código ✓ · recorrido parcial |
-| 2 | Billing E2E live (checkout → webhook 200 → plan Core) | ⏸ deuda · el 2026-12-05 queda aparcado hasta cliente verdadero (§8) |
-| 3 | Hub Mi día con datos ≥2 productos | Código parcial · browser ⬜ |
-| 4 | Onboarding sin asistencia | Checklist ✓ |
-| 5 | Staging mínimo + MFA CF | MFA ✓ · staging ⏸ |
-| — | Puerta 8 condiciones 2º negocio | Evidencia incompleta |
+| 1 | Validar One (SQLite → live → piloto) | Invite/demo ✅ · feedback/autonomía ⬜ |
+| 2 | Seguridad plataforma / evidencia puerta | Parcial · seguir cerrando |
+| 3 | Hub contexto rol/org/ubicación | P0 · widgets Core/LifeFlow **no rehacer** |
+| 4 | SA Overlay Manager · lockfile API (`read:packages`) | Overlay ✅ guía · lockfile ⏸ ops |
+| 5 | Billing **test** + ciclo de vida datos (§11.1 oportunidades) | Test ✅ · Live ⏸ B6 |
+| — | Staging | ❌ desestimado (no hito activo) |
+| — | Billing E2E live | ⏸ hasta cliente verdadero |
 
 **Esfuerzo mientras 0 clientes de pago:** One 60 % · apps 20 % · juegos 15 % · experimentos 5 %.
 
-**STATUS “próximo foco”:** Copérnico E2E → Billing live → Hub widgets → Landing ≤30 s → staging.
+**STATUS “próximo foco”:** P0 One validar → seguridad/puerta → Hub contexto → SA overlay/lockfile → Billing test + ciclo vida. **No** Live · **no** staging · **no** widgets Hub.
 
 ---
 
@@ -218,7 +219,7 @@ Fuente: [`RUNBOOKS/circuito-comercial.md`](./RUNBOOKS/circuito-comercial.md) · 
 | System Health unificado | Media | ⬜ |
 | SSE/WS pulse | Plataforma | ⬜ |
 | Ctrl+K hits API real | Alta UX | ⬜ |
-| Caja float en servidor (no solo localStorage) | Media | ⬜ |
+| Caja `cash_day` servidor (localStorage = caché) | Hecho base | 🟢 · turnos ⬜ |
 | KDS / escandallo | Producto | ⬜ en esta foto · el escandallo (coste de insumo, de producción y margen del plato) quedó hecho el 2026-12-05 (§8). El KDS por estaciones sigue sin hacer |
 | Nómina país / fiscal certificado | Fuera hasta cobrar | No abrir |
 | Stripe 23 | Prohibido ahora | — |
@@ -252,7 +253,7 @@ Fuente: `apps/lifeflow/docs/PENDIENTES-PRODUCTO-TEMP.md` (parcialmente desfasado
 - Programación avanzada / bulk  
 - Media library · API pública  
 
-**Deuda previa a crecer:** ~~Dependabot (críticas/altas)~~ → higiene web/API en `main` 2026-12-06 (§9). Lockfile API ⏸ ops (`read:packages`) — no es bug de producto. **Deuda de código agente: cerrada 6 dic 2026** (STATUS).
+**Deuda previa a crecer:** ~~Dependabot (críticas/altas)~~ → higiene web/API en `main` 2026-12-06 (§9). Lockfile API ⏸ ops (`read:packages`) — no es bug de producto. **Backlog de implementación del agente: cerrado 6 dic 2026** (STATUS) — ≠ hardening de seguridad ni piloto cerrados.
 
 ---
 
@@ -577,7 +578,7 @@ No se comprobó en Copérnico. La carta sigue en 0 platos y estas pruebas mueven
 
 ## 10. Feedback consolidación — 2026-12-06
 
-§8–§9 no se reescriben. Inventario de roadmaps de arriba = foto; la priorización viva está en [`TEMP-ANALISIS-FUNCIONAL-2026-12-06.md`](./TEMP-ANALISIS-FUNCIONAL-2026-12-06.md).
+§8–§9 no se reescriben. Inventario de roadmaps de arriba = foto; priorización viva → [`STATUS.md`](./STATUS.md) P0 + [`TEMP-OPORTUNIDADES-FUNCIONALES.md`](./TEMP-OPORTUNIDADES-FUNCIONALES.md) §11.1 / §14.
 
 | Sistema | No rehacer | Siguiente consolidación / evolución |
 |---------|------------|-------------------------------------|

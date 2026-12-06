@@ -1,12 +1,11 @@
 # Tablero residual — circuito / puerta 2º negocio
 
-**Actualizado:** 2026-12-06 ~21:20 CET  
-**Fuente unificada:** `estructura-dakinis-y-D-2026-11-27.md` · canónico [`docs/STATUS.md`](../docs/STATUS.md)  
-**Hub/One:** B9 · Salón · I-6/I-7 · COND · portal `#42` · Notif · **DEV-005 Go pleno** · **DEV-004 cerrado** · **006B PASS**  
-**Código producto residual puerta:** day-0 + sale-deduct + carta recipe UI **PASS** live  
-**Continuum ops prod (agente):** sale-deduct [#47](https://github.com/dakinissystems/dakinis-core/pull/47)/[#48](https://github.com/dakinissystems/dakinis-core/pull/48)/[#49](https://github.com/dakinissystems/dakinis-core/pull/49) **PASS** · **B6 aparcado** hasta cliente verdadero · staging ❌ desestimado  
-**2026-12-06:** higiene Dependabot/audit multi-producto ✅ · Landing #11 oculta Copérnico del hero · dakinis-os Cosign + blue-build 1.14 ✅ · **ciclo vida datos P0** ✅ · **nómina smoke** ✅ · **deuda código agente cerrada**  
-**Feedback 2026-12-06:** consolidar experiencias (no más superficie). P0 One validación · Hub contexto · tenant/auth · SA overlays/API. Doc `docs/TEMP-ANALISIS-FUNCIONAL-2026-12-06.md`
+**Actualizado:** 2026-12-06 ~21:35 CET  
+**Fuente unificada:** `estructura-dakinis-y-D-2026-11-27.md` · canónico [`docs/STATUS.md`](../docs/STATUS.md) (sync P0 review)  
+**Hub/One:** widgets Core+LifeFlow **PASS** · P0 Hub = contexto · One = validar capas · invite/demo Copérnico ✅ · feedback/autonomía ⬜  
+**Continuum:** **B6 aparcado** · staging ❌ desestimado · **no** reabrir widgets Hub ni Billing Live como próximo  
+**2026-12-06:** higiene ✅ · Cosign ✅ · ciclo vida §11.1 documentado · nómina smoke ✅ · backlog implementación agente cerrado (≠ hardening/piloto)  
+**Feedback:** procede P0 · sin features grandes · ver STATUS «Próximo foco (P0)» + oportunidades §11.1
 
 ## Cerrado (código / ops)
 

@@ -2,7 +2,7 @@
 
 > **Temporal** · inventario orientado a **go-to-market** · generado **2026-12-03**  
 > **Actualización 2026-12-05:** §11–§12. Lo de arriba se conserva como foto de esa fecha.  
-> **Actualización 2026-12-06:** §13 higiene / Landing / OS · §14 feedback consolidación.  
+> **Actualización 2026-12-06:** §13 higiene / Landing / OS · §14 feedback consolidación · sync STATUS P0 (widgets PASS · cash_day · foco sin Live/staging).  
 > No sustituye [`STATUS.md`](./STATUS.md) · [`SYSTEMS.md`](./SYSTEMS.md) · [`company/WHAT-IS-DAKINIS.md`](./company/WHAT-IS-DAKINIS.md) · [`inventario-d.md`](./inventario-d.md) · [`RUNBOOKS/circuito-comercial.md`](./RUNBOOKS/circuito-comercial.md).  
 > Ámbito: carpetas Dakinis detectadas en `D:\` (monorepo + clones sueltos + productos locales).  
 > Tras el análisis GTM: archivar o fusionar hallazgos en STATUS / MESSAGING / circuito comercial.
@@ -105,7 +105,7 @@ Clones / worktrees relacionados (no confundir con “más productos”):
 | **Estructura** | Vite/React `src/` (canónico) · BFF/proxy · `web/` obsoleto |
 | **UX** | Dashboard diario, lista de productos del workspace, admin ligero; SSO hacia One / LF / SA / AkoeNet |
 | **GTM** | **Post-login home.** Sin Mi día con datos reales de ≥2 productos, el ecosistema se siente vacío. |
-| **Madurez** | 🟡 · SSO/smoke OK · widgets datos reales pendientes |
+| **Madurez** | 🟡 · SSO/smoke OK · widgets Core+LifeFlow **PASS** · P0 = contexto org/ubicación |
 | **URL** | `hub.dakinissystems.com` |
 
 ---
@@ -270,8 +270,8 @@ Esfuerzo recomendado (inventario previo): One 60 % · productos independientes 2
 | Producto | Primera pantalla memorable | ¿Standalone sin Hub? | ¿Puede cobrar hoy? | Prioridad GTM |
 |----------|----------------------------|----------------------|--------------------|---------------|
 | Landing | “Qué es Dakinis” ≤30 s | N/A | N/A | P0 |
-| Hub | Mi día con acciones reales | No (es el hub) | Indirecto | P0 |
-| One | Tarea Sala/Caja en <2 min | Parcial (login) | No hasta Billing E2E | **P0 wedge** |
+| Hub | Contexto rol/org/ubicación (widgets Core/LifeFlow ya PASS) | No (es el hub) | Indirecto | P0 contexto |
+| One | Tarea Sala/Caja en <2 min · jornada validada | Parcial → validar capas | Live ⏸ B6 | **P0 wedge** |
 | LifeFlow | Radar 30 días | Sí (demo) | Débil | P2 |
 | StreamAutomator | Calendario + página pública | Sí | Licencias Stripe (higiene deps) | P1 creadores |
 | AkoeNet | Servidor + chat | Sí | No claro | P2 |
@@ -286,9 +286,9 @@ Esfuerzo recomendado (inventario previo): One 60 % · productos independientes 2
 ### A. Circuito hospitality (oficial)
 
 1. Landing aclara One + Hub.  
-2. Piloto Copérnico cierra invite + operación + feedback.  
-3. Billing E2E live.  
-4. Segundo negocio solo tras puerta de seguridad (STATUS § puerta).
+2. Validar piloto (feedback/autonomía); invite/demo browser ya hechos.  
+3. Hub contexto · puerta seguridad · Billing **test** + ciclo vida (§11.1 oportunidades). Live ⏸.  
+4. Segundo negocio solo tras puerta de seguridad (STATUS § puerta). Staging ❌ desestimado.
 
 ### B. Wedge creadores (paralelo, no sustituye A)
 
@@ -347,7 +347,7 @@ Esfuerzo recomendado (inventario previo): One 60 % · productos independientes 2
 Cuando el análisis GTM termine:
 
 1. Actualizar `company/MESSAGING.md` / Landing con la decisión de wedge.  
-2. Reflejar prioridad en `STATUS.md` § “Próximo foco comercial”.  
+2. Reflejar prioridad en `STATUS.md` § “Próximo foco (P0 — ejecución)” (ya sync 6 dic 2026).  
 3. Archivar este archivo (`docs/archive/` o borrar) para no competir con STATUS.
 
 ---
