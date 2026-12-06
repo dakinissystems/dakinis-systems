@@ -5,16 +5,19 @@
 
 **Leyenda madurez:** 🟢 Production · 🟡 Beta · 🟠 MVP · ⚪ Experimental
 
-### Deuda de código (agente) — **cerrada 6 dic 2026**
+### Backlog de implementación (agente) — **cerrado 6 dic 2026**
 
-No queda backlog shippable de producto/código sin abrir superficie ni desaparcar política. Último ítem: smoke nómina [`scripts/smoke-payroll.ps1`](../scripts/smoke-payroll.ps1) · systems [#106](https://github.com/dakinissystems/dakinis-systems/pull/106) · Core bool/DATE [#82](https://github.com/dakinissystems/dakinis-core/pull/82)/[#83](https://github.com/dakinissystems/dakinis-core/pull/83) · evidencia `tmp/B-payroll-smoke-mutante-20261206.md`.
+Cierra el backlog de **implementación del agente** (PRs shippables sin abrir superficie ni desaparcar política). **No** significa que el hardening de seguridad, la puerta del 2º negocio ni el piloto comercial estén cerrados.
 
-| Queda | Clase | Nota |
-|-------|-------|------|
-| Billing E2E Live (B6) | ⏸ aparcado | Hasta cliente verdadero |
+Último ítem de ese backlog: smoke nómina [`scripts/smoke-payroll.ps1`](../scripts/smoke-payroll.ps1) · systems [#106](https://github.com/dakinissystems/dakinis-systems/pull/106) · Core bool/DATE [#82](https://github.com/dakinissystems/dakinis-core/pull/82)/[#83](https://github.com/dakinissystems/dakinis-core/pull/83) · evidencia `tmp/B-payroll-smoke-mutante-20261206.md`.
+
+| Queda fuera de ese backlog | Clase | Nota |
+|----------------------------|-------|------|
+| Billing E2E Live (B6) | ⏸ aparcado | Hasta cliente verdadero — no es “próximo foco” |
+| Puerta 8 condiciones + evidencia viva | 🔒 seguridad | Código/ops parcial; no confundir con backlog agente |
 | System Health / SSE platform / Glovo·Uber | ⬜ diseño / stubs | No inventar dashboards |
-| Resend live · Search worker · SA API lockfile | 🔧 ops | Env / `read:packages` — código ya existe o está bloqueado por secreto |
-| LifeFlow / Tabletop cutover PG | 📦 migración | Bajo demanda, no bug abierto |
+| Resend live · Search worker · SA API lockfile | 🔧 ops | Env / `read:packages` |
+| LifeFlow / Tabletop cutover PG | 📦 migración | Bajo demanda |
 | Hub UI API keys · Rules Engine · restock | 🚫 no superficie | API keys Core ✅; UI no |
 
 ---
@@ -34,8 +37,8 @@ Commercial  █████░░░░░  55%
 | Área técnica | Score | Bloqueador comercial |
 |--------------|-------|----------------------|
 | Billing | 80% tech | E2E live + cliente de pago |
-| Hub | 90% tech | Attention operable · narrativa Landing |
-| Core | 92% tech | Piloto Copérnico feedback · multi-location demo |
+| Hub | 90% tech | Contexto org/ubicación · narrativa Landing (widgets Core/LifeFlow ✅) |
+| Core | 92% tech | Validación piloto (feedback/autonomía) · multi-location demo |
 | AI | 95% tech | Cuotas workspace · tool-calling gated |
 | Ops / Security | 99% / 8 | Secrets fuera de docs ✅ · MFA CF ✅ · Railway prod Online ✅ · staging ⏸ |
 
@@ -50,7 +53,7 @@ Commercial  █████░░░░░  55%
 |------|--------|
 | Shell por tareas + TPV | 🟢 en `main` · redeployed |
 | Delivery Channel Bus + Registry + idempotencia | 🟢 (Glovo/Uber = stubs partner) |
-| Caja: dinero inicio de día (localStorage) | 🟢 |
+| Caja: float + arqueo día en servidor (`cash_day`); UI puede cachear en localStorage | 🟢 · turnos/movimientos ⬜ · no diseñar turnos sobre la caché |
 | i18n: sin claves `ns.key` en UI | 🟢 |
 | Docs arquitectura por dominios | 🟢 en `main` |
 | CRM API v1 + migración `057` | 🟢 SQL prod ✅ · API en prod |
@@ -80,7 +83,8 @@ Changelog → [`architecture/changelog/hospitality-2026-08.md`](./architecture/c
 | Dominios CF + Google Workspace (Calle Brava / Ármala) | ❌ no contratado · **verificar disponibilidad primero** → [`RUNBOOKS/google-workspace-domains.md`](./RUNBOOKS/google-workspace-domains.md) |
 | Billing E2E live (Stripe) | ⏸ **deuda** B6 — no tocar hasta desaparcar cobro |
 | Onboarding B10 (checklist + CSV carta) | ✅ Core [#15](https://github.com/dakinissystems/dakinis-core/pull/15) · [#16](https://github.com/dakinissystems/dakinis-core/pull/16) |
-| Invite piloto + demo Copérnico | ✅ browser (`tmp/B1-browser-copernico-evidencia.md`) |
+| Invite + demo browser Copérnico | ✅ (`tmp/B1-browser-copernico-evidencia.md`) |
+| Validación piloto Copérnico (feedback + autonomía) | ⬜ pendiente · invite/demo ya hechos |
 | Redeploy SA API (`getPlatform` + security) | ✅ Railway |
 | MFA Cloudflare (perfil) | ✅ 2026-11-27 · `tmp/B-mfa-cloudflare-checklist.md` |
 | Auth / request-id / live-ready / cond3 | ✅ Auth [#1](https://github.com/dakinissystems/dakinis-auth/pull/1)–[#4](https://github.com/dakinissystems/dakinis-auth/pull/4) · Railway 🟢 |
@@ -102,14 +106,14 @@ URLs → [`OPERATIONS.md`](./OPERATIONS.md) · mapa → [`SYSTEMS.md`](./SYSTEMS
 |----------|---------|--------------------------------------|
 | Gateway | 🟢 | — |
 | Auth | 🟢 | — |
-| Hub | 🟡 | Widgets datos reales · screenshot landing (producto) |
-| Billing | 🟡 | **E2E live** ⏸ B6 |
+| Hub | 🟡 | Widgets Core+LifeFlow **PASS** · P0 = contexto rol/org/ubicación · screenshot landing |
+| Billing | 🟡 | Modo test ✅ · **Live** ⏸ B6 (no próximo activo) |
 | Notifications | 🟠 | Resend live · worker (**ops/env**) |
 | Search | 🟠 | Worker deploy · pgvector (**ops / diseño**) |
 | Knowledge | 🟠 | Ingest masivo (bajo demanda) |
 | AI | 🟢 | Costes / workspace |
 | Internal API | 🟡 | — |
-| Core | 🟡 | Feedback piloto · System Health (**diseño**) |
+| Core | 🟡 | Validación jornada real · System Health (**diseño**) |
 | LifeFlow | 🟢 | Cutover SQLite→PG (**migración**, sync parcial ✅) |
 | AkoeNet | 🟡 | Assistant scaffolds ≠ live (no expandir) |
 | StreamAutomator | 🟡 | Lockfile API ⏸ `read:packages` (**ops**) |
@@ -122,22 +126,31 @@ URLs → [`OPERATIONS.md`](./OPERATIONS.md) · mapa → [`SYSTEMS.md`](./SYSTEMS
 
 ## Definición de Done (abreviado)
 
-### Billing E2E Live
+### Billing E2E Live — ⏸ aparcado (B6)
+
+No es trabajo activo hasta cliente verdadero. Checklist cuando se desaparque:
 
 - [ ] Checkout Stripe + webhook prod **200**
 - [ ] `billing.subscriptions` + plan en Core
 - [ ] Degrade / restore OK
 - [ ] Portal Hub `/admin`
 
+Modo test / dry-run: ✅ Billing [#5](https://github.com/dakinissystems/dakinis-billing/pull/5).
+
 ### Piloto Copérnico
 
 - [x] Workspace + menú seed + admin carta/floor/inventory
-- [ ] Invite staff + demo reunión + feedback
+- [x] Invite staff + demo browser (`tmp/B1-browser-copernico-evidencia.md`)
+- [ ] Feedback formal del owner + prueba de autonomía (validación piloto)
+- [ ] Jornada operativa real sin asistencia técnica constante
 
 ### Hub SSO / Mi día
 
 - [x] SSO productos · Mi día operativo (`stub=false` en smoke)
-- [ ] Widgets con datos reales ≥2 productos
+- [x] Widgets datos reales Core + LifeFlow (**PASS** · no reabrir como tarea)
+- [x] SSE producto Hub (`tmp/B-hub-sse-live-evidencia.md`)
+- [ ] Contexto P0: rol / organización / venture / ubicación (si aún falta evidencia viva)
+- [ ] Overview / Activity = **P2** (no P0)
 
 Smokes → [`OPERATIONS.md`](./OPERATIONS.md).
 
@@ -147,20 +160,26 @@ Smokes → [`OPERATIONS.md`](./OPERATIONS.md).
 
 | ID | Riesgo | Mitigación |
 |----|--------|------------|
-| R1 | Sin staging | Espejo Railway Q3 |
-| R3 | Billing sin cliente real | E2E + piloto |
+| R1 | Staging ❌ desestimado (05-dic) | No reabrir como hito; smoke en prod + evidencia |
+| R3 | Billing sin cliente real | B6 aparcado · validar piloto antes de Live |
 | R4 | Bus factor (1 dev) | Hire Q4 |
 | R9 | Stripe webhook mal config | [`RUNBOOKS/incidents.md`](./RUNBOOKS/incidents.md) |
 
 ---
 
-## Próximo foco (comercial)
+## Próximo foco (P0 — ejecución)
 
-1. Copérnico E2E: invite staff + operación + feedback  
-2. Billing E2E live (checkout → webhook → plan)  
-3. Hub Mi día con datos/acciones reales (≥2 productos)  
-4. Landing: Golden Path + «Qué es Dakinis» en ≤30 s  
-5. Staging mínimo + smoke E2E, con el orden de [`RUNBOOKS/infra-desarrollador.md`](./RUNBOOKS/infra-desarrollador.md)
+**Decisión:** proceder P0 · **no** añadir funcionalidades grandes al roadmap.
+
+1. **Dakinis One** — validar SQLite → live controlado → piloto (jornada real). No compras ni ración todavía.  
+2. **Seguridad de plataforma** — evidencia puerta 2º negocio; JWT workspace AkoeNet / miembros / tenant Search donde falte.  
+3. **Hub** — contexto rol/org/venture/ubicación. **No** rehacer Mi día ni widgets Core/LifeFlow.  
+4. **StreamAutomator** — Overlay Manager guiado · lockfile API cuando exista `read:packages`. **No** Rules Engine.  
+5. **Billing test + ciclo de vida de datos** — Live ⏸ B6. Requisitos → [`TEMP-OPORTUNIDADES-FUNCIONALES.md`](./TEMP-OPORTUNIDADES-FUNCIONALES.md) §11.1.
+
+**Después de P0 (valor):** compras/rentabilidad One · Creator Workflow SA · Decision Simulator LifeFlow.
+
+**No son próximos activos:** Billing Live · staging · widgets Hub · más módulos.
 
 Narrativa → [`company/WHAT-IS-DAKINIS.md`](./company/WHAT-IS-DAKINIS.md) · Messaging → [`company/MESSAGING.md`](./company/MESSAGING.md).
 
@@ -181,9 +200,19 @@ Condiciones de aceptación. Escribirlas no las cierra. Cada una necesita estado 
 
 Orden para cerrarlas, cuando haya evidencia: 3, 4, 5, 8, 7, 6, 1, 2. La 8 va antes de la 6. Escribir el orden no cierra ninguna.
 
-Antes del segundo negocio, y fuera de estas ocho: reautenticación para exportar, borrar una organización o crear una clave API; exportación y borrado de la cuenta (RGPD), distinguiendo lo que la factura obliga a conservar.
+### Ciclo de vida de los datos (extensión de la puerta)
+
+Requisitos funcionales (detalle en [`TEMP-OPORTUNIDADES-FUNCIONALES.md`](./TEMP-OPORTUNIDADES-FUNCIONALES.md) §11.1). No abren un producto nuevo.
+
+| Requisito | Estado (6 dic 2026) |
+|-----------|---------------------|
+| Reauth antes de export / borrar org / crear·revocar API keys | ✅ Auth reauth · Core API keys · Hub/Internal delete-org · AkoeNet export/erase |
+| Portabilidad (export cuenta / organizaciones) | 🟡 AkoeNet step-up ✅ · export cuenta/orgs completo ⬜ |
+| Eliminación (cuenta/org; conservar lo fiscalmente obligado) | 🟡 soft-delete org ✅ · wipe producto / cuenta RGPD ⬜ |
+| Auditoría de quién / qué org / cuándo / resultado | 🟡 parcial (audit append-only · evidencias ciclo-vida) |
+| Permisos cross-tenant (un admin no exporta/borra otro) | 🔒 puerta cond. 1–2 · seguir cerrando evidencia |
 
 ---
 
-*Foto comercial: 3 oct 2026. Puerta de seguridad 11 nov 2026. Nómina 061 + smoke mutante 6 dic 2026. Deuda de código agente cerrada 6 dic 2026.*  
+*Foto comercial: 3 oct 2026. Puerta 11 nov 2026. Nómina smoke 6 dic 2026. Backlog implementación agente cerrado 6 dic 2026 (≠ hardening/piloto cerrados). Docs sync P0 6 dic 2026.*  
 *Pregunta guía: ¿Puede un restaurante real usar Dakinis 30 días y pagar sin que intervengas?*

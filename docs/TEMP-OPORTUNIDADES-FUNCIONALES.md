@@ -405,6 +405,22 @@ Invite/demo browser ya **PASS** (`tmp/B1-browser-copernico-evidencia.md`). Falta
 **Fuera de promesa (foto de este apartado):** Glovo/Uber reales · fiscal certificado · nómina por país · KDS avanzado · deduct BOM automático (spike §10.1 aparcado).  
 El descuento al cobrar ya no está aparcado. El estado está en §12.
 
+### 11.1 Ciclo de vida de los datos (plataforma)
+
+Extensión funcional de la puerta del 2º negocio ([`STATUS.md`](./STATUS.md) · ocho condiciones + párrafo RGPD). **No** abre un producto nuevo. Canónico corto también en STATUS.
+
+| # | Requisito | Qué implica |
+|---|-----------|-------------|
+| 1 | **Reautenticación** | Step-up (`POST /auth/reauth` + token de propósito) antes de exportar datos, eliminar una organización o crear/revocar claves API. |
+| 2 | **Portabilidad** | Exportar datos de una cuenta y de las organizaciones a las que pertenece (formato usable; sin filtrar otro tenant). |
+| 3 | **Eliminación** | Proceso de borrado de cuenta y de organización; distinguir datos que la ley/factura obliga a conservar (p. ej. facturas) de lo que sí se puede soft/hard-delete. |
+| 4 | **Auditoría** | Registrar quién ejecuta la operación, sobre qué organización, cuándo y con qué resultado. |
+| 5 | **Permisos** | Un administrador de un tenant no puede exportar ni eliminar datos de otro (alineado con cond. 1–2 de la puerta). |
+
+**Ya shipped (P0 ciclo-vida 6 dic 2026):** Auth reauth + gate passkey · Core tenant API keys · delete-org soft-delete (Internal+Hub) · AkoeNet export/erase con step-up. Evidencias `tmp/B-ciclo-vida-*-20261206.md`.
+
+**Sigue abierto:** export cuenta/orgs completo · wipe RGPD de productos · evidencia viva de auditoría y cross-tenant en estos flujos · Billing Live (aparcado, no bloquea este apartado).
+
 ---
 
 *TEMP de análisis: spikes §10 cerrados. Fusionar hallazgos a STATUS/runbooks cuando el feedback Copérnico o el desaparque de Billing lo exijan.*
@@ -450,16 +466,16 @@ Las tablas de arriba se dejan: son la auditoría del 2026-12-04. Core `main` `05
 
 ## 14. Feedback consolidación — 2026-12-06
 
-§12–§13 no se reescriben. Tesis del feedback: **experiencias completas por producto**, no más funciones sueltas. Documento completo → [`TEMP-ANALISIS-FUNCIONAL-2026-12-06.md`](./TEMP-ANALISIS-FUNCIONAL-2026-12-06.md).
+§12–§13 no se reescriben. Tesis del feedback: **experiencias completas por producto**, no más funciones sueltas. Priorización viva → este documento §11 / §11.1 / §14 + [`STATUS.md`](./STATUS.md) «Próximo foco (P0)». (El path `TEMP-ANALISIS-FUNCIONAL-2026-12-06.md` no está en `main`; no usarlo como enlace canónico.)
 
 | P0 | Qué |
 |----|-----|
 | One | Validar operativa en **tres capas** (SQLite / live controlado / piloto) antes de Procurement / Business Performance |
 | Hub | **Solo contexto** rol/negocio/ubicación; Overview/Activity = P2; widgets Core/LifeFlow **ya hechos** |
-| Platform | Tenant/auth (AkoeNet/Search) · Billing test · ciclo de vida datos (STATUS puerta + análisis §11.1) |
-| SA | Overlay Manager + API lockfile ⏸; Automation Rules sigue aparcado |
+| Platform | Tenant/auth (AkoeNet/Search) · Billing **test** · ciclo de vida datos → **§11.1** (Live ⏸ B6) |
+| SA | Overlay Manager + API lockfile ⏸ ops; Automation Rules sigue aparcado |
 
-**Veredicto:** procede P0; no más features grandes. `cash_day` = servidor; localStorage = caché.
+**Veredicto:** procede P0; no más features grandes. `cash_day` = servidor; localStorage = caché. Backlog de implementación del agente cerrado ≠ puerta de seguridad ni piloto cerrados.
 
 **Top valor (después de P0):** compras One · rentabilidad jornada · Decision Simulator LifeFlow · Creator Workflow SA · Community Core AkoeNet.
 
