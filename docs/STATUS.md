@@ -9,7 +9,7 @@
 
 Cierra el backlog de **implementación del agente** (PRs shippables sin abrir superficie ni desaparcar política). **No** significa que el hardening de seguridad, la puerta del 2º negocio ni el piloto comercial estén cerrados.
 
-Último ítem de ese backlog: smoke nómina [`scripts/smoke-payroll.ps1`](../scripts/smoke-payroll.ps1) · systems [#106](https://github.com/dakinissystems/dakinis-systems/pull/106) · Core bool/DATE [#82](https://github.com/dakinissystems/dakinis-core/pull/82)/[#83](https://github.com/dakinissystems/dakinis-core/pull/83) · evidencia `tmp/B-payroll-smoke-mutante-20261206.md`.
+Último ítem de ese backlog: smoke nómina [`scripts/smoke-payroll.ps1`](../scripts/smoke-payroll.ps1) · systems [#106](https://github.com/dakinissystems/dakinis-systems/pull/106) · Core bool/DATE [#82](https://github.com/dakinissystems/dakinis-core/pull/82)/[#83](https://github.com/dakinissystems/dakinis-core/pull/83).
 
 | Queda fuera de ese backlog | Clase | Nota |
 |----------------------------|-------|------|
@@ -83,17 +83,17 @@ Changelog → [`architecture/changelog/hospitality-2026-08.md`](./architecture/c
 | Dominios CF + Google Workspace (Calle Brava / Ármala) | ❌ no contratado · **verificar disponibilidad primero** → [`RUNBOOKS/google-workspace-domains.md`](./RUNBOOKS/google-workspace-domains.md) |
 | Billing E2E live (Stripe) | ⏸ **deuda** B6 — no tocar hasta desaparcar cobro |
 | Onboarding B10 (checklist + CSV carta) | ✅ Core [#15](https://github.com/dakinissystems/dakinis-core/pull/15) · [#16](https://github.com/dakinissystems/dakinis-core/pull/16) |
-| Invite + demo browser Copérnico | ✅ (`tmp/B1-browser-copernico-evidencia.md`) |
+| Invite + demo browser Copérnico | ✅ browser |
 | Validación piloto Copérnico (feedback + autonomía) | ⬜ pendiente · invite/demo ya hechos |
 | Redeploy SA API (`getPlatform` + security) | ✅ Railway |
-| MFA Cloudflare (perfil) | ✅ 2026-11-27 · `tmp/B-mfa-cloudflare-checklist.md` |
+| MFA Cloudflare (perfil) | ✅ 2026-11-27 |
 | Auth / request-id / live-ready / cond3 | ✅ Auth [#1](https://github.com/dakinissystems/dakinis-auth/pull/1)–[#4](https://github.com/dakinissystems/dakinis-auth/pull/4) · Railway 🟢 |
 | Billing / Internal / Hub request-id | ✅ Billing [#4](https://github.com/dakinissystems/dakinis-billing/pull/4) · Internal [#3](https://github.com/dakinissystems/dakinis-internal-api/pull/3) · Hub [#6](https://github.com/dakinissystems/dakinis-hub/pull/6) |
 | Circuit health smoke (prod) | ✅ `scripts/smoke-circuit-health.ps1` 10/10 |
-| Cond 4 dual-key · Cond 6 restore | ✅ Internal [#4](https://github.com/dakinissystems/dakinis-internal-api/pull/4) · `tmp/B-cond6-restore-checklist.md` |
-| Cond 5 UNIQUE | ✅ código+tests · evidencia `tmp/B-cond5-webhook-unique-evidencia.md` |
-| Hub Mi día | ✅ tests + SSE live · `tmp/B-hub-sse-live-evidencia.md` |
-| Residual puerta 2º negocio | ✅ código/ops · tablero `tmp/B-residual-board.md` · B6 sigue aparcado |
+| Cond 4 dual-key · Cond 6 restore | ✅ Internal [#4](https://github.com/dakinissystems/dakinis-internal-api/pull/4) |
+| Cond 5 UNIQUE | ✅ código+tests · [`evidence/`](./evidence/README.md) |
+| Hub Mi día | ✅ tests + SSE live · Hub/Internal PRs |
+| Residual puerta 2º negocio | ✅ código/ops · B6 sigue aparcado |
 | Nómina smoke mutante | ✅ `scripts/smoke-payroll.ps1` · [#106](https://github.com/dakinissystems/dakinis-systems/pull/106) |
 
 ---
@@ -140,7 +140,7 @@ Modo test / dry-run: ✅ Billing [#5](https://github.com/dakinissystems/dakinis-
 ### Piloto Copérnico
 
 - [x] Workspace + menú seed + admin carta/floor/inventory
-- [x] Invite staff + demo browser (`tmp/B1-browser-copernico-evidencia.md`)
+- [x] Invite staff + demo browser
 - [ ] Feedback formal del owner + prueba de autonomía (validación piloto)
 - [ ] Jornada operativa real sin asistencia técnica constante
 
@@ -148,7 +148,7 @@ Modo test / dry-run: ✅ Billing [#5](https://github.com/dakinissystems/dakinis-
 
 - [x] SSO productos · Mi día operativo (`stub=false` en smoke)
 - [x] Widgets datos reales Core + LifeFlow (**PASS** · no reabrir como tarea)
-- [x] SSE producto Hub (`tmp/B-hub-sse-live-evidencia.md`)
+- [x] SSE producto Hub
 - [ ] Contexto P0: rol / organización / venture / ubicación (si aún falta evidencia viva)
 - [ ] Overview / Activity = **P2** (no P0)
 
@@ -175,7 +175,7 @@ Smokes → [`OPERATIONS.md`](./OPERATIONS.md).
 2. **Seguridad de plataforma** — evidencia puerta 2º negocio; JWT workspace AkoeNet / miembros / tenant Search donde falte.  
 3. **Hub** — contexto rol/org/venture/ubicación. **No** rehacer Mi día ni widgets Core/LifeFlow.  
 4. **StreamAutomator** — Overlay Manager guiado · lockfile API cuando exista `read:packages`. **No** Rules Engine.  
-5. **Billing test + ciclo de vida de datos** — Live ⏸ B6. Requisitos → [`TEMP-OPORTUNIDADES-FUNCIONALES.md`](./TEMP-OPORTUNIDADES-FUNCIONALES.md) §11.1.
+5. **Billing test + ciclo de vida de datos** — Live ⏸ B6. Requisitos → § *Ciclo de vida de los datos* abajo.
 
 **Después de P0 (valor):** compras/rentabilidad One · Creator Workflow SA · Decision Simulator LifeFlow.
 
@@ -202,15 +202,15 @@ Orden para cerrarlas, cuando haya evidencia: 3, 4, 5, 8, 7, 6, 1, 2. La 8 va ant
 
 ### Ciclo de vida de los datos (extensión de la puerta)
 
-Requisitos funcionales (detalle en [`TEMP-OPORTUNIDADES-FUNCIONALES.md`](./TEMP-OPORTUNIDADES-FUNCIONALES.md) §11.1). No abren un producto nuevo.
+Extensión funcional de las ocho condiciones. **No** abren un producto nuevo. Pruebas → [`evidence/`](./evidence/README.md).
 
-| Requisito | Estado (6 dic 2026) |
-|-----------|---------------------|
-| Reauth antes de export / borrar org / crear·revocar API keys | ✅ Auth reauth · Core API keys · Hub/Internal delete-org · AkoeNet export/erase |
-| Portabilidad (export cuenta / organizaciones) | 🟡 AkoeNet step-up ✅ · export cuenta/orgs completo ⬜ |
-| Eliminación (cuenta/org; conservar lo fiscalmente obligado) | 🟡 soft-delete org ✅ · wipe producto / cuenta RGPD ⬜ |
-| Auditoría de quién / qué org / cuándo / resultado | 🟡 parcial (audit append-only · evidencias ciclo-vida) |
-| Permisos cross-tenant (un admin no exporta/borra otro) | 🔒 puerta cond. 1–2 · seguir cerrando evidencia |
+| # | Requisito | Qué implica | Estado (6 dic 2026) |
+|---|-----------|-------------|---------------------|
+| 1 | **Reautenticación** | Step-up antes de exportar, eliminar org o crear/revocar API keys | ✅ Auth reauth · Core API keys · Hub/Internal delete-org · AkoeNet export/erase |
+| 2 | **Portabilidad** | Exportar datos de cuenta y organizaciones (sin filtrar otro tenant) | 🟡 AkoeNet step-up ✅ · export cuenta/orgs completo ⬜ |
+| 3 | **Eliminación** | Borrado cuenta/org; conservar lo que factura/ley obligan | 🟡 soft-delete org ✅ · wipe producto / cuenta RGPD ⬜ |
+| 4 | **Auditoría** | Quién, qué org, cuándo, resultado | 🟡 parcial (audit append-only) |
+| 5 | **Permisos** | Un admin de un tenant no exporta/borra otro | 🔒 puerta cond. 1–2 · cerrar evidencia |
 
 ---
 

@@ -8,7 +8,7 @@
 
 ## Planes Dakinis One (canónico · B5)
 
-Definidos en Billing + Stripe Live + Dakinis One `/precios` (repo `core`). Evidencia ops: worktree `tmp/B5-catalogo-planes.md`.
+Definidos en Billing + Stripe Live + Dakinis One `/precios` (repo `core`).
 
 | Code | Nombre | Rol |
 |------|--------|-----|

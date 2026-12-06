@@ -11,7 +11,6 @@ Repositorio de **orquestación** (gateway, Docker, SQL, legal, scripts).
 | **Estado hoy** | [`STATUS.md`](./STATUS.md) | Eng · Ops · CEO |
 | **Estándar de README / vocabulario** | [`DOC-STANDARDS.md`](./DOC-STANDARDS.md) · plantilla servicio [`README-TEMPLATE-SERVICE.md`](./README-TEMPLATE-SERVICE.md) | Eng · Docs |
 | **Mapa de sistemas** | [`SYSTEMS.md`](./SYSTEMS.md) | Eng · Product |
-| **Carpetas en D:\\** | [`inventario-d.md`](./inventario-d.md) | Eng · Product |
 | **Arquitectura** | [`ARCHITECTURE.md`](./ARCHITECTURE.md) | Eng |
 | **Arquitectura por dominios** | [`architecture/README.md`](./architecture/README.md) | Eng |
 | **Hospitality / CRM / Connectors** | [`domains/`](./domains/) · [`platform/core.md`](./platform/core.md) | Eng · Product |
@@ -39,8 +38,9 @@ Repositorio de **orquestación** (gateway, Docker, SQL, legal, scripts).
 3. **ADRs** = por qué; **changelog técnico** = qué pasó ([`architecture/changelog/`](./architecture/changelog/)).
 4. **Ops** → [`OPERATIONS.md`](./OPERATIONS.md) + [`RUNBOOKS/`](./RUNBOOKS/).
 5. **Seguridad** → [`SECURITY.md`](./SECURITY.md).
-6. **No usar** prefijo `TEMP-` para decisiones de arquitectura.
+6. **No versionar** docs `TEMP-*`, tableros de decisión ni notas de trabajo (`tmp/`). Análisis local queda fuera del remoto. ADRs sí → [`adr/`](./adr/).
 7. No documentar como “en prod” lo que solo está en una feature branch.
+8. Evidencias de prueba → [`evidence/`](./evidence/README.md), no `tmp/`.
 
 Snapshot automático:
 
