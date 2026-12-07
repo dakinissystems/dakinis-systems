@@ -2,7 +2,11 @@
 
 Un control no pasa a verificado porque el runbook lo describa. El artefacto se guarda aquí, con fecha en el nombre, cuando la prueba se ha ejecutado.
 
-Ejemplos de nombre, todavía sin archivo porque la prueba no se ha hecho:
+**Verificados:**
+
+- `one-jornada-20261207.txt` — One capa B live (`scripts/smoke-one-jornada.ps1` · OneVal · comanda→cocina→entregada + `cash_day`)
+
+Ejemplos de nombre (plantilla):
 
 - `auth-no-jwt-YYYYMMDD.txt` — arranque sin `JWT_SECRET`
 - `auth-iss-aud-YYYYMMDD.txt` — token sin `aud` recibe 401

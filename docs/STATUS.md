@@ -1,6 +1,6 @@
 # Dakinis — Estado actual
 
-> **Fuente canónica de estado** · actualizar al cerrar hitos · **6 dic 2026**  
+> **Fuente canónica de estado** · actualizar al cerrar hitos · **7 dic 2026**  
 > Sistemas → [`SYSTEMS.md`](./SYSTEMS.md) · Narrativa → [`company/WHAT-IS-DAKINIS.md`](./company/WHAT-IS-DAKINIS.md) · Ops → [`OPERATIONS.md`](./OPERATIONS.md) · Seguridad → [`SECURITY.md`](./SECURITY.md)
 
 **Leyenda madurez:** 🟢 Production · 🟡 Beta · 🟠 MVP · ⚪ Experimental
@@ -84,7 +84,8 @@ Changelog → [`architecture/changelog/hospitality-2026-08.md`](./architecture/c
 | Billing E2E live (Stripe) | ⏸ **deuda** B6 — no tocar hasta desaparcar cobro |
 | Onboarding B10 (checklist + CSV carta) | ✅ Core [#15](https://github.com/dakinissystems/dakinis-core/pull/15) · [#16](https://github.com/dakinissystems/dakinis-core/pull/16) |
 | Invite + demo browser Copérnico | ✅ browser |
-| Validación piloto Copérnico (feedback + autonomía) | ⬜ pendiente · invite/demo ya hechos |
+| One capas A/B (SQLite + live controlado) | ✅ cut test Core · smoke [`scripts/smoke-one-jornada.ps1`](../scripts/smoke-one-jornada.ps1) · [`evidence/one-jornada-20261207.txt`](./evidence/one-jornada-20261207.txt) |
+| Validación piloto Copérnico (feedback + autonomía) | ⬜ pendiente · capa C humana · invite/demo ya hechos |
 | Redeploy SA API (`getPlatform` + security) | ✅ Railway |
 | MFA Cloudflare (perfil) | ✅ 2026-11-27 |
 | Auth / request-id / live-ready / cond3 | ✅ Auth [#1](https://github.com/dakinissystems/dakinis-auth/pull/1)–[#4](https://github.com/dakinissystems/dakinis-auth/pull/4) · Railway 🟢 |
@@ -137,12 +138,13 @@ No es trabajo activo hasta cliente verdadero. Checklist cuando se desaparque:
 
 Modo test / dry-run: ✅ Billing [#5](https://github.com/dakinissystems/dakinis-billing/pull/5).
 
-### Piloto Copérnico
+### Piloto Copérnico / One validación
 
 - [x] Workspace + menú seed + admin carta/floor/inventory
 - [x] Invite staff + demo browser
-- [ ] Feedback formal del owner + prueba de autonomía (validación piloto)
-- [ ] Jornada operativa real sin asistencia técnica constante
+- [x] Capa A SQLite (hospitality cut test) · capa B live controlado OneVal (`ord_3eac545243d140fc` · [`evidence/one-jornada-20261207.txt`](./evidence/one-jornada-20261207.txt))
+- [ ] Feedback formal del owner + prueba de autonomía (capa C · humana)
+- [ ] Jornada operativa en piloto real sin asistencia técnica constante
 
 ### Hub SSO / Mi día
 
@@ -214,5 +216,5 @@ Extensión funcional de las ocho condiciones. **No** abren un producto nuevo. Pr
 
 ---
 
-*Foto comercial: 3 oct 2026. Puerta 11 nov 2026. Nómina smoke 6 dic 2026. Backlog implementación agente cerrado 6 dic 2026 (≠ hardening/piloto cerrados). Docs sync P0 6 dic 2026.*  
+*Foto comercial: 3 oct 2026. Puerta 11 nov 2026. Nómina smoke 6 dic 2026. One jornada live (capa B) 7 dic 2026. Backlog implementación agente cerrado ≠ hardening/piloto.*  
 *Pregunta guía: ¿Puede un restaurante real usar Dakinis 30 días y pagar sin que intervengas?*
