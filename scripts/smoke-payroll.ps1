@@ -102,6 +102,10 @@ $jur = Invoke-SmokeJson -Name "POST jurisdiction" -Url "$CoreBase/tenant/payroll
 $jurisdiction = (Get-PayrollData $jur).jurisdiction
 if (-not $jurisdiction.id) { throw "FAIL jurisdiction.id missing" }
 
+Invoke-SmokeJson -Name "POST jurisdiction duplicate -> 409" `
+    -Url "$CoreBase/tenant/payroll/jurisdictions" -Method "POST" -Headers $headers -Body $jurisBody `
+    -ExpectCodes @(409) | Out-Null
+
 $baseCode = "BASE$tag"
 $compBody = (@{
     code             = $baseCode
