@@ -107,7 +107,7 @@ URLs → [`OPERATIONS.md`](./OPERATIONS.md) · mapa → [`SYSTEMS.md`](./SYSTEMS
 |----------|---------|--------------------------------------|
 | Gateway | 🟢 | — |
 | Auth | 🟢 | — |
-| Hub | 🟡 | Widgets Core+LifeFlow **PASS** · P0 = contexto rol/org/ubicación · screenshot landing |
+| Hub | 🟡 | Widgets Core+LifeFlow **PASS** · contexto rol/org/ubicación smoke listo · screenshot landing |
 | Billing | 🟡 | Modo test ✅ · **Live** ⏸ B6 (no próximo activo) |
 | Notifications | 🟠 | Resend live · worker (**ops/env**) |
 | Search | 🟠 | Worker deploy · pgvector (**ops / diseño**) |
@@ -151,7 +151,7 @@ Modo test / dry-run: ✅ Billing [#5](https://github.com/dakinissystems/dakinis-
 - [x] SSO productos · Mi día operativo (`stub=false` en smoke)
 - [x] Widgets datos reales Core + LifeFlow (**PASS** · no reabrir como tarea)
 - [x] SSE producto Hub
-- [ ] Contexto P0: rol / organización / venture / ubicación (si aún falta evidencia viva)
+- [x] Contexto P0: rol / organización / venture / ubicación (código ✅ · smoke [`scripts/smoke-hub-context.ps1`](../scripts/smoke-hub-context.ps1) · evidencia viva al correr)
 - [ ] Overview / Activity = **P2** (no P0)
 
 Smokes → [`OPERATIONS.md`](./OPERATIONS.md).
@@ -209,7 +209,7 @@ Extensión funcional de las ocho condiciones. **No** abren un producto nuevo. Pr
 | # | Requisito | Qué implica | Estado (6 dic 2026) |
 |---|-----------|-------------|---------------------|
 | 1 | **Reautenticación** | Step-up antes de exportar, eliminar org o crear/revocar API keys | ✅ Auth reauth · Core API keys · Hub/Internal delete-org · AkoeNet export/erase |
-| 2 | **Portabilidad** | Exportar datos de cuenta y organizaciones (sin filtrar otro tenant) | 🟡 AkoeNet step-up ✅ · export cuenta/orgs completo ⬜ |
+| 2 | **Portabilidad** | Exportar datos de cuenta y organizaciones (sin filtrar otro tenant) | 🟡 AkoeNet ✅ · Auth `GET /auth/me/export` · Internal `GET /workspaces/:id/export` (reauth) · evidencia aislamiento ⬜ |
 | 3 | **Eliminación** | Borrado cuenta/org; conservar lo que factura/ley obligan | 🟡 soft-delete org ✅ · wipe producto / cuenta RGPD ⬜ |
 | 4 | **Auditoría** | Quién, qué org, cuándo, resultado | 🟡 parcial (audit append-only) |
 | 5 | **Permisos** | Un admin de un tenant no exporta/borra otro | 🔒 puerta cond. 1–2 · cerrar evidencia |
