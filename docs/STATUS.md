@@ -210,8 +210,8 @@ Extensión funcional de las ocho condiciones. **No** abren un producto nuevo. Pr
 |---|-----------|-------------|---------------------|
 | 1 | **Reautenticación** | Step-up antes de exportar, eliminar org o crear/revocar API keys | ✅ Auth reauth · Core API keys · Hub/Internal delete-org · AkoeNet export/erase |
 | 2 | **Portabilidad** | Exportar datos de cuenta y organizaciones (sin filtrar otro tenant) | 🟡 AkoeNet ✅ · Auth `GET /auth/me/export` · Internal `GET /workspaces/:id/export` (reauth) · evidencia aislamiento ⬜ |
-| 3 | **Eliminación** | Borrado cuenta/org; conservar lo que factura/ley obligan | 🟡 soft-delete org ✅ · wipe producto / cuenta RGPD ⬜ |
-| 4 | **Auditoría** | Quién, qué org, cuándo, resultado | 🟡 parcial (audit append-only) |
+| 3 | **Eliminación** | Borrado cuenta/org; conservar lo que factura/ley obligan | 🟡 soft-delete org ✅ · Auth `DELETE /auth/me` (anonymize+disable) · wipe producto Core ⬜ |
+| 4 | **Auditoría** | Quién, qué org, cuándo, resultado | 🟡 `meta.log_audit` en export/delete/erase · append-only `062` ✅ · evidencia rol app ⬜ |
 | 5 | **Permisos** | Un admin de un tenant no exporta/borra otro | 🔒 puerta cond. 1–2 · cerrar evidencia |
 
 ---
