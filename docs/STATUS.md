@@ -209,8 +209,8 @@ Extensión funcional de las ocho condiciones. **No** abren un producto nuevo. Pr
 | # | Requisito | Qué implica | Estado (6 dic 2026) |
 |---|-----------|-------------|---------------------|
 | 1 | **Reautenticación** | Step-up antes de exportar, eliminar org o crear/revocar API keys | ✅ Auth reauth · Core API keys · Hub/Internal delete-org · AkoeNet export/erase |
-| 2 | **Portabilidad** | Exportar datos de cuenta y organizaciones (sin filtrar otro tenant) | 🟡 AkoeNet ✅ · Auth `/auth/me/export` · Internal workspace export · Core `GET /tenant/lifecycle/export` · evidencia aislamiento ⬜ |
-| 3 | **Eliminación** | Borrado cuenta/org; conservar lo que factura/ley obligan | 🟡 soft-delete org ✅ · Auth `DELETE /auth/me` · Core `POST /tenant/lifecycle/wipe` (PII redact + keys; fiscal retained) |
+| 2 | **Portabilidad** | Exportar datos de cuenta y organizaciones (sin filtrar otro tenant) | 🟡 AkoeNet ✅ · Auth `/auth/me/export` · Internal/Hub workspace export · Core `GET /tenant/lifecycle/export` · smoke [`scripts/smoke-lifecycle.ps1`](../scripts/smoke-lifecycle.ps1) · evidencia aislamiento ⬜ |
+| 3 | **Eliminación** | Borrado cuenta/org; conservar lo que factura/ley obligan | 🟡 soft-delete org ✅ · Auth `DELETE /auth/me` · Core `POST /tenant/lifecycle/wipe` (product delete manifest; fiscal/payroll retained) |
 | 4 | **Auditoría** | Quién, qué org, cuándo, resultado | 🟡 `meta.log_audit` + Core `tenant_audit_logs` en export/wipe · append-only `062` ✅ · evidencia rol app ⬜ |
 | 5 | **Permisos** | Un admin de un tenant no exporta/borra otro | 🔒 puerta cond. 1–2 · cerrar evidencia |
 
