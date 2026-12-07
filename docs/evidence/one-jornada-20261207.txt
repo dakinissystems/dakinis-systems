@@ -1,0 +1,54 @@
+﻿One jornada smoke evidence
+dateUtc=2026-12-07T22:54:15.2175493Z
+baseUrl=https://api.dakinissystems.com
+businessId=biz_ed686d6793cd4626
+orderId=ord_3eac545243d140fc
+dateKey=2026-12-07
+dishId=pizza-smoke
+---
+One jornada smoke - https://api.dakinissystems.com
+
+== Core health ==
+GET https://api.dakinissystems.com/core/api/health
+HTTP 200
+{"ok":true,"data":{"status":"up","service":"dakinis-core-api","db":"postgres","postgresSchema":"dakinis_core_prod","databaseProvider":"supabase","databasePooler":true,"databaseUrlValid":true,"databaseHost":"aws-1-eu-west-1.pooler.supabase.com","databasePort":6543,"databaseUriMasked":"postgresql://postgres.omdosutakaefpowscagp:***@aws-1-eu-west-1.pooler.supabase.com:6543/postgres?pgbouncer=true","sentry":true,"whatsapp":{"configured":true,"phoneNumberId":"1108940402311174","defaultBusinessId":null,"verifyTokenSet":true,"appSecretSet":true},"uptimeSec":95967},"meta":{"requestId":"902a66095fc5080197ac7cc3d7090116","adapter":"custom"}}
+
+== PUT cash-day opening float ==
+PUT https://api.dakinissystems.com/core/api/tenant/restaurant/cash-day
+HTTP 200
+{"ok":true,"data":{"day":{"dateKey":"2026-12-07","openingFloat":50,"close":null}},"meta":{"requestId":"1a53abeb245e5cdd26962fb437f064bd","adapter":"restaurante","businessId":"biz_ed686d6793cd4626"}}
+
+== GET menu ==
+GET https://api.dakinissystems.com/core/api/tenant/restaurant/menu
+HTTP 200
+{"ok":true,"data":{"venueName":"OneVal Smoke Bar","slug":"oneval-smoke-1206","brand":null,"menu":[{"id":"pizza-smoke","name":"Pizza smoke","nameEs":"Pizza smoke","category":"Platos","priceEur":8,"recipeSlug":"pizza-prepizza","foodCostEur":1.65}],"isFermina":false},"meta":{"requestId":"8d69dc48cb84a6c85a88f3967612a116","adapter":"restaurante","businessId":"biz_ed686d6793cd4626","businessSlug":"oneval-smoke-1206"}}
+Using dish id=pizza-smoke name=Pizza smoke price=8
+
+== POST order ==
+POST https://api.dakinissystems.com/core/api/tenant/restaurant/orders
+HTTP 200
+{"ok":true,"data":{"order":{"id":"ord_3eac545243d140fc","orderNumber":3,"channel":"salon","table":"S235411","customerName":"Smoke Jornada 235411","status":"nueva","notes":"","lines":[{"menuId":"pizza-smoke","name":"Pizza smoke","qty":1,"unitPrice":8,"notes":""}],"subtotal":8,"tax":0,"total":8,"venueName":"OneVal Smoke Bar","delivery":null,"payment":null,"externalOrderId":null,"externalProvider":null,"createdAt":"2026-12-07T22:54:12.301Z"}},"meta":{"requestId":"8c5d56efb6deeb32eb70a4962b3f4513","adapter":"restaurante","businessId":"biz_ed686d6793cd4626","businessSlug":"oneval-smoke-1206","status":201}}
+orderId=ord_3eac545243d140fc
+
+== PATCH order -> cocina ==
+PATCH https://api.dakinissystems.com/core/api/tenant/restaurant/orders/ord_3eac545243d140fc
+HTTP 200
+{"ok":true,"data":{"order":{"id":"ord_3eac545243d140fc","orderNumber":3,"channel":"salon","table":"S235411","customerName":"Smoke Jornada 235411","status":"cocina","notes":"","lines":[{"menuId":"pizza-smoke","name":"Pizza smoke","qty":1,"unitPrice":8,"notes":""}],"subtotal":8,"tax":0,"total":8,"venueName":"OneVal Smoke Bar","delivery":null,"payment":null,"externalOrderId":null,"externalProvider":null}},"meta":{"requestId":"e48ef604fa2a37540062ecbd0b246692","adapter":"restaurante","businessId":"biz_ed686d6793cd4626","businessSlug":"oneval-smoke-1206"}}
+
+== PATCH order -> entregada + pago ==
+PATCH https://api.dakinissystems.com/core/api/tenant/restaurant/orders/ord_3eac545243d140fc
+HTTP 200
+{"ok":true,"data":{"order":{"id":"ord_3eac545243d140fc","orderNumber":3,"channel":"salon","table":"S235411","customerName":"Smoke Jornada 235411","status":"entregada","notes":"","lines":[{"menuId":"pizza-smoke","name":"Pizza smoke","qty":1,"unitPrice":8,"notes":""}],"subtotal":8,"tax":0,"total":8,"venueName":"OneVal Smoke Bar","delivery":null,"payment":{"method":"efectivo"},"externalOrderId":null,"externalProvider":null,"deliveredAt":"2026-12-07T22:54:13.725Z","paymentMethod":"efectivo"}},"meta":{"requestId":"4241d26c97a39c739dea21a4c22f75be","adapter":"restaurante","businessId":"biz_ed686d6793cd4626","businessSlug":"oneval-smoke-1206"}}
+
+== GET cash-day ==
+GET https://api.dakinissystems.com/core/api/tenant/restaurant/cash-day?dateKey=2026-12-07
+HTTP 200
+{"ok":true,"data":{"day":{"dateKey":"2026-12-07","openingFloat":50,"close":null}},"meta":{"requestId":"884b82947184b351e40a09049e98f824","adapter":"restaurante","businessId":"biz_ed686d6793cd4626"}}
+cash-day openingFloat ok dateKey=2026-12-07
+
+== GET orders ==
+GET https://api.dakinissystems.com/core/api/tenant/restaurant/orders
+HTTP 200
+{"ok":true,"data":{"orders":[{"orderNumber":3,"channel":"salon","table":"S235411","customerName":"Smoke Jornada 235411","status":"entregada","notes":"","lines":[{"menuId":"pizza-smoke","name":"Pizza smoke","qty":1,"unitPrice":8,"notes":""}],"subtotal":8,"tax":0,"total":8,"venueName":"OneVal Smoke Bar","delivery":null,"payment":{"method":"efectivo"},"externalOrderId":null,"externalProvider":null,"id":"ord_3eac545243d140fc","deliveredAt":"2026-12-07T22:54:13.725Z","paymentMethod":"efectivo","costSnapshot":{"at":"2026-12-07T22:54:13.815Z","lines":[{"slug":"harina","quantity":1000,"unitCost":0.0012,"cost":1.2},{"slug":"agua","quantity":600,"unitCost":0.0005,"cost":0.3},{"slug":"sal","quantity":25,"unitCost":0.002,"cost":0.05},{"slug":"levadura","quantity":10,"unitCost":0.01,"cost":0.1}],"missing":[],"gaps":[],"foodCostEur":1.65,"priceEur":8,"marginEur":6.35,"recipes":[{"slug":"pizza-prepizza","batches":1,"lines":[{"itemSlug":"harina","quantity":1000},{"itemSlug":"agua","quantity":600},{"itemSlug":"sal","quantity":25},{"itemSlug":"levadura","quantity":10}]}]},"createdAt":"2026-12-07T22:54:12.279Z"},{"orderNumber":2,"channel":"salon","table":"","customerName":"Cliente","status":"cancelad...[truncated]
+
+OK - One jornada smoke complete (order=ord_3eac545243d140fc status=entregada business=biz_ed686d6793cd4626)
