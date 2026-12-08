@@ -1,7 +1,8 @@
 # Dakinis — Estado actual
 
-> **Fuente canónica de estado** · actualizar al cerrar hitos · **7 dic 2026**  
-> Sistemas → [`SYSTEMS.md`](./SYSTEMS.md) · Narrativa → [`company/WHAT-IS-DAKINIS.md`](./company/WHAT-IS-DAKINIS.md) · Ops → [`OPERATIONS.md`](./OPERATIONS.md) · Seguridad → [`SECURITY.md`](./SECURITY.md)
+> **Fuente canónica de estado** · actualizar al cerrar hitos · **8 dic 2026**  
+> Sistemas → [`SYSTEMS.md`](./SYSTEMS.md) · Narrativa → [`company/WHAT-IS-DAKINIS.md`](./company/WHAT-IS-DAKINIS.md) · Ops → [`OPERATIONS.md`](./OPERATIONS.md) · Seguridad → [`SECURITY.md`](./SECURITY.md)  
+> **Producto activo P0:** Dakinis One (piloto Copérnico · capa C humana). Plataforma/ciclo de vida = código cerrado; queda evidencia.
 
 **Leyenda madurez:** 🟢 Production · 🟡 Beta · 🟠 MVP · ⚪ Experimental
 
@@ -173,11 +174,11 @@ Smokes → [`OPERATIONS.md`](./OPERATIONS.md).
 
 **Decisión:** proceder P0 · **no** añadir funcionalidades grandes al roadmap.
 
-1. **Dakinis One** — validar SQLite → live controlado → piloto (jornada real). No compras ni ración todavía.  
-2. **Seguridad de plataforma** — evidencia puerta 2º negocio; JWT workspace AkoeNet / miembros / tenant Search donde falte.  
-3. **Hub** — contexto rol/org/venture/ubicación. **No** rehacer Mi día ni widgets Core/LifeFlow.  
+1. **Dakinis One (producto activo)** — capa B live ✅ · **capa C = feedback owner + autonomía** (humana). No compras ni ración todavía.  
+2. **Seguridad de plataforma** — código Search/AkoeNet actor + ciclo de vida ✅ · **evidencia viva** puerta 2º negocio.  
+3. **Hub** — contexto + export workspace ✅ · Overview/Activity = P2.  
 4. **StreamAutomator** — Overlay Manager guiado · lockfile API cuando exista `read:packages`. **No** Rules Engine.  
-5. **Billing test + ciclo de vida de datos** — Live ⏸ B6. Requisitos → § *Ciclo de vida de los datos* abajo.
+5. **Billing test + ciclo de vida de datos** — código export/wipe/erase ✅ · Live ⏸ B6 · evidencia aislamiento ⬜.
 
 **Después de P0 (valor):** compras/rentabilidad One · Creator Workflow SA · Decision Simulator LifeFlow.
 
