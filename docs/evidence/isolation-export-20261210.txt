@@ -1,0 +1,43 @@
+SEC-067 tenant isolation live
+dateUtc=2026-12-10T14:46:36.2743617Z
+baseUrl=https://api.dakinissystems.com
+businessA=biz_c9c2d9012df24fb1
+businessB=biz_f8fc5f1ccbc845a6
+authModeA=jwt
+authModeB=jwt
+provisioned=True
+exportProbe=reauth_or_forbidden code=REAUTH_REQUIRED
+---
+SEC-067 tenant isolation smoke - https://api.dakinissystems.com
+businessA=biz_c9c2d9012df24fb1 businessB=biz_f8fc5f1ccbc845a6 (ids only; no secrets logged)
+
+== Core health ==
+GET https://api.dakinissystems.com/core/api/health
+HTTP 200
+health.status=up build=3a4ac07cbcef
+
+== A lists own orders ==
+GET https://api.dakinissystems.com/core/api/tenant/restaurant/orders
+HTTP 200
+orders.count=0 businessId=biz_c9c2d9012df24fb1
+A.orderCount=0
+
+== A JWT + header B → mismatch/own-tenant ==
+GET https://api.dakinissystems.com/core/api/tenant/restaurant/orders
+HTTP 200
+orders.count=0 businessId=biz_c9c2d9012df24fb1
+cross.keptOwnTenant businessId=biz_c9c2d9012df24fb1
+
+== A lifecycle export ==
+GET https://api.dakinissystems.com/core/api/tenant/lifecycle/export
+HTTP 401
+error.code=REAUTH_REQUIRED message=Falta X-Reauth-Token o contraseña de confirmacion
+exportA.notFullyProbed reauth_or_forbidden code=REAUTH_REQUIRED (orders+cross-auth still apply)
+
+== B lists own orders ==
+GET https://api.dakinissystems.com/core/api/tenant/restaurant/orders
+HTTP 200
+orders.count=0 businessId=biz_f8fc5f1ccbc845a6
+OK - SEC-067 live Core matrix (orders + export + cross-auth)
+---
+Verdict: PASS Core isolation (A/B orders + cross-header). Export=reauth_or_forbidden code=REAUTH_REQUIRED. Search/worker still separate.
