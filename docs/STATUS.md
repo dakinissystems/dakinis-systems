@@ -193,7 +193,7 @@ Condiciones de aceptación. Escribirlas no las cierra. Cada una necesita estado 
 | # | Condición | Qué la bloquea |
 |---|---|---|
 | 1 | Una empresa no lee datos de otra | ✅ Core A/B+export (`isolation-export-20261210.txt`) · ✅ Search A/B index+query (`search-ab-isolation-20261210.txt`) |
-| 2 | Un rol sin el permiso no ejecuta la operación | Código: Search index/query/delete acotan tenant al JWT actor · AkoeNet reenvía `X-Dakinis-Actor` en workspace y en el socket solo si el IdP ya lo dio. La clave de miembro no nombra UUID. Falta evidencia viva |
+| 2 | Un rol sin el permiso no ejecuta la operación | ✅ Core admin vs member live 2026-12-10 (`rbac-role-20261210.txt`: member 403 GET/POST `/v1/users` + lifecycle export; admin 200 users / REAUTH_REQUIRED export) |
 | 3 | Una sesión se puede revocar | ✅ Auth+Hub+Core+Search CUT live 2026-12-10 (`auth-session-revoke-cross-20261210.txt`; Auth `3036b10` escribe `dakinis:revoked-sid`). MFA no bloquea esta puerta |
 | 4 | Un secreto comprometido se puede invalidar | 🟡 Inventario 2026-12-10 · ✅ `DAKINIS_INTERNAL_SERVICE_KEY` dual-key staging Search (`secret-rotation-service-key-staging-20261210.txt`) · ⛔ `JWT_SECRET` staging BLOCKED (Auth crashed: DATABASE_URL=prod) |
 | 5 | Un reintento no duplica un cobro | ✅ UNIQUE vivo + HTTP replay/parallel live 2026-12-10 (`billing-webhook-unique-20261210.txt`, `billing-webhook-replay-20261210.txt`) |

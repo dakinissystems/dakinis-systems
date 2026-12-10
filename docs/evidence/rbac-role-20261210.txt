@@ -1,0 +1,60 @@
+Puerta 2 RBAC role live
+dateUtc=2026-12-10T17:56:16.7750725Z
+baseUrl=https://api.dakinissystems.com
+businessId=biz_4194b34e59914995
+memberId=usr_3ca76d1d424e44fc
+memberRole=member
+---
+Puerta 2 RBAC role smoke - 20261210185612012
+
+== register admin (try 1) ==
+POST https://auth.dakinissystems.com/auth/register
+HTTP 201
+
+== bootstrap admin tenant ==
+POST https://api.dakinissystems.com/core/api/auth/bootstrap-tenant
+HTTP 200
+businessId=biz_4194b34e59914995
+adminJwt.role=admin
+
+== admin GET users ==
+GET https://api.dakinissystems.com/core/api/v1/users
+HTTP 200
+
+== admin POST member ==
+POST https://api.dakinissystems.com/core/api/v1/users
+HTTP 200
+memberId=usr_3ca76d1d424e44fc role=member
+
+== member Core login ==
+POST https://api.dakinissystems.com/core/api/auth/login
+HTTP 200
+memberLogin.role=member
+
+== member GET users (expect 403) ==
+GET https://api.dakinissystems.com/core/api/v1/users
+HTTP 403
+error=FORBIDDEN
+
+== member POST users (expect 403) ==
+POST https://api.dakinissystems.com/core/api/v1/users
+HTTP 403
+error=FORBIDDEN
+
+== member lifecycle export (expect 403) ==
+GET https://api.dakinissystems.com/core/api/tenant/lifecycle/export
+HTTP 403
+error=FORBIDDEN
+
+== admin GET users again ==
+GET https://api.dakinissystems.com/core/api/v1/users
+HTTP 200
+
+== admin lifecycle export ==
+GET https://api.dakinissystems.com/core/api/tenant/lifecycle/export
+HTTP 401
+error=REAUTH_REQUIRED
+admin.export.http=401 err=REAUTH_REQUIRED
+OK - Puerta 2 RBAC: member 403 on users+export; admin allowed
+---
+Verdict: PASS — member FORBIDDEN on GET/POST /v1/users and lifecycle export; admin can manage users.
