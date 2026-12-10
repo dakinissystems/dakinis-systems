@@ -1,0 +1,18 @@
+OPS-070 Core health live probe
+dateUtc=2026-12-10T00:59Z
+---
+GET https://api.dakinissystems.com/core/api/health/live
+GET https://api.dakinissystems.com/core/api/health
+GET https://core.dakinissystems.com/api/health/live
+
+Observed:
+- status live/up OK
+- service=dakinis-core-api
+- postgresSchema=dakinis_core_prod
+- uptimeSec≈177566 (~49h)
+- data.build: ABSENT
+
+Verdict: production binario anterior a OPS-070 (dakinisBuildInfo).
+Migrations 063–065 are on DB; Core process not yet redeployed with local_sessions / hash / version / build code.
+---
+Gate OPS-070: still OPEN until deploy + build.commit present.

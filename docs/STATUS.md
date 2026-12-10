@@ -1,7 +1,8 @@
 # Dakinis — Estado actual
 
-> **Fuente canónica de estado** · actualizar al cerrar hitos · **7 dic 2026**  
-> Sistemas → [`SYSTEMS.md`](./SYSTEMS.md) · Narrativa → [`company/WHAT-IS-DAKINIS.md`](./company/WHAT-IS-DAKINIS.md) · Ops → [`OPERATIONS.md`](./OPERATIONS.md) · Seguridad → [`SECURITY.md`](./SECURITY.md)
+> **Fuente canónica de estado** · actualizar al cerrar hitos · **8 dic 2026**  
+> Sistemas → [`SYSTEMS.md`](./SYSTEMS.md) · Narrativa → [`company/WHAT-IS-DAKINIS.md`](./company/WHAT-IS-DAKINIS.md) · Ops → [`OPERATIONS.md`](./OPERATIONS.md) · Seguridad → [`SECURITY.md`](./SECURITY.md)  
+> **Producto activo P0:** Dakinis One (piloto Copérnico · capa C humana). Plataforma/ciclo de vida = código cerrado; queda evidencia.
 
 **Leyenda madurez:** 🟢 Production · 🟡 Beta · 🟠 MVP · ⚪ Experimental
 
@@ -173,11 +174,11 @@ Smokes → [`OPERATIONS.md`](./OPERATIONS.md).
 
 **Decisión:** proceder P0 · **no** añadir funcionalidades grandes al roadmap.
 
-1. **Dakinis One** — validar SQLite → live controlado → piloto (jornada real). No compras ni ración todavía.  
-2. **Seguridad de plataforma** — evidencia puerta 2º negocio; JWT workspace AkoeNet / miembros / tenant Search donde falte.  
-3. **Hub** — contexto rol/org/venture/ubicación. **No** rehacer Mi día ni widgets Core/LifeFlow.  
+1. **Dakinis One (producto activo)** — capa B live ✅ · **capa C = feedback owner + autonomía** (humana). No compras ni ración todavía.  
+2. **Seguridad de plataforma** — código Search/AkoeNet actor + ciclo de vida ✅ · **evidencia viva** puerta 2º negocio.  
+3. **Hub** — contexto + export workspace ✅ · Overview/Activity = P2.  
 4. **StreamAutomator** — Overlay Manager guiado · lockfile API cuando exista `read:packages`. **No** Rules Engine.  
-5. **Billing test + ciclo de vida de datos** — Live ⏸ B6. Requisitos → § *Ciclo de vida de los datos* abajo.
+5. **Billing test + ciclo de vida de datos** — código export/wipe/erase ✅ · Live ⏸ B6 · evidencia aislamiento ⬜.
 
 **Después de P0 (valor):** compras/rentabilidad One · Creator Workflow SA · Decision Simulator LifeFlow.
 
@@ -191,13 +192,13 @@ Condiciones de aceptación. Escribirlas no las cierra. Cada una necesita estado 
 
 | # | Condición | Qué la bloquea |
 |---|---|---|
-| 1 | Una empresa no lee datos de otra | Pruebas con dos tenants, también en búsqueda, exportación y workers |
-| 2 | Un rol sin el permiso no ejecuta la operación | Código: Search index/query/delete acotan tenant al JWT actor · AkoeNet workspace reenvía `X-Dakinis-Actor` (Internal + Search query). Falta evidencia viva. Revisar residual `AKOENET_MEMBER_KEY` naming en runbook |
-| 3 | Una sesión se puede revocar | Sesiones revocables en Auth. El access token dura `JWT_ACCESS_TTL` (15 min si no se define) y sigue válido hasta `exp`. El MFA de usuario no bloquea esta puerta |
-| 4 | Un secreto comprometido se puede invalidar | Inventario y dos rotaciones ensayadas: `JWT_SECRET` y `DAKINIS_INTERNAL_SERVICE_KEY` |
-| 5 | Un reintento no duplica un cobro | `UNIQUE` visto en la base viva, más eventos repetidos, desordenados y a medias |
-| 6 | La base se recupera en un entorno aislado | Restauración contra el RPO y el RTO del runbook, con evidencia |
-| 7 | Una acción administrativa queda registrada | Audit log de la aplicación (Auth, Core, Billing) y revisión mensual del audit log nativo de Railway, Cloudflare, Supabase, Stripe y GitHub |
+| 1 | Una empresa no lee datos de otra | ✅ Core A/B+export (`isolation-export-20261210.txt`) · ✅ Search A/B index+query (`search-ab-isolation-20261210.txt`) |
+| 2 | Un rol sin el permiso no ejecuta la operación | ✅ Core admin vs member live 2026-12-10 (`rbac-role-20261210.txt`: member 403 GET/POST `/v1/users` + lifecycle export; admin 200 users / REAUTH_REQUIRED export) |
+| 3 | Una sesión se puede revocar | ✅ Auth+Hub+Core+Search CUT live 2026-12-10 (`auth-session-revoke-cross-20261210.txt`; Auth `3036b10` escribe `dakinis:revoked-sid`). MFA no bloquea esta puerta |
+| 4 | Un secreto comprometido se puede invalidar | 🟡 Inventario 2026-12-10 · ✅ `DAKINIS_INTERNAL_SERVICE_KEY` dual-key staging Search (`secret-rotation-service-key-staging-20261210.txt`) · ⛔ `JWT_SECRET` staging BLOCKED (Auth crashed: DATABASE_URL=prod) |
+| 5 | Un reintento no duplica un cobro | ✅ UNIQUE vivo + HTTP replay/parallel live 2026-12-10 (`billing-webhook-unique-20261210.txt`, `billing-webhook-replay-20261210.txt`) |
+| 6 | La base se recupera en un entorno aislado | ✅ Restore+integrity PASS 2026-12-10 con dump **fresco del día** (`restore-20261210-fresh.md`; 21 schemas, 443 tablas, stripe UNIQUE). Histórico jul-22 en `restore-20261210.md` |
+| 7 | Una acción administrativa queda registrada | 🟡 App: `tenant.user_create` en `tenant_audit_logs` + `meta.audit_logs` append-only PASS (`audit-app-20261210.txt`). Railway deploys spot-check (`audit-railway-20261210.txt`). Pendiente revisión mensual Cloudflare/Supabase/Stripe/GitHub |
 | 8 | Una incidencia P0 tiene procedimiento | Niveles P0–P3, el plazo de 72 h si hay datos personales, y un suplente nombrado |
 
 Orden para cerrarlas, cuando haya evidencia: 3, 4, 5, 8, 7, 6, 1, 2. La 8 va antes de la 6. Escribir el orden no cierra ninguna.

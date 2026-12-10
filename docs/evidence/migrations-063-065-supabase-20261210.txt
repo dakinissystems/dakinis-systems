@@ -1,0 +1,16 @@
+migrations 063–065 applied on Supabase
+dateUtc=2026-12-10
+operator=Christian (SQL editor)
+---
+063_local_sessions.sql — OK
+064_tenant_records_version_audit.sql — OK
+065_tenant_api_keys_hash.sql — OK
+verify 065:
+  SELECT column_name, data_type FROM information_schema.columns
+  WHERE table_schema IN ('dakinis_core','dakinis_core_prod','dakinis_core_dev')
+    AND table_name = 'tenant_api_keys'
+    AND column_name IN ('key_hash','key_prefix');
+  → 4 rows (key_hash text, key_prefix text × 2 schemas)
+---
+Gate SEC-063 / HOSP-066 schema / SEC-064 columns: APPLIED
+Next: deploy Core that uses local_sessions, versioned writes, hashed API keys.

@@ -1,0 +1,102 @@
+SEC-067 tenant isolation live
+dateUtc=2026-12-10T14:57:11.2958368Z
+baseUrl=https://api.dakinissystems.com
+businessA=biz_c1a058588b674993
+businessB=biz_427f753cf09d4a12
+authModeA=jwt
+authModeB=jwt
+provisioned=True
+exportProbe=ok businessId=biz_c1a058588b674993
+---
+SEC-067 provision synthetic A/B via https://auth.dakinissystems.com/auth
+
+== register a (try 1) ==
+POST https://auth.dakinissystems.com/auth/register
+HTTP 429
+error=rate_limited
+register a rate_limited; sleep 15s
+
+== register a (try 2) ==
+POST https://auth.dakinissystems.com/auth/register
+HTTP 429
+error=rate_limited
+register a rate_limited; sleep 30s
+
+== register a (try 3) ==
+POST https://auth.dakinissystems.com/auth/register
+HTTP 429
+error=rate_limited
+register a rate_limited; sleep 60s
+
+== register a (try 4) ==
+POST https://auth.dakinissystems.com/auth/register
+HTTP 429
+error=rate_limited
+register a rate_limited; sleep 90s
+
+== register a (try 5) ==
+POST https://auth.dakinissystems.com/auth/register
+HTTP 201
+
+== bootstrap a ==
+POST https://api.dakinissystems.com/core/api/auth/bootstrap-tenant
+HTTP 200
+provisioned.a businessId=biz_c1a058588b674993 slug=iso-a-20261210155347449
+
+== register b (try 1) ==
+POST https://auth.dakinissystems.com/auth/register
+HTTP 201
+
+== bootstrap b ==
+POST https://api.dakinissystems.com/core/api/auth/bootstrap-tenant
+HTTP 200
+provisioned.b businessId=biz_427f753cf09d4a12 slug=iso-b-20261210155706708
+SEC-067 tenant isolation smoke - https://api.dakinissystems.com
+businessA=biz_c1a058588b674993 businessB=biz_427f753cf09d4a12 (ids only; no secrets logged)
+
+== Core health ==
+GET https://api.dakinissystems.com/core/api/health
+HTTP 200
+health.status=up build=3a4ac07cbcef
+
+== A lists own orders ==
+GET https://api.dakinissystems.com/core/api/tenant/restaurant/orders
+HTTP 200
+orders.count=0 businessId=biz_c1a058588b674993
+A.orderCount=0
+
+== A JWT + header B → mismatch/own-tenant ==
+GET https://api.dakinissystems.com/core/api/tenant/restaurant/orders
+HTTP 200
+orders.count=0 businessId=biz_c1a058588b674993
+cross.keptOwnTenant businessId=biz_c1a058588b674993
+
+== A lifecycle export sin reauth ==
+GET https://api.dakinissystems.com/core/api/tenant/lifecycle/export
+HTTP 401
+error.code=REAUTH_REQUIRED message=Falta X-Reauth-Token o contraseña de confirmacion
+
+== reauth a ==
+POST https://auth.dakinissystems.com/auth/reauth
+HTTP 200
+reauth.a issued expiresIn=300
+
+== A lifecycle export con reauth ==
+GET https://api.dakinissystems.com/core/api/tenant/lifecycle/export
+HTTP 200
+export.businessId=biz_c1a058588b674993 schema=dakinis.core.tenant.v1
+exportA.ok businessId=biz_c1a058588b674993 (B absent)
+
+== A reauth + B JWT → export ==
+GET https://api.dakinissystems.com/core/api/tenant/lifecycle/export
+HTTP 401
+error.code=REAUTH_INVALID message=reauth_token_subject_mismatch
+crossExport.blocked code=REAUTH_INVALID
+
+== B lists own orders ==
+GET https://api.dakinissystems.com/core/api/tenant/restaurant/orders
+HTTP 200
+orders.count=0 businessId=biz_427f753cf09d4a12
+OK - SEC-067 live Core matrix (orders + export + cross-auth)
+---
+Verdict: PASS Core isolation (A/B orders + cross-header). Export=ok businessId=biz_c1a058588b674993. Search/worker still separate.

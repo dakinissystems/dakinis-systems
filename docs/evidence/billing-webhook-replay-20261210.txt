@@ -1,0 +1,24 @@
+BILL-068 webhook replay live
+dateUtc=2026-12-10T17:01:36.8217404Z
+baseUrl=https://api.dakinissystems.com
+eventIdSequential=evt_smoke_bill068_20261210180134260
+eventIdParallel=evt_smoke_bill068p_20261210180134786
+---
+BILL-068 webhook replay smoke - https://api.dakinissystems.com/billing/v1/webhooks/stripe
+billing.health HTTP 200
+stripeMode=live webhook=configured database=connected build=232cccae0d57
+signed eventId=evt_smoke_bill068_20261210180134260 (header redacted)
+== sequential replay (same event id) ==
+POST_1 HTTP 200
+POST_1 received=True duplicate=False error=
+POST_2 HTTP 200
+POST_2 received=True duplicate=True error=
+== parallel dual POST (fresh event id) ==
+PARALLEL_A HTTP 200
+PARALLEL_B HTTP 200
+parallel duplicate=False error=
+parallel duplicate=True error=
+parallel.ok applied=1 duplicate=1
+OK - BILL-068 live replay + parallel idempotency
+---
+Verdict: PASS sequential duplicate=true + parallel one-apply/one-duplicate. No charge events used (billing.smoke.idempotency).

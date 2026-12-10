@@ -1,0 +1,11 @@
+OPS-070 Core redeploy
+dateUtc=2026-12-10
+git: dakinissystems/dakinis-core main 3a4ac07cbcef5a3079d3ea520534babfd97100f5
+---
+GET https://api.dakinissystems.com/core/api/health/live
+→ build.commitShort=3a4ac07cbcef
+→ build.branch=main
+→ build.deployId=30e9b3b2-572e-4539-8f42-d15f8fa9254e
+→ uptimeSec≈91 (fresh)
+
+Includes: api-keys stats (DEV-H1), audit rollback test path already in tree.

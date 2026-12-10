@@ -1,0 +1,77 @@
+auth session revoke smoke
+dateUtc=2026-12-10T17:31:18.3155325Z
+authBase=https://api.dakinissystems.com/auth
+hasSid=True
+crossProduct=True
+---
+Auth session revoke smoke - https://api.dakinissystems.com/auth (crossProduct=True provision=True)
+
+== register (try 1) ==
+POST https://api.dakinissystems.com/auth/register
+HTTP 201
+ok body keys=token,refreshToken,expiresIn,sid,user
+token.hasSid=True
+userId.present=True
+
+== verify before revoke ==
+GET https://api.dakinissystems.com/auth/verify
+HTTP 200
+
+== Core bootstrap-tenant BEFORE revoke ==
+POST https://api.dakinissystems.com/core/api/auth/bootstrap-tenant
+HTTP 200
+ok body keys=ok,data,meta
+coreJwt.present=True businessId=biz_0057fcf1fe8c47ef
+coreJwt.hasSid=True sidMatch=True
+
+== Core search/query BEFORE revoke ==
+GET https://api.dakinissystems.com/core/api/search/query?q=revoke-smoke&scope=all
+HTTP 200
+ok body keys=ok,data,meta
+
+== Hub me/dashboard BEFORE revoke ==
+GET https://hub.dakinissystems.com/api/hub/me/dashboard
+HTTP 200
+ok body keys=userId,miDiaEnabled,landing,sections,apps,workspaceAddons,workspaceId,workspace,orgContext,viewer,enabledProducts,isPlatformAdmin,db,summary,widgetValues,notifications,actions,attention,f1
+
+== Search query BEFORE revoke ==
+GET https://api.dakinissystems.com/search/v1/query?q=smoke&scope=global
+HTTP 200
+ok body keys=query,scope,hits,total,mode
+search.serviceKey=True
+
+== list sessions ==
+GET https://api.dakinissystems.com/auth/sessions
+HTTP 200
+ok body keys=sessions,note
+
+== revoke session familyId ==
+POST https://api.dakinissystems.com/auth/sessions/revoke
+HTTP 200
+ok body keys=revoked,sid
+
+== verify after revoke ==
+GET https://api.dakinissystems.com/auth/verify
+HTTP 401
+OK - Auth verify rejected after revoke (HTTP 401)
+
+== Core search/query AFTER revoke ==
+GET https://api.dakinissystems.com/core/api/search/query?q=revoke-smoke&scope=all
+HTTP 401
+error=SESSION_REVOKED
+
+== Hub me/dashboard AFTER revoke ==
+GET https://hub.dakinissystems.com/api/hub/me/dashboard
+HTTP 401
+error=unauthorized
+
+== Search query AFTER revoke ==
+GET https://api.dakinissystems.com/search/v1/query?q=smoke&scope=global
+HTTP 401
+error=session_revoked
+CROSS Core = CUT (HTTP 401 error=SESSION_REVOKED)
+CROSS Hub = CUT (was 200 → 401)
+CROSS Search = CUT (HTTP 401 error=session_revoked)
+baseline.coreHttp=200 hubHttp=200 searchHttp=200
+---
+Verdict: PASS Auth verify→401 after revoke. Cross-product: Core=CUT Hub=CUT Search=CUT

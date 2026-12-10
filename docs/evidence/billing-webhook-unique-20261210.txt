@@ -1,0 +1,16 @@
+BILL-068 Stripe webhook UNIQUE — live Supabase
+dateUtc=2026-12-10
+---
+Query:
+  SELECT schema, table, constraint_name, definition
+  FROM pg_constraint … WHERE billing.stripe_webhook_events AND contype IN ('u','p')
+
+Result:
+  billing | stripe_webhook_events | stripe_webhook_events_pkey | PRIMARY KEY (id)
+  billing | stripe_webhook_events | stripe_webhook_events_stripe_event_id_key | UNIQUE (stripe_event_id)
+
+Verdict: UNIQUE on stripe_event_id PRESENT in production.
+Replay of same event_id cannot insert a second row (ON CONFLICT DO NOTHING path valid).
+---
+Gate BILL-068 constraint: CLOSED.
+Optional remaining: concurrent replay under load (code unit tests already cover shouldApply + ON CONFLICT).

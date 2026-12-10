@@ -1,0 +1,33 @@
+DEV-067 residual — Search isolation
+dateUtc=2026-12-10T17:02:00Z
+
+## Live timeline
+
+1. Before key: GET /search/v1/query → 503 service_auth_not_configured
+2. After Search key + deploy: → 401 unauthorized (service auth OK)
+3. Core 37fd0da/8cddaf0: proxy sends internal key; Core JWT alone → HTTP 200
+   - example: hits=0 tenantId=biz_* mode=redis_keyword
+4. Core JWT as X-Dakinis-Actor → actor_invalid (Auth tokens are ES256, Search was HS256-only)
+5. Search c93228e: ES256 via Auth JWKS — Railway deploy FAILED (missing revoked-sessions.js)
+6. Search 672d83d: add revoked-sessions + await requireActor — deploy SUCCESS
+7. IdP actor live: Auth JWT tenant=default vs Core biz_* → Search 403 forbidden
+8. Search 971b92e: placeholder IdP tenant accepts Core-stamped biz_* — deploy SUCCESS
+9. Re-probe 2026-12-10:
+   - register+bootstrap OK (IdP alg=ES256)
+   - Core JWT only → HTTP 200 mode=redis_keyword tenantId=biz_93730071ebaa4f61
+   - Core JWT + X-Dakinis-Actor=IdP ES256 → HTTP 200 mode=redis_keyword tenantId=biz_93730071ebaa4f61 hits=0
+
+## Builds
+
+- Core: 8cddaf0+ (forwards IdP actor only; not Core JWT)
+- Search live: 971b92e (ES256 + revoked-sessions + default-tenant→biz_*)
+
+## Units
+
+- Search query/index tenant tests: PASS (incl. default→biz_* acceptance, concrete mismatch 403)
+
+## A/B index+query (follow-up)
+
+- See `search-ab-isolation-20261210.txt` — PASS (own marker hit; cross-tenant marker absent)
+
+Verdict: PASS — service auth live; Core→Search without actor PASS; IdP ES256 actor live PASS; A/B isolation PASS (Search 971b92e).

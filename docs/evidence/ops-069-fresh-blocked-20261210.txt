@@ -1,0 +1,16 @@
+OPS-069-FRESH — blocked 2026-12-10
+
+Attempted: fresh pg_dump + ephemeral restore (scripts/restore-postgres-test.mjs).
+
+Blockers:
+- BACKUP_DATABASE_URL / DATABASE_URL unset in local shell
+- railway CLI unauthorized (needs railway login)
+- only local dump present: backups/postgres/dakinis-restore-test-2026-07-22T21-36-57.sql.gz (historical; already evidenced in restore-20261210.md)
+
+Docker Desktop: started for this session (engine reachable).
+
+Next: authenticate Railway or set BACKUP_DATABASE_URL, then:
+  node scripts/restore-postgres-test.mjs
+  write docs/evidence/restore-YYYYMMDD.md with same-day dump stamp
+
+Verdict: BLOCKED — no fresh dump invented; historical jul-22 restore remains the last PASS.

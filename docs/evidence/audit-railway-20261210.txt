@@ -1,0 +1,28 @@
+Puerta 7 — control-plane audit spot-check (Railway)
+dateUtc=2026-12-10T18:02:00.6028486Z
+project=awake-inspiration environment=production
+---
+service=dakinis-auth
+  2026-12-10T17:30:21.162Z status=SUCCESS sha=3036b10 msg=fix(auth): write dakinis:revoked-sid to Redis on session revoke
+  2026-12-10T14:08:35.109Z status=REMOVED sha=1d0d1dd msg=feat(auth): expose build provenance on health endpoints
+  2026-12-10T02:01:50.699Z status=REMOVED sha=38f1fca msg=feat(auth): tighten OTP subject, password policy, Verify-only SMS
+service=dakinis-search
+  2026-12-10T16:59:01.891Z status=SUCCESS sha=971b92e msg=fix(search): accept Core biz_* when IdP actor tenant is default
+  2026-12-10T16:55:06.331Z status=REMOVED sha=672d83d msg=fix(search): add revoked-sessions module so ES256 actor boot succeeds
+  2026-12-10T15:33:10.280Z status=FAILED sha=c93228e msg=fix(search): accept ES256 IdP actors via Auth JWKS
+service=Core Back
+  2026-12-10T15:29:05.532Z status=SUCCESS sha=8cddaf0 msg=fix(core): forward IdP actor to Search, not Core JWT
+  2026-12-10T15:23:19.221Z status=REMOVED sha=37fd0da msg=fix(core): send service key and actor when proxying Search queries
+  2026-12-10T14:08:42.069Z status=REMOVED sha=3a4ac07 msg=feat(core): legacy API key stats and audit rollback test
+service=Hub
+  2026-12-10T14:38:28.208Z status=SUCCESS sha=098dad1 msg=fix(hub): reject IdP tokens when Auth session family is closed
+  2026-12-10T14:22:02.469Z status=REMOVED sha=4dd724e msg=feat(hub): expose build provenance on health endpoints
+  2026-12-07T23:41:16.966Z status=REMOVED sha=49cd9e6 msg=feat(hub): workspace data export from admin settings (#25)
+service=dakinis-billing
+  2026-12-10T14:16:42.259Z status=SUCCESS sha=232ccca msg=feat(billing): wire build info into /health responses
+  2026-12-06T14:53:22.295Z status=REMOVED sha=0ceb4fd msg=feat(billing): expose stripeMode on /health (#5)
+  2026-11-26T23:02:37.974Z status=REMOVED sha=2e3fc6c msg=fix(billing): keep X-Request-Id on JSON responses (#4)
+---
+Reviewed: recent deploys Auth/Search/Core/Hub/Billing (no secret values).
+Still pending monthly native audits: Cloudflare, Supabase, Stripe, GitHub (operator checklist).
+Verdict: PARTIAL — Railway spot-check done; other control-plane panels not claimed.

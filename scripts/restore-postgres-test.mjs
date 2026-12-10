@@ -10,6 +10,10 @@ import { mkdirSync, existsSync, statSync, readdirSync, unlinkSync, writeFileSync
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { dumpCompatibleUrl, summarizeDatabaseUrl } from "./lib/pg-dump-url.mjs";
+import {
+  RESTORE_INTEGRITY_SQL,
+  evaluateRestoreIntegrityOutput,
+} from "./lib/restore-integrity.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, "..");
@@ -177,27 +181,27 @@ try {
     `set -euo pipefail; gunzip -c /backup/${backupName} | grep -vE 'EXTENSION.*(supabase_vault|pg_graphql|pg_net|wrappers|pgsodium|pgjwt|pg_stat_statements)' | psql -h pg -U test -d restore_test -v ON_ERROR_STOP=1`,
   ]);
 
-  console.log("=== 3/3 verify ===");
+  console.log("=== 3/3 verify (OPS-069 integrity) ===");
   run("docker", ["exec", container, "psql", "-U", "test", "-d", "restore_test", "-c", "\\dn"]);
-  const count = spawnSync(
+  // -tA only: with stdin SQL, -c would expect an argument (Windows/docker exec quirk).
+  const integrity = spawnSync(
     "docker",
-    [
-      "exec",
-      container,
-      "psql",
-      "-U",
-      "test",
-      "-d",
-      "restore_test",
-      "-tAc",
-      "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public';",
-    ],
-    { encoding: "utf8" }
+    ["exec", "-i", container, "psql", "-U", "test", "-d", "restore_test", "-v", "ON_ERROR_STOP=1", "-tA"],
+    { encoding: "utf8", input: RESTORE_INTEGRITY_SQL }
   );
-  const tableCount = Number.parseInt(String(count.stdout || "").trim(), 10);
-  console.log("public tables:", tableCount);
-  if (!Number.isFinite(tableCount) || tableCount < 1) {
-    throw new Error("Restore verification failed: no public tables restored");
+  if ((integrity.status ?? 1) !== 0) {
+    throw new Error(`Integrity SQL failed: ${integrity.stderr || integrity.stdout || ""}`);
+  }
+  const verdict = evaluateRestoreIntegrityOutput(integrity.stdout || "");
+  console.log("integrity checks:", JSON.stringify(verdict.checks));
+  if (!verdict.ok) {
+    throw new Error(`Restore integrity failed: ${verdict.failures.join(", ")}`);
+  }
+  if (verdict.checks.missing_expected_schemas) {
+    console.warn(
+      "[restore-test] soft: schemas esperados ausentes:",
+      verdict.checks.missing_expected_schemas
+    );
   }
 
   run("docker", ["rm", "-f", container], { allowFail: true, stdio: "ignore" });
