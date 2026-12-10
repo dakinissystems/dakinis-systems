@@ -17,6 +17,8 @@ Un control no pasa a verificado porque el runbook lo describa. El artefacto se g
 - `migrations-063-065-supabase-20261210.txt` — 063–065 aplicadas en Supabase
 - `billing-webhook-unique-20261210.txt` — BILL-068 `UNIQUE (stripe_event_id)` en vivo
 - `ops-070-core-health-live-20261210.txt` — prod sin `data.build` (pre-redeploy)
+- `ops-070-core-deploy-20261210.txt` — Core prod `cbaa94bb461e`
+- `restore-20261210.md` — OPS-069 restore+integrity (dump jul-22; no es dump fresco)
 
 Plantilla / al correr:
 
