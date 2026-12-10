@@ -12,8 +12,14 @@ param(
   [string]$HubBase = "https://hub.dakinissystems.com",
   [string]$Email = $env:DAKINIS_TEST_EMAIL,
   [string]$Password = $env:DAKINIS_TEST_PASSWORD,
+  [string]$ServiceKey = $(
+    if ($env:DAKINIS_INTERNAL_SERVICE_KEY) { $env:DAKINIS_INTERNAL_SERVICE_KEY }
+    elseif ($env:DAKINIS_INTERNAL_API_KEY) { $env:DAKINIS_INTERNAL_API_KEY }
+    else { "" }
+  ),
   [string]$EvidencePath = "",
-  [switch]$CrossProduct
+  [switch]$CrossProduct,
+  [switch]$Provision
 )
 
 $ErrorActionPreference = "Stop"
@@ -22,12 +28,13 @@ $ApiBase = $ApiBase.TrimEnd("/")
 $HubBase = $HubBase.TrimEnd("/")
 $log = New-Object System.Collections.Generic.List[string]
 $stamp = Get-Date -Format "yyyyMMdd"
-if (-not $EvidencePath) {
-  $EvidencePath = Join-Path $PSScriptRoot "..\docs\evidence\auth-session-revoke-$stamp.txt"
-}
-$EvidencePath = [IO.Path]::GetFullPath($EvidencePath)
 # Default: incluir cross-product salvo -CrossProduct:$false
 if (-not $PSBoundParameters.ContainsKey("CrossProduct")) { $CrossProduct = $true }
+if (-not $EvidencePath) {
+  $evName = if ($CrossProduct) { "auth-session-revoke-cross-$stamp.txt" } else { "auth-session-revoke-$stamp.txt" }
+  $EvidencePath = Join-Path $PSScriptRoot "..\docs\evidence\$evName"
+}
+$EvidencePath = [IO.Path]::GetFullPath($EvidencePath)
 
 function Write-Log {
   param([string]$Message, [string]$Color = "Gray")
@@ -94,29 +101,50 @@ function Invoke-Auth {
   return Invoke-Http -Name $Name -Url "$AuthBase$Path" -Method $Method -Headers $Headers -Body $Body -ExpectCodes $ExpectCodes
 }
 
-if (-not $Email -or -not $Password) {
-  Write-Host "SKIP session revoke: set DAKINIS_TEST_EMAIL + DAKINIS_TEST_PASSWORD" -ForegroundColor Yellow
-  exit 2
+if ($Provision -or -not $Email -or -not $Password) {
+  if (-not $Provision -and (-not $Email -or -not $Password)) {
+    Write-Host "SKIP session revoke: set DAKINIS_TEST_EMAIL + DAKINIS_TEST_PASSWORD, or -Provision" -ForegroundColor Yellow
+    exit 2
+  }
 }
 
-Write-Log "Auth session revoke smoke - $AuthBase (crossProduct=$CrossProduct)" "Green"
+Write-Log "Auth session revoke smoke - $AuthBase (crossProduct=$CrossProduct provision=$Provision)" "Green"
 
-$loginBody = (@{ email = $Email; password = $Password } | ConvertTo-Json -Compress)
-$login = Invoke-Auth -Name "login" -Path "/login" -Method "POST" -Body $loginBody -ExpectCodes @(200)
-$access = $login.Json.token
-if (-not $access) { $access = $login.Json.accessToken }
-if (-not $access) { $access = $login.Json.access_token }
-if (-not $access) { $access = $login.Json.data.accessToken }
-if (-not $access) { $access = $login.Json.data.token }
-if (-not $access) { throw "FAIL login sin token/accessToken" }
-$refresh = $login.Json.refreshToken
-if (-not $refresh) { $refresh = $login.Json.refresh_token }
-if (-not $refresh) { $refresh = $login.Json.data.refreshToken }
+if ($Provision) {
+  $stamp = Get-Date -Format "yyyyMMddHHmmssfff"
+  $Email = "smoke-revoke-$stamp@dakinis.test"
+  $Password = "DakinisRevoke2026!"
+  $regBody = (@{ email = $Email; password = $Password; name = "Revoke Smoke" } | ConvertTo-Json -Compress)
+  $reg = $null
+  foreach ($attempt in 1..5) {
+    try {
+      $reg = Invoke-Auth -Name "register (try $attempt)" -Path "/register" -Method "POST" -Body $regBody -ExpectCodes @(200, 201)
+      break
+    } catch {
+      if ($attempt -eq 5 -or ("$($_.Exception.Message)" -notmatch "429")) { throw }
+      $sleepSec = [Math]::Min(90, 15 * [Math]::Pow(2, $attempt - 1))
+      Write-Log "register rate_limited; sleep ${sleepSec}s" "Yellow"
+      Start-Sleep -Seconds $sleepSec
+    }
+  }
+  $access = $reg.Json.token
+  if (-not $access) { $access = $reg.Json.accessToken }
+  $refresh = $reg.Json.refreshToken
+  if (-not $refresh) { $refresh = $reg.Json.refresh_token }
+} else {
+  $loginBody = (@{ email = $Email; password = $Password } | ConvertTo-Json -Compress)
+  $login = Invoke-Auth -Name "login" -Path "/login" -Method "POST" -Body $loginBody -ExpectCodes @(200)
+  $access = $login.Json.token
+  if (-not $access) { $access = $login.Json.accessToken }
+  if (-not $access) { $access = $login.Json.access_token }
+  if (-not $access) { $access = $login.Json.data.accessToken }
+  if (-not $access) { $access = $login.Json.data.token }
+  $refresh = $login.Json.refreshToken
+  if (-not $refresh) { $refresh = $login.Json.refresh_token }
+  if (-not $refresh) { $refresh = $login.Json.data.refreshToken }
+}
+if (-not $access) { throw "FAIL login/register sin token/accessToken" }
 $userId = $null
-if ($login.Json.user) {
-  $userId = $login.Json.user.id
-  if (-not $userId) { $userId = $login.Json.user.sub }
-}
 $sid = $null
 try {
   $parts = $access.Split(".")
@@ -124,7 +152,7 @@ try {
   while ($payload.Length % 4) { $payload += "=" }
   $json = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($payload)) | ConvertFrom-Json
   $sid = $json.sid
-  if (-not $userId) { $userId = $json.sub }
+  $userId = $json.sub
 } catch { }
 Write-Log ("token.hasSid=" + [bool]$sid)
 Write-Log ("userId.present=" + [bool]$userId)
@@ -132,15 +160,46 @@ Write-Log ("userId.present=" + [bool]$userId)
 $authH = @{ Authorization = "Bearer $access" }
 Invoke-Auth -Name "verify before revoke" -Path "/verify" -Headers $authH -ExpectCodes @(200) | Out-Null
 
+# Core JWT conserva sid IdP tras bootstrap — es el bearer que debe cortar Redis revoked-sid.
+$coreJwt = $null
+$coreBiz = $null
+if ($CrossProduct) {
+  $slug = ("revoke-" + (Get-Date -Format "yyyyMMddHHmmssfff")).ToLower() -replace "[^a-z0-9-]", ""
+  $bootBody = (@{ name = "Revoke Probe"; slug = $slug; type = "restaurante"; plan = "starter" } | ConvertTo-Json -Compress)
+  $boot = Invoke-Http -Name "Core bootstrap-tenant BEFORE revoke" `
+    -Url "$ApiBase/core/api/auth/bootstrap-tenant" -Method "POST" -Headers $authH -Body $bootBody
+  if ($boot.Code -eq 200) {
+    $coreJwt = $boot.Json.data.token
+    if (-not $coreJwt) { $coreJwt = $boot.Json.token }
+    if ($boot.Json.data.business.id) { $coreBiz = [string]$boot.Json.data.business.id }
+    Write-Log ("coreJwt.present=" + [bool]$coreJwt + " businessId=" + $coreBiz)
+    try {
+      $cp = $coreJwt.Split(".")[1].Replace("-", "+").Replace("_", "/")
+      while ($cp.Length % 4) { $cp += "=" }
+      $cc = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($cp)) | ConvertFrom-Json
+      Write-Log ("coreJwt.hasSid=" + [bool]$cc.sid + " sidMatch=" + ($cc.sid -eq $sid))
+    } catch {}
+  } else {
+    Write-Log "WARN bootstrap failed; Core probe may stay INCONCLUSIVE" "Yellow"
+  }
+}
+
 $baseline = @{}
 if ($CrossProduct) {
-  $baseline.core = Invoke-Http -Name "Core auth/tenants BEFORE revoke" `
-    -Url "$ApiBase/core/api/auth/tenants" -Headers $authH
+  $coreHeaders = if ($coreJwt) { @{ Authorization = "Bearer $coreJwt" } } else { $authH }
+  $baseline.core = Invoke-Http -Name "Core search/query BEFORE revoke" `
+    -Url "$ApiBase/core/api/search/query?q=revoke-smoke&scope=all" -Headers $coreHeaders
   $baseline.hub = Invoke-Http -Name "Hub me/dashboard BEFORE revoke" `
     -Url "$HubBase/api/hub/me/dashboard" -Headers $authH
+  $searchHeaders = if ($ServiceKey) {
+    @{ Authorization = "Bearer $ServiceKey"; "X-Dakinis-Actor" = $access }
+  } else {
+    @{ Authorization = "Bearer $access"; "X-Dakinis-Actor" = $access }
+  }
   $baseline.search = Invoke-Http -Name "Search query BEFORE revoke" `
     -Url "$ApiBase/search/v1/query?q=smoke&scope=global" `
-    -Headers (@{ Authorization = "Bearer $access"; "X-Dakinis-Actor" = $access })
+    -Headers $searchHeaders
+  Write-Log ("search.serviceKey=" + [bool]$ServiceKey)
 }
 
 $sessions = Invoke-Auth -Name "list sessions" -Path "/sessions" -Headers $authH -ExpectCodes @(200, 404)
@@ -177,14 +236,21 @@ Write-Log "OK - Auth verify rejected after revoke (HTTP 401)" "Green"
 
 $cross = @{ auth = "PASS" }
 if ($CrossProduct) {
-  Start-Sleep -Seconds 1
-  $coreAfter = Invoke-Http -Name "Core auth/tenants AFTER revoke" `
-    -Url "$ApiBase/core/api/auth/tenants" -Headers $authH
+  # Webhook → Redis revoked-sid (TTL 20m); dar un margen corto.
+  Start-Sleep -Seconds 3
+  $coreHeadersAfter = if ($coreJwt) { @{ Authorization = "Bearer $coreJwt" } } else { $authH }
+  $coreAfter = Invoke-Http -Name "Core search/query AFTER revoke" `
+    -Url "$ApiBase/core/api/search/query?q=revoke-smoke&scope=all" -Headers $coreHeadersAfter
   $hubAfter = Invoke-Http -Name "Hub me/dashboard AFTER revoke" `
     -Url "$HubBase/api/hub/me/dashboard" -Headers $authH
+  $searchHeadersAfter = if ($ServiceKey) {
+    @{ Authorization = "Bearer $ServiceKey"; "X-Dakinis-Actor" = $access }
+  } else {
+    @{ Authorization = "Bearer $access"; "X-Dakinis-Actor" = $access }
+  }
   $searchAfter = Invoke-Http -Name "Search query AFTER revoke" `
     -Url "$ApiBase/search/v1/query?q=smoke&scope=global" `
-    -Headers (@{ Authorization = "Bearer $access"; "X-Dakinis-Actor" = $access })
+    -Headers $searchHeadersAfter
 
   function Test-RevokedOk {
     param($Before, $After, [string]$Label)
