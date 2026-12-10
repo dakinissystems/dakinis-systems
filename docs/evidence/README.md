@@ -30,7 +30,8 @@ Ejemplos de nombre (plantilla):
 - `auth-iss-aud-YYYYMMDD.txt` — token sin `aud` recibe 401
 - `billing-webhook-unique-YYYYMMDD.txt` — `\d billing.stripe_webhook_events`
 - `auth-rate-limit-YYYYMMDD.txt` — salida de `scripts/verify-auth-rate-limit.ps1`
-- `isolation-export-YYYYMMDD.txt` — exportación del tenant A sin filas del tenant B
+- `isolation-export-YYYYMMDD.txt` — `scripts/smoke-tenant-isolation.ps1` (SEC-067 live)
+- `auth-session-revoke-YYYYMMDD.txt` — `scripts/smoke-session-revoke.ps1` (condición 3 Auth)
 - `restore-YYYYMMDD.md` — ficha de restauración
 - `copernico-jornada-YYYYMMDD.md` — desde `copernico-jornada-plantilla.md` (PILOT-071)
 

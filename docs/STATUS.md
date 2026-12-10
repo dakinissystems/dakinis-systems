@@ -192,9 +192,9 @@ Condiciones de aceptación. Escribirlas no las cierra. Cada una necesita estado 
 
 | # | Condición | Qué la bloquea |
 |---|---|---|
-| 1 | Una empresa no lee datos de otra | Pruebas con dos tenants, también en búsqueda, exportación y workers |
+| 1 | Una empresa no lee datos de otra | Unit Core OK. Smoke live: `scripts/smoke-tenant-isolation.ps1` (faltan credenciales A/B). Siguen Search/workers |
 | 2 | Un rol sin el permiso no ejecuta la operación | Código: Search index/query/delete acotan tenant al JWT actor · AkoeNet reenvía `X-Dakinis-Actor` en workspace y en el socket solo si el IdP ya lo dio. La clave de miembro no nombra UUID. Falta evidencia viva |
-| 3 | Una sesión se puede revocar | Auth revoca el refresh, emite `session.revoked` y rechaza el access token de esa familia en sus rutas y en `GET /auth/verify` (también si el JWT lo emitió Core y trae ese `sid`). Hub no resuelve al usuario cuando esa llamada responde 401. AkoeNet, Internal, Search, Notifications y Core rechazan ese `sid` si el aviso llegó o está en Redis (`dakinis:revoked-sid:`). El canje y el alta de tenant en Core no entregan sesión si ese `sid` ya está revocado o si `GET /auth/verify` responde 401, y el JWT de Core que sí se emite lleva el mismo `sid`. Si Auth no responde, queda el aviso de Redis. Hub reenvía ese `401` y Mi día cierra la sesión. Un token sin `sid`, un aviso que no llegó, Redis caído en los otros productos, o la base de Auth sin respuesta, sigue válido hasta `exp` (`JWT_ACCESS_TTL`, 15 min si no se define). La condición no está cerrada: falta evidencia. El MFA de usuario no bloquea esta puerta |
+| 3 | Una sesión se puede revocar | Código desplegado. Smoke Auth: `scripts/smoke-session-revoke.ps1` (faltan `DAKINIS_TEST_*`). Cross-product Redis/webhook sigue sin evidencia. MFA no bloquea esta puerta |
 | 4 | Un secreto comprometido se puede invalidar | Inventario y dos rotaciones ensayadas: `JWT_SECRET` y `DAKINIS_INTERNAL_SERVICE_KEY` |
 | 5 | Un reintento no duplica un cobro | `UNIQUE (stripe_event_id)` visto en vivo 2026-12-10 (`billing-webhook-unique-20261210.txt`). Faltan ensayos de replay/concurrencia/fallo a medias contra esa base |
 | 6 | La base se recupera en un entorno aislado | Restore+integrity PASS 2026-12-10 sobre dump 2026-07-22 (`restore-20261210.md`). Falta repetir con dump fresco (`BACKUP_DATABASE_URL`) para RPO/RTO del día |
