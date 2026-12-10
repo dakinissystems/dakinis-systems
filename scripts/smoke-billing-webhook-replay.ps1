@@ -77,12 +77,14 @@ $payloadObj = @{
 }
 $payload = ($payloadObj | ConvertTo-Json -Compress -Depth 6)
 
+# Firma Stripe v1 sin dependencia de node_modules (el .js en TEMP no resuelve stripe del cwd).
 $signJs = @'
-const Stripe = require("stripe");
+const crypto = require("node:crypto");
 const payload = process.env.SMOKE_PAYLOAD;
 const secret = process.env.STRIPE_WEBHOOK_SECRET;
-const header = Stripe.webhooks.generateTestHeaderString({ payload, secret });
-process.stdout.write(header);
+const t = Math.floor(Date.now() / 1000);
+const v1 = crypto.createHmac("sha256", secret).update(`${t}.${payload}`, "utf8").digest("hex");
+process.stdout.write(`t=${t},v1=${v1}`);
 '@
 $signFile = Join-Path $env:TEMP "bill068-sign-$eventId.js"
 [IO.File]::WriteAllText($signFile, $signJs)
@@ -90,12 +92,10 @@ $env:SMOKE_PAYLOAD = $payload
 $prevSecret = $env:STRIPE_WEBHOOK_SECRET
 $env:STRIPE_WEBHOOK_SECRET = $WebhookSecret
 try {
-  Push-Location (Join-Path $PSScriptRoot "..\platform\billing")
   $sig = & node $signFile
-  if (-not $sig) { throw "FAIL generateTestHeaderString empty" }
+  if (-not $sig) { throw "FAIL stripe signature empty" }
   Write-Log "signed eventId=$eventId (header redacted)"
 } finally {
-  Pop-Location
   if ($null -eq $prevSecret) { Remove-Item Env:STRIPE_WEBHOOK_SECRET -ErrorAction SilentlyContinue }
   else { $env:STRIPE_WEBHOOK_SECRET = $prevSecret }
   Remove-Item Env:SMOKE_PAYLOAD -ErrorAction SilentlyContinue
@@ -145,11 +145,10 @@ $payload2 = ($payloadObj | ConvertTo-Json -Compress -Depth 6)
 $env:SMOKE_PAYLOAD = $payload2
 $env:STRIPE_WEBHOOK_SECRET = $WebhookSecret
 try {
-  Push-Location (Join-Path $PSScriptRoot "..\platform\billing")
   [IO.File]::WriteAllText($signFile, $signJs)
   $sig2 = & node $signFile
+  if (-not $sig2) { throw "FAIL stripe signature empty (parallel)" }
 } finally {
-  Pop-Location
   if ($null -eq $prevSecret) { Remove-Item Env:STRIPE_WEBHOOK_SECRET -ErrorAction SilentlyContinue }
   else { $env:STRIPE_WEBHOOK_SECRET = $prevSecret }
   Remove-Item Env:SMOKE_PAYLOAD -ErrorAction SilentlyContinue

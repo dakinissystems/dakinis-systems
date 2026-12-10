@@ -1,29 +1,33 @@
 DEV-067 residual — Search isolation
-dateUtc=2026-12-10T15:56:00Z
+dateUtc=2026-12-10T17:02:00Z
 
 ## Live timeline
 
 1. Before key: GET /search/v1/query → 503 service_auth_not_configured
 2. After Search key + deploy: → 401 unauthorized (service auth OK)
 3. Core 37fd0da/8cddaf0: proxy sends internal key; Core JWT alone → HTTP 200
-   - example: hits=0 tenantId=biz_2235dc4daf3c400c mode=redis_keyword
+   - example: hits=0 tenantId=biz_* mode=redis_keyword
 4. Core JWT as X-Dakinis-Actor → actor_invalid (Auth tokens are ES256, Search was HS256-only)
-5. Search main c93228e: actor.js + platform-jwks.js accept ES256 via Auth JWKS
-6. Re-probe IdP actor blocked by Auth login rate_limit (429) after many smoke registers
+5. Search c93228e: ES256 via Auth JWKS — Railway deploy FAILED (missing revoked-sessions.js)
+6. Search 672d83d: add revoked-sessions + await requireActor — deploy SUCCESS
+7. IdP actor live: Auth JWT tenant=default vs Core biz_* → Search 403 forbidden
+8. Search 971b92e: placeholder IdP tenant accepts Core-stamped biz_* — deploy SUCCESS
+9. Re-probe 2026-12-10:
+   - register+bootstrap OK (IdP alg=ES256)
+   - Core JWT only → HTTP 200 mode=redis_keyword tenantId=biz_93730071ebaa4f61
+   - Core JWT + X-Dakinis-Actor=IdP ES256 → HTTP 200 mode=redis_keyword tenantId=biz_93730071ebaa4f61 hits=0
 
 ## Builds
 
-- Core: 8cddaf0552ca (forwards IdP actor only; not Core JWT)
-- Search: c93228e on main (ES256 actors) — confirm Railway deploy includes this SHA
+- Core: 8cddaf0+ (forwards IdP actor only; not Core JWT)
+- Search live: 971b92e (ES256 + revoked-sessions + default-tenant→biz_*)
 
 ## Units
 
-- Search query/index/delete tenant tests: 10/10 PASS (incl. cross-tenant 403, revoked sid)
+- Search query/index tenant tests: PASS (incl. default→biz_* acceptance, concrete mismatch 403)
 
-## Remaining to close live A/B Search
+## Remaining (optional, not blocking service+actor path)
 
-1. Confirm Search health/deploy has c93228e (or later)
-2. After Auth rate-limit cools: Core JWT + X-Dakinis-Actor=IdP ES256 → 200
-3. Optional: two tenants index distinct docs; A query must not see B hits
+- Two-tenant index + A query must not see B hits (live docs)
 
-Verdict: PARTIAL PASS — service auth live; Core→Search without actor PASS; ES256 actor fix shipped; IdP-actor live verify pending Auth cooldown.
+Verdict: PASS — service auth live; Core→Search without actor PASS; IdP ES256 actor live PASS (Search 971b92e).
