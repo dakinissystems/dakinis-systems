@@ -33,6 +33,8 @@ Ejemplos de nombre (plantilla):
 - `isolation-export-YYYYMMDD.txt` — `scripts/smoke-tenant-isolation.ps1` (SEC-067 live)
 - `auth-session-revoke-YYYYMMDD.txt` — `scripts/smoke-session-revoke.ps1` (condición 3 Auth)
 - `restore-YYYYMMDD.md` — ficha de restauración
+- `hosp-order-concurrency-YYYYMMDD.txt` — `scripts/smoke-hosp-order-concurrency.ps1` (HOSP-066 live)
+- `ops-069-fresh-blocked-YYYYMMDD.txt` — intento dump fresco sin URL
 - `copernico-jornada-YYYYMMDD.md` — desde `copernico-jornada-plantilla.md` (PILOT-071)
 - `api-keys-legacy-count-YYYYMMDD.txt` — desde `api-keys-legacy-probe.sql` (DEV-H1-LEGACY)
   - `api-keys-legacy-count-20261210.txt` — prod total=0 legacy=0

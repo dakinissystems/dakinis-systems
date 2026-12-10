@@ -1,0 +1,51 @@
+HOSP-066 order concurrency live
+dateUtc=2026-12-10T15:07:28.2060170Z
+baseUrl=https://api.dakinissystems.com
+businessId=biz_2235dc4daf3c400c
+orderId=ord_b721afd52246431e
+attempts=2
+finalVersion=2
+note=same JWT two parallel PATCH; actor identity identical — proves optimistic lock, not distinct RBAC actors
+---
+HOSP-066 order concurrency smoke - https://api.dakinissystems.com
+businessId=biz_2235dc4daf3c400c (id only)
+
+== Core health ==
+GET https://api.dakinissystems.com/core/api/health
+HTTP 200
+ok keys=status,service,db,postgresSchema,databaseProvider,databasePooler,databaseUrlValid,databaseHost,databasePort,databaseUriMasked,sentry,whatsapp,uptimeSec,build
+
+== GET menu ==
+GET https://api.dakinissystems.com/core/api/tenant/restaurant/menu
+HTTP 200
+ok keys=venueName,slug,brand,menu,isFermina
+dishId=plato-smoke-concurrencia price=5.5
+
+== POST order (attempt 1) ==
+POST https://api.dakinissystems.com/core/api/tenant/restaurant/orders
+HTTP 200
+ok keys=order
+orderId=ord_5383f18421a14340 version=1
+== parallel PATCH notes A/B ==
+PATCH_A HTTP 200
+PATCH_B HTTP 200
+attempt 1: no VERSION_CONFLICT pair (codes=200/200) — retry
+
+== POST order (attempt 2) ==
+POST https://api.dakinissystems.com/core/api/tenant/restaurant/orders
+HTTP 200
+ok keys=order
+orderId=ord_b721afd52246431e version=1
+== parallel PATCH notes A/B ==
+PATCH_A HTTP 200
+PATCH_B HTTP 409
+B.error=VERSION_CONFLICT
+
+== GET orders after conflict ==
+GET https://api.dakinissystems.com/core/api/tenant/restaurant/orders
+HTTP 200
+ok keys=orders
+final.version=2 notes=actor-A-160725493
+OK - HOSP-066 live VERSION_CONFLICT observed
+---
+Verdict: PASS VERSION_CONFLICT under parallel PATCH; version advanced. Distinct two-user actors still optional.
