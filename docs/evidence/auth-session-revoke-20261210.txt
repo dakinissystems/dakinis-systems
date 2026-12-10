@@ -1,35 +1,69 @@
 auth session revoke smoke
-dateUtc=2026-12-10T14:27:42.8128183Z
+dateUtc=2026-12-10T14:34:02.1947075Z
 authBase=https://api.dakinissystems.com/auth
 hasSid=True
+crossProduct=True
 ---
-Auth session revoke smoke - https://api.dakinissystems.com/auth
+Auth session revoke smoke - https://api.dakinissystems.com/auth (crossProduct=True)
 
 == login ==
-POST /login
+POST https://api.dakinissystems.com/auth/login
 HTTP 200
 ok body keys=token,refreshToken,expiresIn,sid,user
 token.hasSid=True
+userId.present=True
 
 == verify before revoke ==
-GET /verify
+GET https://api.dakinissystems.com/auth/verify
 HTTP 200
-ok body keys=
+
+== Core auth/tenants BEFORE revoke ==
+GET https://api.dakinissystems.com/core/api/auth/tenants
+HTTP 401
+error=MISSING_TENANT
+
+== Hub me/dashboard BEFORE revoke ==
+GET https://hub.dakinissystems.com/api/hub/me/dashboard
+HTTP 200
+ok body keys=userId,miDiaEnabled,landing,sections,apps,workspaceAddons,workspaceId,workspace,orgContext,viewer,enabledProducts,isPlatformAdmin,db,summary,widgetValues,notifications,actions,attention,f1
+
+== Search query BEFORE revoke ==
+GET https://api.dakinissystems.com/search/v1/query?q=smoke&scope=global
+HTTP 503
+error=service_auth_not_configured
 
 == list sessions ==
-GET /sessions
+GET https://api.dakinissystems.com/auth/sessions
 HTTP 200
 ok body keys=sessions,note
 
-== logout/revoke refresh ==
-POST /logout
-HTTP 204
-ok body keys=
+== revoke session familyId ==
+POST https://api.dakinissystems.com/auth/sessions/revoke
+HTTP 200
+ok body keys=revoked,sid
 
 == verify after revoke ==
-GET /verify
+GET https://api.dakinissystems.com/auth/verify
 HTTP 401
-ok body keys=
-OK - access token rejected after revoke (HTTP 401)
+OK - Auth verify rejected after revoke (HTTP 401)
+
+== Core auth/tenants AFTER revoke ==
+GET https://api.dakinissystems.com/core/api/auth/tenants
+HTTP 401
+error=MISSING_TENANT
+
+== Hub me/dashboard AFTER revoke ==
+GET https://hub.dakinissystems.com/api/hub/me/dashboard
+HTTP 200
+ok body keys=userId,miDiaEnabled,landing,sections,apps,workspaceAddons,workspaceId,workspace,orgContext,viewer,enabledProducts,isPlatformAdmin,db,summary,widgetValues,notifications,actions,attention,f1
+
+== Search query AFTER revoke ==
+GET https://api.dakinissystems.com/search/v1/query?q=smoke&scope=global
+HTTP 503
+error=service_auth_not_configured
+CROSS Core = CUT (HTTP 401 error=MISSING_TENANT)
+CROSS Hub = STILL_OPEN (HTTP 200 error=) — gap vs Auth
+CROSS Search = STILL_OPEN (HTTP 503 error=service_auth_not_configured) — gap vs Auth
+baseline.coreHttp=401 hubHttp=200 searchHttp=503
 ---
-Verdict: PASS Auth verify→401 after revoke. Cross-product Redis/webhook still separate evidence.
+Verdict: PASS Auth verify→401 after revoke. Cross-product: Core=CUT Hub=STILL_OPEN Search=STILL_OPEN
