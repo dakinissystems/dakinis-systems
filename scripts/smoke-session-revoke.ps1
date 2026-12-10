@@ -84,12 +84,16 @@ Write-Log "Auth session revoke smoke - $AuthBase" "Green"
 
 $loginBody = (@{ email = $Email; password = $Password } | ConvertTo-Json -Compress)
 $login = Invoke-Auth -Name "login" -Path "/login" -Method "POST" -Body $loginBody -ExpectCodes @(200)
-$access = $login.Json.accessToken
+# Auth actual: { token, refreshToken, sid, user } (también acepta alias accessToken)
+$access = $login.Json.token
+if (-not $access) { $access = $login.Json.accessToken }
 if (-not $access) { $access = $login.Json.access_token }
 if (-not $access) { $access = $login.Json.data.accessToken }
-if (-not $access) { throw "FAIL login sin accessToken" }
+if (-not $access) { $access = $login.Json.data.token }
+if (-not $access) { throw "FAIL login sin token/accessToken" }
 $refresh = $login.Json.refreshToken
 if (-not $refresh) { $refresh = $login.Json.refresh_token }
+if (-not $refresh) { $refresh = $login.Json.data.refreshToken }
 $sid = $null
 try {
   $parts = $access.Split(".")

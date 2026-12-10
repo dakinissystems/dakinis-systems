@@ -1,0 +1,35 @@
+auth session revoke smoke
+dateUtc=2026-12-10T14:27:42.8128183Z
+authBase=https://api.dakinissystems.com/auth
+hasSid=True
+---
+Auth session revoke smoke - https://api.dakinissystems.com/auth
+
+== login ==
+POST /login
+HTTP 200
+ok body keys=token,refreshToken,expiresIn,sid,user
+token.hasSid=True
+
+== verify before revoke ==
+GET /verify
+HTTP 200
+ok body keys=
+
+== list sessions ==
+GET /sessions
+HTTP 200
+ok body keys=sessions,note
+
+== logout/revoke refresh ==
+POST /logout
+HTTP 204
+ok body keys=
+
+== verify after revoke ==
+GET /verify
+HTTP 401
+ok body keys=
+OK - access token rejected after revoke (HTTP 401)
+---
+Verdict: PASS Auth verify→401 after revoke. Cross-product Redis/webhook still separate evidence.
