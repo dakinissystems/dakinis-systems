@@ -1,0 +1,62 @@
+DEV-067 Search A/B isolation
+dateUtc=2026-12-10T17:12:03.2088184Z
+baseUrl=https://api.dakinissystems.com
+businessIdA=biz_cb726951a8134317
+businessIdB=biz_307643a067d149a2
+docIdA=sab-a-20261210181155002
+docIdB=sab-b-20261210181155002
+---
+DEV-067 Search A/B isolation - 20261210181155002
+
+== register a (try 1) ==
+POST https://auth.dakinissystems.com/auth/register
+HTTP 201
+
+== bootstrap a ==
+POST https://api.dakinissystems.com/core/api/auth/bootstrap-tenant
+HTTP 200
+provisioned.a businessId=biz_cb726951a8134317
+
+== register b (try 1) ==
+POST https://auth.dakinissystems.com/auth/register
+HTTP 201
+
+== bootstrap b ==
+POST https://api.dakinissystems.com/core/api/auth/bootstrap-tenant
+HTTP 200
+provisioned.b businessId=biz_307643a067d149a2
+
+== index A ==
+POST https://api.dakinissystems.com/search/v1/index
+HTTP 202
+
+== index B ==
+POST https://api.dakinissystems.com/search/v1/index
+HTTP 202
+index.A indexed=True
+index.B indexed=True
+
+== A queries own marker ==
+GET https://api.dakinissystems.com/core/api/search/query?q=tokA-20261210181155002&scope=clients
+HTTP 200
+hits=1 tenantId=biz_cb726951a8134317 mode=redis_keyword titles=AB isolation A tokA-20261210181155002
+
+== A queries B marker ==
+GET https://api.dakinissystems.com/core/api/search/query?q=tokB-20261210181155002&scope=clients
+HTTP 200
+hits=0 tenantId=biz_cb726951a8134317 mode=redis_keyword titles=
+
+== B queries own marker ==
+GET https://api.dakinissystems.com/core/api/search/query?q=tokB-20261210181155002&scope=clients
+HTTP 200
+hits=1 tenantId=biz_307643a067d149a2 mode=redis_keyword titles=AB isolation B tokB-20261210181155002
+
+== B queries A marker ==
+GET https://api.dakinissystems.com/core/api/search/query?q=tokA-20261210181155002&scope=clients
+HTTP 200
+hits=0 tenantId=biz_307643a067d149a2 mode=redis_keyword titles=
+
+check.ownA=True crossA_isolated=True ownB=True crossB_isolated=True
+OK - DEV-067 Search A/B isolation
+---
+Verdict: PASS — each tenant finds own marker; cross-tenant marker absent.

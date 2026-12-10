@@ -26,8 +26,8 @@ dateUtc=2026-12-10T17:02:00Z
 
 - Search query/index tenant tests: PASS (incl. default→biz_* acceptance, concrete mismatch 403)
 
-## Remaining (optional, not blocking service+actor path)
+## A/B index+query (follow-up)
 
-- Two-tenant index + A query must not see B hits (live docs)
+- See `search-ab-isolation-20261210.txt` — PASS (own marker hit; cross-tenant marker absent)
 
-Verdict: PASS — service auth live; Core→Search without actor PASS; IdP ES256 actor live PASS (Search 971b92e).
+Verdict: PASS — service auth live; Core→Search without actor PASS; IdP ES256 actor live PASS; A/B isolation PASS (Search 971b92e).
