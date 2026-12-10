@@ -197,7 +197,7 @@ Condiciones de aceptación. Escribirlas no las cierra. Cada una necesita estado 
 | 3 | Una sesión se puede revocar | Auth evidenciado 2026-12-10 (`auth-session-revoke-20261210.txt`: login→verify 200→logout→verify 401, `hasSid=true`). Cross-product Redis/webhook sigue sin evidencia. MFA no bloquea esta puerta |
 | 4 | Un secreto comprometido se puede invalidar | Inventario y dos rotaciones ensayadas: `JWT_SECRET` y `DAKINIS_INTERNAL_SERVICE_KEY` |
 | 5 | Un reintento no duplica un cobro | `UNIQUE (stripe_event_id)` visto en vivo 2026-12-10 (`billing-webhook-unique-20261210.txt`). Faltan ensayos de replay/concurrencia/fallo a medias contra esa base |
-| 6 | La base se recupera en un entorno aislado | Restore+integrity PASS 2026-12-10 sobre dump 2026-07-22 (`restore-20261210.md`). Falta repetir con dump fresco (`BACKUP_DATABASE_URL`) para RPO/RTO del día |
+| 6 | La base se recupera en un entorno aislado | ✅ Restore+integrity PASS 2026-12-10 con dump **fresco del día** (`restore-20261210-fresh.md`; 21 schemas, 443 tablas, stripe UNIQUE). Histórico jul-22 en `restore-20261210.md` |
 | 7 | Una acción administrativa queda registrada | Audit log de la aplicación (Auth, Core, Billing) y revisión mensual del audit log nativo de Railway, Cloudflare, Supabase, Stripe y GitHub |
 | 8 | Una incidencia P0 tiene procedimiento | Niveles P0–P3, el plazo de 72 h si hay datos personales, y un suplente nombrado |
 
