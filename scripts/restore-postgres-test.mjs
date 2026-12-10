@@ -183,9 +183,10 @@ try {
 
   console.log("=== 3/3 verify (OPS-069 integrity) ===");
   run("docker", ["exec", container, "psql", "-U", "test", "-d", "restore_test", "-c", "\\dn"]);
+  // -tA only: with stdin SQL, -c would expect an argument (Windows/docker exec quirk).
   const integrity = spawnSync(
     "docker",
-    ["exec", "-i", container, "psql", "-U", "test", "-d", "restore_test", "-tAc"],
+    ["exec", "-i", container, "psql", "-U", "test", "-d", "restore_test", "-v", "ON_ERROR_STOP=1", "-tA"],
     { encoding: "utf8", input: RESTORE_INTEGRITY_SQL }
   );
   if ((integrity.status ?? 1) !== 0) {
