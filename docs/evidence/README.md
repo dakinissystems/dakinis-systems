@@ -30,5 +30,6 @@ Ejemplos de nombre (plantilla):
 - `auth-rate-limit-YYYYMMDD.txt` — salida de `scripts/verify-auth-rate-limit.ps1`
 - `isolation-export-YYYYMMDD.txt` — exportación del tenant A sin filas del tenant B
 - `restore-YYYYMMDD.md` — ficha de restauración
+- `copernico-jornada-YYYYMMDD.md` — desde `copernico-jornada-plantilla.md` (PILOT-071)
 
 No se copia un secreto, un token ni una fila de un cliente.
