@@ -1,25 +1,29 @@
-DEV-067 residual — Search / workers isolation
-dateUtc=2026-12-10T15:15:00Z
+DEV-067 residual — Search isolation
+dateUtc=2026-12-10T15:56:00Z
 
-Live probes:
-- GET /search/health → 200 (redis=configured, service=dakinis-search)
-- GET /search/v1/query?q=smoke → 503 error=service_auth_not_configured
-  → Search prod no tiene DAKINIS_INTERNAL_SERVICE_KEY / API_KEY configurada
-- GET /core/api/search/query (JWT tenant) → 503 SEARCH_UPSTREAM_ERROR service_auth_not_configured
-  → Core proxy tampoco puede completar (upstream Search sin service auth)
+## Live timeline
 
-Code controls (unit, not live):
-- platform/search test/query-tenant.test.js + index-tenant + delete-tenant → 10/10 PASS
-  - JWT tenant A cannot ask tenant B (403)
-  - revoked sid blocks query
-  - production without JWT → tenant null (no tenant spoof from query string alone)
+1. Before key: GET /search/v1/query → 503 service_auth_not_configured
+2. After Search key + deploy: → 401 unauthorized (service auth OK)
+3. Core 37fd0da/8cddaf0: proxy sends internal key; Core JWT alone → HTTP 200
+   - example: hits=0 tenantId=biz_2235dc4daf3c400c mode=redis_keyword
+4. Core JWT as X-Dakinis-Actor → actor_invalid (Auth tokens are ES256, Search was HS256-only)
+5. Search main c93228e: actor.js + platform-jwks.js accept ES256 via Auth JWKS
+6. Re-probe IdP actor blocked by Auth login rate_limit (429) after many smoke registers
 
-Core fix prepared (pending deploy + Search env):
-- search-client.js now sends Bearer/X-Internal-Api-Key like billing-client
-- search-routes forwards X-Dakinis-Actor + tenantId from Core JWT business
-- Still requires Search Railway var DAKINIS_INTERNAL_SERVICE_KEY (= Core/Internal key)
+## Builds
 
-Workers:
-- Not separately probed this pass; same service-auth dependency for Search index consumers.
+- Core: 8cddaf0552ca (forwards IdP actor only; not Core JWT)
+- Search: c93228e on main (ES256 actors) — confirm Railway deploy includes this SHA
 
-Verdict: BLOCKED live Search isolation — ops: set service key on dakinis-search; then redeploy Core with search-client fix and re-run smoke-hub-search-query / A/B tenant query.
+## Units
+
+- Search query/index/delete tenant tests: 10/10 PASS (incl. cross-tenant 403, revoked sid)
+
+## Remaining to close live A/B Search
+
+1. Confirm Search health/deploy has c93228e (or later)
+2. After Auth rate-limit cools: Core JWT + X-Dakinis-Actor=IdP ES256 → 200
+3. Optional: two tenants index distinct docs; A query must not see B hits
+
+Verdict: PARTIAL PASS — service auth live; Core→Search without actor PASS; ES256 actor fix shipped; IdP-actor live verify pending Auth cooldown.
