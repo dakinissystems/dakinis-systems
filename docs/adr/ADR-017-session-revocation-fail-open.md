@@ -90,6 +90,7 @@ Mantener **fail-open** para Auth (familia), Redis de productos y Hub→Auth `/ve
 | Hub cuando Auth `/verify` lanza | Fail-open (sesión sigue) | `platform/hub/test/auth-session.test.js` |
 | Core Redis hit / miss / Auth verify | Unit | `platform/core/api/test/revoked-session.test.js` |
 | Redis **parado** en prod | **No ejecutado** (riesgo operativo) | Comportamiento = fila “Redis caído” de la matriz; no inventar PASS |
+| Redis **inalcanzable** en Search staging | PASS 10 dic (`dev-h2-chaos-redis-staging-20261210.txt`, `f59c843`) | `REDIS_URL`→localhost muerto; actor query 200 `mode=no_redis`; sin tumbar el plugin Redis |
 
 Ensayo Redis-down en entorno controlado queda residual (`DEV-H2-CHAOS`); no bloquea aceptar la política fail-open documentada aquí.
 

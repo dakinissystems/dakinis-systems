@@ -1,0 +1,25 @@
+DEV-H2-CHAOS — Redis unreachable to Search (staging)
+dateUtc=2026-12-10T23:32:55.8220834Z
+service=dakinis-search environment=staging sha=f59c843
+method=REDIS_URL=redis://127.0.0.1:1 (Redis service not stopped; prod untouched)
+actor=prod Auth ES256 with sid
+---
+DEV-H2-CHAOS Redis unreachable (staging Search) take2
+dateUtc=2026-12-10T23:31:45.6448908Z
+search_sha=f59c843 degrade-on-connect-fail
+auth.register HTTP=201
+baseline.health={"ok":true,"service":"dakinis-search","version":"0.2.0-scaffold","scopes":["global","clients","invoices","messages","events","documentation","knowledge","chats","ai","semantic","all"],"redis":"configured"}
+baseline.query HTTP=200 mode=redis_keyword
+phase=break_redis
+broken id=9fc455c1 status=BUILDING
+broken id=9fc455c1 status=SUCCESS
+broken.health={"ok":true,"service":"dakinis-search","version":"0.2.0-scaffold","scopes":["global","clients","invoices","messages","events","documentation","knowledge","chats","ai","semantic","all"],"redis":"configured"}
+broken.query HTTP=200 mode=no_redis err=
+phase=restore_redis
+restore id=32529663 status=DEPLOYING
+restore id=32529663 status=SUCCESS
+restore.health={"ok":true,"service":"dakinis-search","version":"0.2.0-scaffold","scopes":["global","clients","invoices","messages","events","documentation","knowledge","chats","ai","semantic","all"],"redis":"configured"}
+restore.query HTTP=200
+Verdict: PASS
+---
+Verdict: PASS — with Redis connect failing, actor query remains HTTP 200 (fail-open / degrade). Search f59c843 returns null redis instead of 502.
