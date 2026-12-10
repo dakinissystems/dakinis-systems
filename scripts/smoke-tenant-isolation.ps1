@@ -85,7 +85,18 @@ function New-SyntheticTenant {
   $email = "smoke-iso-$Tag-$stampLocal@dakinis.test"
   $password = "DakinisIso2026!$Tag"
   $regBody = (@{ email = $email; password = $password; name = "Iso $Tag" } | ConvertTo-Json -Compress)
-  $reg = Invoke-JsonPost -Name "register $Tag" -Url "$AuthBase/register" -Body $regBody -ExpectCodes @(200, 201)
+  $reg = $null
+  foreach ($attempt in 1..5) {
+    try {
+      $reg = Invoke-JsonPost -Name "register $Tag (try $attempt)" -Url "$AuthBase/register" -Body $regBody -ExpectCodes @(200, 201)
+      break
+    } catch {
+      if ($attempt -eq 5 -or ("$($_.Exception.Message)" -notmatch "429")) { throw }
+      $sleepSec = [Math]::Min(90, 15 * [Math]::Pow(2, $attempt - 1))
+      Write-Log "register $Tag rate_limited; sleep ${sleepSec}s" "Yellow"
+      Start-Sleep -Seconds $sleepSec
+    }
+  }
   $idp = $reg.Json.token
   if (-not $idp) { $idp = $reg.Json.accessToken }
   if (-not $idp) { throw "FAIL register $Tag sin token" }
@@ -100,7 +111,18 @@ function New-SyntheticTenant {
   elseif ($boot.Json.meta.businessId) { $biz = [string]$boot.Json.meta.businessId }
   if (-not $coreJwt -or -not $biz) { throw "FAIL bootstrap $Tag sin coreJwt/businessId" }
   Write-Log ("provisioned.$Tag businessId=$biz slug=$slug")
-  return @{ Jwt = $coreJwt; BusinessId = $biz; Slug = $slug }
+  return @{ Jwt = $coreJwt; BusinessId = $biz; Slug = $slug; IdpToken = $idp; Password = $password }
+}
+
+function Get-ReauthToken {
+  param([string]$IdpToken, [string]$Password, [string]$Tag)
+  $body = (@{ password = $Password } | ConvertTo-Json -Compress)
+  $res = Invoke-JsonPost -Name "reauth $Tag" -Url "$AuthBase/reauth" `
+    -Headers @{ Authorization = "Bearer $IdpToken" } -Body $body -ExpectCodes @(200)
+  $tok = $res.Json.reauthToken
+  if (-not $tok) { throw "FAIL reauth $Tag sin reauthToken" }
+  Write-Log ("reauth.$Tag issued expiresIn=" + $res.Json.expiresIn)
+  return $tok
 }
 
 function Invoke-Core {
@@ -137,6 +159,8 @@ function Invoke-Core {
       Write-Log ("orders.count=" + @($j.data.orders).Count + " businessId=" + $j.meta.businessId)
     } elseif ($j.data -and $j.data.export) {
       Write-Log ("export.businessId=" + $j.data.export.businessId)
+    } elseif ($j.data -and $j.data.business -and $j.data.schema) {
+      Write-Log ("export.businessId=" + $j.data.business.id + " schema=" + $j.data.schema)
     } else {
       Write-Log ("ok keys=" + [string]::Join(",", @($j.data.PSObject.Properties.Name)) + " businessId=" + $j.meta.businessId)
     }
@@ -165,6 +189,10 @@ function Get-AuthHeaders {
   return $h
 }
 
+$IdpTokenA = $null
+$IdpPasswordA = $null
+$IdpTokenB = $null
+$IdpPasswordB = $null
 if ($Provision) {
   Write-Log "SEC-067 provision synthetic A/B via $AuthBase" "Green"
   $tenantA = New-SyntheticTenant "a"
@@ -174,6 +202,10 @@ if ($Provision) {
   $JwtB = $tenantB.Jwt
   $BusinessIdA = $tenantA.BusinessId
   $BusinessIdB = $tenantB.BusinessId
+  $IdpTokenA = $tenantA.IdpToken
+  $IdpPasswordA = $tenantA.Password
+  $IdpTokenB = $tenantB.IdpToken
+  $IdpPasswordB = $tenantB.Password
   $ApiKeyA = $null
   $ApiKeyB = $null
 }
@@ -239,23 +271,48 @@ if ($ApiKeyA) {
     -Headers $badKey -ExpectCodes @(401, 403, 404) | Out-Null
 }
 
-# 4) Export de A no menciona business B
-$exportA = Invoke-Core -Name "A lifecycle export" -Path "/tenant/lifecycle/export" `
+# 4) Export de A: sin step-up → REAUTH; con reauth → solo tenant A
+$reauthA = $null
+$exportGate = Invoke-Core -Name "A lifecycle export sin reauth" -Path "/tenant/lifecycle/export" `
   -Headers $headersA -ExpectCodes @(200, 401, 403)
 $exportNote = "skipped"
+if ($exportGate.Code -eq 200) {
+  $exportA = $exportGate
+} elseif ($IdpTokenA -and $IdpPasswordA) {
+  $reauthA = Get-ReauthToken -IdpToken $IdpTokenA -Password $IdpPasswordA -Tag "a"
+  $headersExportA = @{ Authorization = "Bearer $JwtA"; "X-Reauth-Token" = $reauthA }
+  $exportA = Invoke-Core -Name "A lifecycle export con reauth" -Path "/tenant/lifecycle/export" `
+    -Headers $headersExportA -ExpectCodes @(200)
+} else {
+  $exportA = $exportGate
+}
+
 if ($exportA.Code -eq 200) {
   $exportRaw = $exportA.Raw
   if ($exportRaw -match [regex]::Escape($BusinessIdB)) {
     throw "FAIL export de A contiene businessId de B"
   }
-  $expBid = $exportA.Json.data.export.businessId
-  if (-not $expBid) { $expBid = $exportA.Json.data.businessId }
+  $expBid = $null
+  if ($exportA.Json.data.business.id) { $expBid = [string]$exportA.Json.data.business.id }
+  elseif ($exportA.Json.data.export.businessId) { $expBid = [string]$exportA.Json.data.export.businessId }
+  elseif ($exportA.Json.data.businessId) { $expBid = [string]$exportA.Json.data.businessId }
   if ($expBid -and $expBid -ne $BusinessIdA) {
     throw "FAIL export.businessId=$expBid esperado $BusinessIdA"
   }
   Write-Log "exportA.ok businessId=$expBid (B absent)"
   $exportNote = "ok businessId=$expBid"
-} elseif ($exportA.Error -or $exportA.Json.error) {
+
+  # Reauth de A no debe abrir export de B (subject mismatch)
+  if ($reauthA -and $JwtB) {
+    $crossExport = Invoke-Core -Name "A reauth + B JWT → export" -Path "/tenant/lifecycle/export" `
+      -Headers @{ Authorization = "Bearer $JwtB"; "X-Reauth-Token" = $reauthA } `
+      -ExpectCodes @(200, 401, 403)
+    if ($crossExport.Code -eq 200) {
+      throw "FAIL reauth de A no debe autorizar export de B"
+    }
+    Write-Log ("crossExport.blocked code=" + $crossExport.Json.error.code)
+  }
+} elseif ($exportA.Json.error) {
   $exportNote = "reauth_or_forbidden code=$($exportA.Json.error.code)"
   Write-Log "exportA.notFullyProbed $exportNote (orders+cross-auth still apply)"
 }
