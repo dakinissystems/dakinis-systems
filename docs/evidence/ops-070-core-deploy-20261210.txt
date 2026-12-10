@@ -1,0 +1,16 @@
+OPS-070 Core deploy verified
+dateUtc=2026-12-10T02:04Z
+---
+git: dakinissystems/dakinis-core main cbaa94bb461eabefcf465c6f1033c3ff27b2e2fd
+message: feat(core): local sessions, hashed API keys, versioned records, build health
+
+GET https://api.dakinissystems.com/core/api/health/live
+→ status=live
+→ uptimeSec=7 (fresh process)
+→ build.commit=cbaa94bb461eabefcf465c6f1033c3ff27b2e2fd
+→ build.commitShort=cbaa94bb461e
+→ build.branch=main
+→ build.deployId=36a3a421-fde9-47ec-b2d7-691a4307fb5a
+
+Gate OPS-070 for Core: CLOSED (prod SHA matches main).
+Migrations 063–065 were already applied before this deploy.

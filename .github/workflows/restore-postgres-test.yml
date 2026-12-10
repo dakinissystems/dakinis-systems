@@ -81,5 +81,16 @@ jobs:
             | grep -vE 'EXTENSION.*(supabase_vault|pg_graphql|pg_net|wrappers|pgsodium|pgjwt|pg_stat_statements)' \
             | docker exec -i pg-restore-test psql -U test -d restore_test -v ON_ERROR_STOP=1
           docker exec pg-restore-test psql -U test -d restore_test -c '\dn'
+
+          # OPS-069: integridad post-restore (schemas, tablas, UNIQUE Stripe)
+          INTEGRITY_OUT="$(docker exec -i pg-restore-test psql -U test -d restore_test -tAc < scripts/lib/restore-integrity.sql)"
+          echo "$INTEGRITY_OUT"
+          OUT="$INTEGRITY_OUT" node --input-type=module -e "
+            import { evaluateRestoreIntegrityOutput } from './scripts/lib/restore-integrity.mjs';
+            const v = evaluateRestoreIntegrityOutput(process.env.OUT || '');
+            console.log('integrity:', JSON.stringify(v.checks));
+            if (!v.ok) { console.error('FAIL', v.failures); process.exit(1); }
+          "
+
           docker rm -f pg-restore-test
           echo "Restore test PASSED."

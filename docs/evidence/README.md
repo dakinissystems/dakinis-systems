@@ -6,6 +6,18 @@ Un control no pasa a verificado porque el runbook lo describa. El artefacto se g
 
 - `one-jornada-20261207.txt` — One capa B live (`scripts/smoke-one-jornada.ps1` · OneVal · comanda→cocina→entregada + `cash_day`)
 
+**Unit / tooling (no cierran puerta live):**
+
+- `tenant-isolation-unit-20261209.txt` — SEC-067 matriz dos tenants (Core API unit)
+- `restore-integrity-unit-20261209.md` — OPS-069 evaluator + hooks en restore scripts/CI
+- `ops-070-build-health-unit-20261209.txt` — build-info en código
+
+**Live parcial:**
+
+- `migrations-063-065-supabase-20261210.txt` — 063–065 aplicadas en Supabase
+- `billing-webhook-unique-20261210.txt` — BILL-068 `UNIQUE (stripe_event_id)` en vivo
+- `ops-070-core-health-live-20261210.txt` — prod sin `data.build` (pre-redeploy)
+
 Plantilla / al correr:
 
 - `hub-context-YYYYMMDD.txt` — `scripts/smoke-hub-context.ps1` (viewer + orgContext)

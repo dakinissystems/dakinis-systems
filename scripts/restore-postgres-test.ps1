@@ -7,6 +7,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+$repoRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
 $container = "dakinis-postgres-restore-test"
 $image = "postgres:15"
 $sqlFile = $null
@@ -60,6 +61,38 @@ try {
 
 Write-Host "OK: restore completed. Listing schemas:"
 docker exec $container psql -U test -d restore_test -c "\dn"
+
+# OPS-069: integridad post-restore
+$integritySql = Join-Path $PSScriptRoot "lib\restore-integrity.sql"
+if (-not (Test-Path -LiteralPath $integritySql)) {
+  Write-Error "Falta scripts/lib/restore-integrity.sql"
+}
+Write-Host "Running OPS-069 integrity checks..."
+$integrityOut = Get-Content -LiteralPath $integritySql -Raw -Encoding UTF8 |
+  docker exec -i $container psql -U test -d restore_test -tAc
+if ($LASTEXITCODE -ne 0) {
+  Remove-RestoreContainer
+  throw "Integrity SQL failed (psql exit $LASTEXITCODE)"
+}
+Write-Host $integrityOut
+$env:OUT = $integrityOut
+Push-Location $repoRoot
+$integrityOk = $false
+try {
+  node --input-type=module -e @"
+import { evaluateRestoreIntegrityOutput } from './scripts/lib/restore-integrity.mjs';
+const v = evaluateRestoreIntegrityOutput(process.env.OUT || '');
+console.log('integrity:', JSON.stringify(v.checks));
+if (!v.ok) { console.error('FAIL', v.failures); process.exit(1); }
+"@
+  $integrityOk = ($LASTEXITCODE -eq 0)
+} finally {
+  Pop-Location
+}
+if (-not $integrityOk) {
+  Remove-RestoreContainer
+  throw "Restore integrity failed"
+}
 
 Write-Host "Cleaning up container..."
 Remove-RestoreContainer

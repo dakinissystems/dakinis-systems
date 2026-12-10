@@ -93,6 +93,14 @@ Doc: [`AKOENET-ASSISTANT.md`](../../AKOENET-ASSISTANT.md) · contrato [`akoenet-
 |---|---------|------|
 | 61 | [`061_payroll.sql`](./061_payroll.sql) | ✅ SQL aplicado en Supabase (9 nov 2026) · motor en el PR, no en `main` ([runbook](../../RUNBOOKS/payroll.md)) |
 
+## Fase F+++++++ — Sesión local, pedidos versionados, API keys (063–065)
+
+| # | Archivo | Prod |
+|---|---------|------|
+| 63 | [`063_local_sessions.sql`](./063_local_sessions.sql) | ✅ aplicado Supabase 2026-12-10 (antes del logout `corelocal:`) |
+| 64 | [`064_tenant_records_version_audit.sql`](./064_tenant_records_version_audit.sql) | ✅ aplicado Supabase 2026-12-10 (version + audit append-only) |
+| 65 | [`065_tenant_api_keys_hash.sql`](./065_tenant_api_keys_hash.sql) | ✅ aplicado Supabase 2026-12-10 (`key_hash`/`key_prefix` text en 2 schemas) |
+
 Seed opcional (sin dominios): [`../scripts/provision_la_calle_brava_armala.sql`](../scripts/provision_la_calle_brava_armala.sql)  
 Dominios solo tras verificar: [`../scripts/provision_org_domains_candidates.sql`](../scripts/provision_org_domains_candidates.sql)  
 Runbook: [`../../RUNBOOKS/google-workspace-domains.md`](../../RUNBOOKS/google-workspace-domains.md)

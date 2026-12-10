@@ -1,0 +1,12 @@
+OPS-070 build provenance — unit / code path
+dateUtc=2026-12-09
+---
+Core API embeds build in:
+  GET /api/health/live → data.build
+  GET /api/health → data.build
+Source: platform/core/api/src/lib/build-info.js
+Env (Railway): RAILWAY_GIT_COMMIT_SHA, RAILWAY_GIT_BRANCH, RAILWAY_DEPLOYMENT_ID
+Test: platform/core/api/test/build-info.test.js PASS
+---
+Gate still open: curl production health and paste commitShort matching deployed SHA.
+No live Railway response captured in this artifact.

@@ -1,0 +1,14 @@
+tenant isolation unit evidence
+dateUtc=2026-12-09
+suite=platform/core/api/test/tenant-isolation.test.js
+scope=unit (sqlite in-memory / temp file) — not live production two-tenant proof
+---
+Scenarios covered:
+- A lists only A's orders; patch B's order as A → NOT_FOUND
+- JWT of A against business B → TENANT_MISMATCH 403
+- Staff of A cannot pass tenant user admin gate; admin can
+- API key of A does not resolve under business B
+- Export-shaped COUNT for A does not include payload of B
+---
+Gate SEC-067 partially satisfied for Core domain API paths under test.
+Still required for condition 1 close: live two-tenant run + Search worker + export evidence in production.
