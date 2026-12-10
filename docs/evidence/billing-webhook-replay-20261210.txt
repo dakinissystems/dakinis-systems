@@ -1,0 +1,10 @@
+BILL-068 webhook replay live
+dateUtc=2026-12-10T15:12:40.2183105Z
+baseUrl=https://api.dakinissystems.com
+---
+BILL-068 webhook replay smoke - https://api.dakinissystems.com/billing/v1/webhooks/stripe
+billing.health HTTP 200
+stripeMode=live webhook=configured database=connected build=232cccae0d57
+SKIP BILL-068-LIVE: set STRIPE_WEBHOOK_SECRET (mismo valor que el servicio billing).
+---
+Verdict: BLOCKED — STRIPE_WEBHOOK_SECRET absent locally. UNIQUE constraint already evidenced (billing-webhook-unique-20261210.txt). Unit idempotency PASS. HTTP dual-POST pending secret.
