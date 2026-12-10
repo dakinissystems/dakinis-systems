@@ -1,0 +1,25 @@
+DEV-067 residual — Search / workers isolation
+dateUtc=2026-12-10T15:15:00Z
+
+Live probes:
+- GET /search/health → 200 (redis=configured, service=dakinis-search)
+- GET /search/v1/query?q=smoke → 503 error=service_auth_not_configured
+  → Search prod no tiene DAKINIS_INTERNAL_SERVICE_KEY / API_KEY configurada
+- GET /core/api/search/query (JWT tenant) → 503 SEARCH_UPSTREAM_ERROR service_auth_not_configured
+  → Core proxy tampoco puede completar (upstream Search sin service auth)
+
+Code controls (unit, not live):
+- platform/search test/query-tenant.test.js + index-tenant + delete-tenant → 10/10 PASS
+  - JWT tenant A cannot ask tenant B (403)
+  - revoked sid blocks query
+  - production without JWT → tenant null (no tenant spoof from query string alone)
+
+Core fix prepared (pending deploy + Search env):
+- search-client.js now sends Bearer/X-Internal-Api-Key like billing-client
+- search-routes forwards X-Dakinis-Actor + tenantId from Core JWT business
+- Still requires Search Railway var DAKINIS_INTERNAL_SERVICE_KEY (= Core/Internal key)
+
+Workers:
+- Not separately probed this pass; same service-auth dependency for Search index consumers.
+
+Verdict: BLOCKED live Search isolation — ops: set service key on dakinis-search; then redeploy Core with search-client fix and re-run smoke-hub-search-query / A/B tenant query.
