@@ -34,5 +34,6 @@ Ejemplos de nombre (plantilla):
 - `auth-session-revoke-YYYYMMDD.txt` — `scripts/smoke-session-revoke.ps1` (condición 3 Auth)
 - `restore-YYYYMMDD.md` — ficha de restauración
 - `copernico-jornada-YYYYMMDD.md` — desde `copernico-jornada-plantilla.md` (PILOT-071)
+- `api-keys-legacy-count-YYYYMMDD.txt` — desde `api-keys-legacy-probe.sql` (DEV-H1-LEGACY)
 
 No se copia un secreto, un token ni una fila de un cliente.
