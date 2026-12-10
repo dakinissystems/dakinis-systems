@@ -1,0 +1,10 @@
+﻿OPS-070 Hub + Internal provenance
+dateUtc=2026-12-10
+---
+Hub GET https://hub.dakinissystems.com/health
+→ build.commitShort=4dd724e8186d branch=main deployId=7a6bf276-…
+
+Internal GET https://api.dakinissystems.com/internal/health
+→ build.commitShort=b4297ecaa549 branch=main deployId=20f2ee36-…
+
+Fleet with build: Core, Auth, Billing, Hub, Internal.
