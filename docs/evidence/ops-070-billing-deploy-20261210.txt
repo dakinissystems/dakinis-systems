@@ -1,0 +1,8 @@
+﻿OPS-070 Billing provenance
+dateUtc=2026-12-10
+git: dakinissystems/dakinis-billing main 232cccae0d57498ddf0ccc62fc3f25606e20f6d7
+---
+GET https://api.dakinissystems.com/billing/health
+→ build.commitShort=232cccae0d57
+→ build.branch=main
+→ build.deployId=64633c10-96a2-46e7-9226-6074d5537dec
