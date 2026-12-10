@@ -198,7 +198,7 @@ Condiciones de aceptación. Escribirlas no las cierra. Cada una necesita estado 
 | 4 | Un secreto comprometido se puede invalidar | 🟡 Inventario 2026-12-10 · ✅ `DAKINIS_INTERNAL_SERVICE_KEY` dual-key staging Search (`secret-rotation-service-key-staging-20261210.txt`) · ⛔ `JWT_SECRET` staging BLOCKED (Auth crashed: DATABASE_URL=prod) |
 | 5 | Un reintento no duplica un cobro | ✅ UNIQUE vivo + HTTP replay/parallel live 2026-12-10 (`billing-webhook-unique-20261210.txt`, `billing-webhook-replay-20261210.txt`) |
 | 6 | La base se recupera en un entorno aislado | ✅ Restore+integrity PASS 2026-12-10 con dump **fresco del día** (`restore-20261210-fresh.md`; 21 schemas, 443 tablas, stripe UNIQUE). Histórico jul-22 en `restore-20261210.md` |
-| 7 | Una acción administrativa queda registrada | Audit log de la aplicación (Auth, Core, Billing) y revisión mensual del audit log nativo de Railway, Cloudflare, Supabase, Stripe y GitHub |
+| 7 | Una acción administrativa queda registrada | 🟡 App: `tenant.user_create` en `tenant_audit_logs` + `meta.audit_logs` append-only PASS (`audit-app-20261210.txt`). Railway deploys spot-check (`audit-railway-20261210.txt`). Pendiente revisión mensual Cloudflare/Supabase/Stripe/GitHub |
 | 8 | Una incidencia P0 tiene procedimiento | Niveles P0–P3, el plazo de 72 h si hay datos personales, y un suplente nombrado |
 
 Orden para cerrarlas, cuando haya evidencia: 3, 4, 5, 8, 7, 6, 1, 2. La 8 va antes de la 6. Escribir el orden no cierra ninguna.

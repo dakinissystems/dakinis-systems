@@ -1,0 +1,34 @@
+Puerta 7 app audit live
+dateUtc=2026-12-10T18:01:51.4504356Z
+baseUrl=https://api.dakinissystems.com
+businessId=biz_aea6612a28e341b8
+memberId=usr_75d3a72a4ca142b5
+---
+Puerta 7 audit smoke - 20261210190147891
+
+== register (try 1) ==
+POST https://auth.dakinissystems.com/auth/register
+HTTP 201
+
+== bootstrap ==
+POST https://api.dakinissystems.com/core/api/auth/bootstrap-tenant
+HTTP 200
+businessId=biz_aea6612a28e341b8
+
+== admin create member (audited) ==
+POST https://api.dakinissystems.com/core/api/v1/users
+HTTP 200
+memberId=usr_75d3a72a4ca142b5
+schema=dakinis_core_prod
+db_user=postgres
+user_create_hits=1
+hit action=tenant.user_create resource=user at=2026-12-10T18:01:47.909Z
+meta_insert=ok
+update_error=meta.audit_logs is append-only
+delete_error=meta.audit_logs is append-only
+append_only.updateBlocked=true
+append_only.deleteBlocked=true
+Verdict: PASS
+OK - Puerta 7 app audit + append-only
+---
+Verdict: PASS — tenant.user_create row in tenant_audit_logs; meta.audit_logs UPDATE/DELETE blocked (append-only). Control-plane monthly review still separate (puerta 7 residual).

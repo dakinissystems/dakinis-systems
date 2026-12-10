@@ -1,0 +1,16 @@
+Puerta 7 — meta.audit_logs append-only (trigger)
+dateUtc=2026-12-10T18:02:00Z
+
+## Probe
+
+- INSERT smoke row into `meta.audit_logs` (uuid id, action=smoke.append_only)
+- UPDATE same row → ERROR `meta.audit_logs is append-only`
+- DELETE same row → ERROR `meta.audit_logs is append-only`
+- DB session user for probe: postgres (owner); trigger still rejects mutation
+
+## Related
+
+- App action audit: `audit-app-20261210.txt` (`tenant.user_create`)
+- Migration: `docs/supabase/migrations/062_audit_logs_append_only.sql`
+
+Verdict: PASS — append-only trigger live. Residual: confirm dedicated app DB role has no UPDATE/DELETE grant (owner can still disable trigger).
