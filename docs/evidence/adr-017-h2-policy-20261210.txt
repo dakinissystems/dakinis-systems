@@ -1,0 +1,22 @@
+DEV-H2-POLICY / ADR-017 amplification
+dateUtc=2026-12-10T14:50:00Z
+
+Decision: keep fail-open for Auth family DB, Redis revoked-sid, and Hub→Auth /verify.
+Core local corelocal: remains fail-closed on local_sessions errors.
+JWT without sid: valid until exp.
+
+Live (stores healthy):
+- Auth verify→401 after revoke — auth-session-revoke-20261210.txt
+- Hub dashboard 200→401 after revoke — auth-session-revoke-cross-20261210.txt (Hub 098dad1)
+
+Unit fail-open:
+- Hub Auth /verify throw → session still open — hub test/auth-session.test.js
+
+Not run (documented only):
+- Production Redis stopped — see ADR-017 outage matrix; residual DEV-H2-CHAOS
+
+TTL notes:
+- JWT_ACCESS_TTL default 15m
+- Redis dakinis:revoked-sid:* EX 20m
+
+Verdict: POLICY ACCEPTED — ADR-017 expanded; live Auth+Hub cut recorded; Redis-down live deferred.
