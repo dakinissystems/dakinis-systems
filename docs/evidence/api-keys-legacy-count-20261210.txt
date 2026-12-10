@@ -1,0 +1,19 @@
+DEV-H1-LEGACY — legacy API key count (live Supabase)
+dateUtc=2026-12-10
+schema=dakinis_core_prod
+---
+Query: COUNT hashed (key_hash set AND key_value LIKE 'hashed:%')
+       COUNT legacy_cleartext (key_hash IS NULL OR '')
+       COUNT total
+FROM dakinis_core_prod.tenant_api_keys
+
+Result:
+  hashed=0
+  legacy_cleartext=0
+  total=0
+
+Verdict: no cleartext API keys in dakinis_core_prod (table empty).
+Legacy exposure residual for this schema: NONE.
+New keys created after Core 3a4ac07 / cbaa94b will be hashed on insert.
+---
+Note: other schemas (dakinis_core / dakinis_core_dev) not queried in this artifact.

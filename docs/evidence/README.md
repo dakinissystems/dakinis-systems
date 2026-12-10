@@ -35,5 +35,6 @@ Ejemplos de nombre (plantilla):
 - `restore-YYYYMMDD.md` — ficha de restauración
 - `copernico-jornada-YYYYMMDD.md` — desde `copernico-jornada-plantilla.md` (PILOT-071)
 - `api-keys-legacy-count-YYYYMMDD.txt` — desde `api-keys-legacy-probe.sql` (DEV-H1-LEGACY)
+  - `api-keys-legacy-count-20261210.txt` — prod total=0 legacy=0
 
 No se copia un secreto, un token ni una fila de un cliente.
