@@ -4,6 +4,18 @@
 
 **Empresa** = Dakinis Systems · **Plataforma** = Auth, Gateway, Billing, Internal, AI, Search, Notifications, Knowledge, DES · **Productos** = One (Core), LifeFlow, StreamAutomator, AkoeNet, Hub, Landing, … · **One** = nombre comercial · **Core** = código/repo.
 
+## Árbol de repositorio (layout)
+
+| Carpeta | Rol |
+|---------|-----|
+| `platform/` | Servicios compartidos (auth, hub, core, billing, internal, ai, search, notifications, knowledge, …) |
+| `apps/` | Productos / clientes (LifeFlow, Messenger, Tabletop, Landing, …); One vive en `platform/core` |
+| `packages/` | Contratos / SDKs compartidos |
+| `infrastructure/` | Gateway, Railway, scripts de borde |
+| `docs/` | Estado, runbooks, SQL, contracts, evidence, notas de política |
+
+Golden path: Landing → Auth → Hub → One → valor → Billing. El resto es ecosistema, no el primer día del piloto.
+
 ## Vista rápida
 
 ```mermaid
