@@ -1,7 +1,7 @@
 # Dakinis — Estado actual
 
-> **Fuente canónica de estado** · actualizar al cerrar hitos · **7 dic 2026**  
-> Sistemas → [`SYSTEMS.md`](./SYSTEMS.md) · Narrativa → [`company/WHAT-IS-DAKINIS.md`](./company/WHAT-IS-DAKINIS.md) · Ops → [`OPERATIONS.md`](./OPERATIONS.md) · Seguridad → [`SECURITY.md`](./SECURITY.md)
+> **Fuente canónica de estado** · actualizar al cerrar hitos · **12 dic 2026**  
+> Sistemas → [`SYSTEMS.md`](./SYSTEMS.md) · Roadmap → [`ROADMAP.md`](./ROADMAP.md) · Narrativa → [`company/WHAT-IS-DAKINIS.md`](./company/WHAT-IS-DAKINIS.md) · Ops → [`OPERATIONS.md`](./OPERATIONS.md) · Seguridad → [`SECURITY.md`](./SECURITY.md)
 
 **Leyenda madurez:** 🟢 Production · 🟡 Beta · 🟠 MVP · ⚪ Experimental
 
@@ -13,37 +13,35 @@ Cierra el backlog de **implementación del agente** (PRs shippables sin abrir su
 
 | Queda fuera de ese backlog | Clase | Nota |
 |----------------------------|-------|------|
-| Billing E2E Live (B6) | ⏸ aparcado | Hasta cliente verdadero — no es “próximo foco” |
+| Billing E2E Live (B6) | ⏸ **DEFERRED** | Hasta cliente verdadero — no es “próximo foco” · [`engineering/billing-b6-deferred-2026-12-11.md`](./engineering/billing-b6-deferred-2026-12-11.md) |
 | Puerta 8 condiciones + evidencia viva | 🔒 seguridad | Código/ops parcial; no confundir con backlog agente |
-| System Health / SSE platform / Glovo·Uber | ⬜ diseño / stubs | No inventar dashboards |
+| System Health (Hub) / SSE platform / Glovo·Uber | ⏸ **LATER / DEFERRED** | No inventar dashboards ni endpoints en este ciclo · [`engineering/hub-system-health-deferred-2026-12-11.md`](./engineering/hub-system-health-deferred-2026-12-11.md) |
 | Resend live · Search worker · SA API lockfile | 🔧 ops | Env / `read:packages` |
 | LifeFlow / Tabletop cutover PG | 📦 migración | Bajo demanda |
 | Hub UI API keys · Rules Engine · restock | 🚫 no superficie | API keys Core ✅; UI no |
 
 ---
 
-## Dual score (no confundir)
+## Lectura de estado (no confundir planos)
 
-| Métrica | Score | Pregunta |
-|---------|-------|----------|
-| **Technical Readiness** | ~90% | ¿La plataforma está levantada y coherente? |
-| **Commercial Readiness** | ~55% | ¿Un negocio real opera 30 días y puede pagar sin ti? |
+| Plano | Estado verificable | Criterio de aceptación |
+|-------|--------------------|------------------------|
+| **Plataforma técnica** | CONFIRMED parcialmente | Servicios en gateway con health; migraciones listadas abajo aplicadas donde se indica; smokes citados en evidence/scripts publicados |
+| **Preparación comercial** | NO LISTO para cobro | Piloto gratis sin cliente de pago; **Billing E2E Live (B6) = DEFERRED** hasta desbloqueo explícito |
+| **Piloto One** | EN CURSO (capa humana) | Copérnico: invite/demo hechos; validación feedback/autonomía ⬜ |
 
-```
-Technical   █████████░  90%
-Commercial  █████░░░░░  55%
-```
+| Área | Hechos comprobables | Bloqueo comercial / siguiente |
+|------|---------------------|-------------------------------|
+| Billing | Servicio + webhooks en código; modo test | B6 **DEFERRED** — no Stripe Live comercial en este ciclo |
+| Hub | Mi día / SSE producto | System Health unificado = **LATER / DEFERRED** (no nuevos dashboards/endpoints ahora) |
+| Core | Shell/TPV, CRM, migraciones 055–062 según tabla | Validación de jornada real del piloto (pendiente) |
+| AI | Servicio desplegado | Cuotas workspace · tool-calling gated |
+| Ops / Security | MFA CF ✅ · Railway prod Online ✅ · secrets fuera de docs ✅ | staging ⏸ |
 
-| Área técnica | Score | Bloqueador comercial |
-|--------------|-------|----------------------|
-| Billing | 80% tech | E2E live + cliente de pago |
-| Hub | 90% tech | Contexto org/ubicación · narrativa Landing (widgets Core/LifeFlow ✅) |
-| Core | 92% tech | Validación piloto (feedback/autonomía) · multi-location demo |
-| AI | 95% tech | Cuotas workspace · tool-calling gated |
-| Ops / Security | 99% / 8 | Secrets fuera de docs ✅ · MFA CF ✅ · Railway prod Online ✅ · staging ⏸ |
+> **Estimación histórica (no oficial):** el 8 dic 2026 se usaron barras orientativas ~90% técnico / ~55% comercial. Sustituidas aquí por estados verificables. No usar esos % como KPI.
 
 **Piloto:** 🟡 Heladería Copérnico (gratis) · **0 de pago**  
-**Golden Path:** Landing → Hub → Dakinis One → valor → Billing (ver WHAT-IS-DAKINIS).
+**Golden Path:** Landing → Auth → Hub → One → valor → Billing (alineado con [`SYSTEMS.md`](./SYSTEMS.md) · [`ROADMAP.md`](./ROADMAP.md) · ver WHAT-IS-DAKINIS).
 
 ---
 
@@ -62,7 +60,7 @@ Commercial  █████░░░░░  55%
 | Migración `060` fiscal VERI*FACTU base | ✅ SQL en Supabase el 12 nov 2026. Core `1c67ec5` en Railway desde las 19:03 CET. No es un SIF certificado. Falta recorrer Config → Fiscal ([runbook](./RUNBOOKS/fiscal-verifactu.md)) |
 | Migración `061` nómina | ✅ SQL en Supabase (9 nov 2026) · motor genérico, sin tarifas de país · [runbook](./RUNBOOKS/payroll.md) · API Core [#10](https://github.com/dakinissystems/dakinis-core/pull/10) · bool/DATE PG [#82](https://github.com/dakinissystems/dakinis-core/pull/82)/[#83](https://github.com/dakinissystems/dakinis-core/pull/83) · contrato [#92](https://github.com/dakinissystems/dakinis-systems/pull/92) · smoke mutante [`scripts/smoke-payroll.ps1`](../scripts/smoke-payroll.ps1) |
 | Migración `062` audit append-only | ✅ SQL en Supabase el 12 nov 2026. `UPDATE` y `DELETE` en `meta.audit_logs` fallan por trigger. El rol de la aplicación no está comprobado |
-| System Health unificado | ⬜ diseño (no código pendiente) |
+| System Health unificado (Hub) | ⏸ **LATER / DEFERRED** — no desarrollar endpoints/dashboards en este ciclo; no afirmar implementación parcial sin código verificado |
 | SSE/WS pulse | ⬜ roadmap (Hub product SSE ✅; pulse plataforma no) |
 | Glovo/Uber API partner real | ⬜ stubs (fuera de circuito) |
 
@@ -81,7 +79,7 @@ Changelog → [`architecture/changelog/hospitality-2026-08.md`](./architecture/c
 | Merge docs ADRs / STATUS → `main` (PR) | ✅ |
 | Org → Venture → Location (ADR-016 / mig 058) | ✅ SQL prod · código Hub/Internal pushed · seed Calle Brava ⬜ |
 | Dominios CF + Google Workspace (Calle Brava / Ármala) | ❌ no contratado · **verificar disponibilidad primero** → [`RUNBOOKS/google-workspace-domains.md`](./RUNBOOKS/google-workspace-domains.md) |
-| Billing E2E live (Stripe) | ⏸ **deuda** B6 — no tocar hasta desaparcar cobro |
+| Billing E2E live (Stripe) | ⏸ **DEFERRED** B6 — no tocar hasta desbloqueo comercial explícito |
 | Onboarding B10 (checklist + CSV carta) | ✅ Core [#15](https://github.com/dakinissystems/dakinis-core/pull/15) · [#16](https://github.com/dakinissystems/dakinis-core/pull/16) |
 | Invite + demo browser Copérnico | ✅ browser |
 | One capas A/B (SQLite + live controlado) | ✅ cut test Core · smoke [`scripts/smoke-one-jornada.ps1`](../scripts/smoke-one-jornada.ps1) · [`evidence/one-jornada-20261207.txt`](./evidence/one-jornada-20261207.txt) |
@@ -94,7 +92,7 @@ Changelog → [`architecture/changelog/hospitality-2026-08.md`](./architecture/c
 | Cond 4 dual-key · Cond 6 restore | ✅ Internal [#4](https://github.com/dakinissystems/dakinis-internal-api/pull/4) |
 | Cond 5 UNIQUE | ✅ código+tests · [`evidence/`](./evidence/README.md) |
 | Hub Mi día | ✅ tests + SSE live · Hub/Internal PRs |
-| Residual puerta 2º negocio | ✅ código/ops · B6 sigue aparcado |
+| Residual puerta 2º negocio | ✅ código/ops · B6 sigue **DEFERRED** |
 | Nómina smoke mutante | ✅ `scripts/smoke-payroll.ps1` · [#106](https://github.com/dakinissystems/dakinis-systems/pull/106) |
 
 ---
@@ -107,15 +105,15 @@ URLs → [`OPERATIONS.md`](./OPERATIONS.md) · mapa → [`SYSTEMS.md`](./SYSTEMS
 |----------|---------|--------------------------------------|
 | Gateway | 🟢 | — |
 | Auth | 🟢 | — |
-| Hub | 🟡 | Widgets Core+LifeFlow **PASS** · contexto rol/org/ubicación smoke listo · screenshot landing |
-| Billing | 🟡 | Modo test ✅ · **Live** ⏸ B6 (no próximo activo) |
+| Hub | 🟡 | Widgets Core+LifeFlow **PASS** · System Health unificado **LATER/DEFERRED** · screenshot landing |
+| Billing | 🟡 | Modo test ✅ · **Live** ⏸ B6 **DEFERRED** |
 | Notifications | 🟠 | Resend live · worker (**ops/env**) |
 | Search | 🟠 | Worker deploy · pgvector (**ops / diseño**) |
 | Knowledge | 🟠 | Ingest masivo (bajo demanda) |
 | AI | 🟢 | Costes / workspace |
 | Internal API | 🟡 | — |
-| Core | 🟡 | Validación jornada real · System Health (**diseño**) |
-| LifeFlow | 🟢 | Cutover SQLite→PG (**migración**, sync parcial ✅) |
+| Core | 🟡 | Validación de jornada real del piloto (pendiente) · contrato exec [ADR-018](./adr/ADR-018-execution-context.md) (**Proposed**, no Accepted) |
+| LifeFlow | 🟡 | Cutover SQLite→PG (**migración** abierta) · sync parcial ✅ · E2E **UNVERIFIED** |
 | AkoeNet | 🟡 | Assistant scaffolds ≠ live (no expandir) |
 | StreamAutomator | 🟡 | Lockfile API ⏸ `read:packages` (**ops**) |
 | Tabletop | 🟠 | SQLite → Supabase (**migración**) |
@@ -127,9 +125,9 @@ URLs → [`OPERATIONS.md`](./OPERATIONS.md) · mapa → [`SYSTEMS.md`](./SYSTEMS
 
 ## Definición de Done (abreviado)
 
-### Billing E2E Live — ⏸ aparcado (B6)
+### Billing E2E Live — ⏸ DEFERRED (B6)
 
-No es trabajo activo hasta cliente verdadero. Checklist cuando se desaparque:
+No es trabajo activo hasta cliente verdadero. Checklist cuando se desbloquee:
 
 - [ ] Checkout Stripe + webhook prod **200**
 - [ ] `billing.subscriptions` + plan en Core
@@ -152,7 +150,7 @@ Modo test / dry-run: ✅ Billing [#5](https://github.com/dakinissystems/dakinis-
 - [x] Widgets datos reales Core + LifeFlow (**PASS** · no reabrir como tarea)
 - [x] SSE producto Hub
 - [x] Contexto P0: rol / organización / venture / ubicación (código ✅ · smoke [`scripts/smoke-hub-context.ps1`](../scripts/smoke-hub-context.ps1) · evidencia viva al correr)
-- [ ] Overview / Activity = **P2** (no P0)
+- [ ] Overview / Activity = fuera del foco P0 actual (backlog posterior)
 
 Smokes → [`OPERATIONS.md`](./OPERATIONS.md).
 
@@ -163,7 +161,7 @@ Smokes → [`OPERATIONS.md`](./OPERATIONS.md).
 | ID | Riesgo | Mitigación |
 |----|--------|------------|
 | R1 | Staging ❌ desestimado (05-dic) | No reabrir como hito; smoke en prod + evidencia |
-| R3 | Billing sin cliente real | B6 aparcado · validar piloto antes de Live |
+| R3 | Billing sin cliente real | B6 **DEFERRED** · validar piloto antes de Live |
 | R4 | Bus factor (1 dev) | Hire Q4 |
 | R9 | Stripe webhook mal config | [`RUNBOOKS/incidents.md`](./RUNBOOKS/incidents.md) |
 
@@ -177,7 +175,7 @@ Smokes → [`OPERATIONS.md`](./OPERATIONS.md).
 2. **Seguridad de plataforma** — evidencia puerta 2º negocio; JWT workspace AkoeNet / miembros / tenant Search donde falte.  
 3. **Hub** — contexto rol/org/venture/ubicación. **No** rehacer Mi día ni widgets Core/LifeFlow.  
 4. **StreamAutomator** — Overlay Manager guiado · lockfile API cuando exista `read:packages`. **No** Rules Engine.  
-5. **Billing test + ciclo de vida de datos** — Live ⏸ B6. Requisitos → § *Ciclo de vida de los datos* abajo.
+5. **Billing test + ciclo de vida de datos** — Live ⏸ B6 **DEFERRED**. Requisitos → § *Ciclo de vida de los datos* abajo.
 
 **Después de P0 (valor):** compras/rentabilidad One · Creator Workflow SA · Decision Simulator LifeFlow.
 
