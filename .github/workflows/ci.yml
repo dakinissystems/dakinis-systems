@@ -11,6 +11,9 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
 
     steps:
       - uses: actions/checkout@v7
@@ -18,6 +21,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
+          registry-url: https://npm.pkg.github.com
+          scope: "@dakinissystems"
 
       - name: Prepare compose env (stub)
         run: |
@@ -84,26 +89,42 @@ jobs:
       - name: AkoeNet Client — deploy build (build:ci)
         if: hashFiles('apps/akoenet/Client/package.json') != ''
         working-directory: apps/akoenet/Client
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN != '' && secrets.NODE_AUTH_TOKEN || github.token }}
         run: |
-          npm ci
+          # No package-lock.json in Client — do not use npm ci / cache: npm.
+          set -euo pipefail
+          echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> "$NPM_CONFIG_USERCONFIG"
+          npm install --no-audit --no-fund
           npm run build:ci
 
       - name: Core — API build smoke
         if: hashFiles('platform/core/package.json') != ''
         working-directory: platform/core
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN != '' && secrets.NODE_AUTH_TOKEN || github.token }}
         run: |
-          npm install
+          set -euo pipefail
+          echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> "$NPM_CONFIG_USERCONFIG"
+          npm install --no-audit --no-fund
           npm run build
 
       - name: Auth — syntax check
         if: hashFiles('platform/auth/package.json') != ''
         working-directory: platform/auth
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN != '' && secrets.NODE_AUTH_TOKEN || github.token }}
         run: |
-          npm install --omit=dev
+          set -euo pipefail
+          echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> "$NPM_CONFIG_USERCONFIG"
+          npm install --omit=dev --no-audit --no-fund
           node --check src/app.js
 
   platform-services:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
     strategy:
       fail-fast: false
       matrix:
@@ -113,14 +134,21 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
+          registry-url: https://npm.pkg.github.com
+          scope: "@dakinissystems"
       - name: Syntax check (${{ matrix.service }})
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN != '' && secrets.NODE_AUTH_TOKEN || github.token }}
         run: |
           # Nested platform clones are gitignored in the control repo; prefer platform/<svc>.
+          # Those services do not commit package-lock.json — use npm install (not npm ci).
+          set -euo pipefail
           svc="${{ matrix.service }}"
           for cand in "platform/$svc" "$svc"; do
             if [ -f "$cand/package.json" ]; then
               cd "$cand"
-              npm ci --omit=dev
+              echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> "$NPM_CONFIG_USERCONFIG"
+              npm install --omit=dev --no-audit --no-fund
               node --check src/server.js
               if [ -f src/worker.js ]; then node --check src/worker.js; fi
               exit 0
