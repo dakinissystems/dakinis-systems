@@ -1,0 +1,17 @@
+STRUCT S1–S14 close
+closedAt=2026-12-16
+scope=docs/SoT/mirrors/links/banners/catalog coherence
+closesProduct=#C1|#B1=NO
+p1Later=L1-L8 untouched as backlog
+
+linkCheckEvidence=docs/evidence/catalog-links-20261216-021917Z.txt
+linkCheckVerdict=PASS — 0 enlaces relativos Markdown rotos dentro del alcance inspeccionado. No incluye validación de anchors, enlaces externos ni destinos fuera del alcance del script.
+
+desAudit=packages/README §B + scripts/audit-des-mirror.ps1 + engineering/des-mirror-audit-2026-12-16.md
+desMigrateThisLote=NO (document extras only; L4 migration remains P1-LATER)
+
+hungRecursiveGatewaySearch=NO_EVIDENCE
+hungNote=Deep recursive file search for gateway/banner targets hung and was killed (exit non-zero). It produced no evidence artifact. Possible findings were already covered by the STRUCT lote (infrastructure/gateway paths, AkoeNet banners, creative CANONICAL).
+
+leftovers12=archived in TECH-DEBT.md (Resuelto/Documentado/Ampliado) — not open tasks
+pendingMinorNextCycle=see TEMP estructura §17 (4 comprobaciones; not a new refactor lote)

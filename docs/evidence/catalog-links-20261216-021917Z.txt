@@ -1,0 +1,8 @@
+catalog link check
+checkedAt=2026-12-16T02:19:17Z
+broken=0
+skippedInvalid=0
+note=excludes TEMP*, archive/; no http/HTML/reference-style/#anchor validation
+scope=inline markdown [text](relative-path) file existence only
+verdict=PASS — 0 enlaces relativos Markdown rotos dentro del alcance inspeccionado. No incluye validación de anchors, enlaces externos ni destinos fuera del alcance del script.
+structClose=S1-S14 · docs/evidence/struct-s1-s14-close-20261216.txt

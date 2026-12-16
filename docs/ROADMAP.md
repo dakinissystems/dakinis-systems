@@ -1,6 +1,7 @@
-# Dakinis — Roadmap canónico
+﻿# Dakinis — Roadmap canónico
 
 > **Fuente de planificación** (NOW / NEXT / LATER / DEFERRED) · estado verificable → [`STATUS.md`](./STATUS.md) · mapa → [`SYSTEMS.md`](./SYSTEMS.md) · contribución docs → [`CONTRIBUTING.md`](./CONTRIBUTING.md)  
+> Deuda deliberada (clientes · Billing Live · scaffolds) → [TECH-DEBT.md](./TECH-DEBT.md)  
 > Actualizar al reordenar prioridades · **11 dic 2026** (F6-A)
 
 **Regla:** este archivo no sustituye a STATUS. Aquí va la dirección; en STATUS van hechos comprobables (IMPLEMENTED / DEPLOYED / VERIFIED).

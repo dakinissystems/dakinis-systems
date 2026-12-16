@@ -1,8 +1,13 @@
 {
   "service": "akoenet-backend",
+  "status": "beta",
   "gatewayPrefix": "/akoenet/",
   "upstreamContainer": "akoenet-backend:4003",
   "description": "Backend AkoeNet; incluye HTTP y Socket.IO; Swagger suele estar bajo /docs.",
   "publicRoutePrefixes": ["/akoenet/"],
-  "examplePaths": ["/akoenet/docs/", "/akoenet/docs"]
+  "examplePaths": ["/akoenet/docs/", "/akoenet/docs"],
+  "notes": [
+    "ACTIVE client docs SoT: akoenet-client (not D:\\AkoNet monorepo HISTORICAL)",
+    "Assistant modules: see akoenet-assistant.json (scaffold_with_event_bridge)"
+  ]
 }

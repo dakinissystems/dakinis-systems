@@ -41,5 +41,9 @@
     "Bank file formats (SEPA, ACH, SPEI)",
     "Filing payroll tax with an authority",
     "Storing raw bank account numbers; use instrument_ref"
+  ],
+  "notes": [
+    "status=experimental — generic engine; smoke scripts exist; not country-complete payroll product",
+    "Part of Dakinis One (Core); commercial client validation is TECH-DEBT#C1 (out of scope here)"
   ]
 }

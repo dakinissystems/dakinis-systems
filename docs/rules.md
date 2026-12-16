@@ -1,6 +1,6 @@
 # Operational rules — gateway & contracts
 
-These rules apply to **any** change that exposes new HTTP routes from services behind [`gateway/routes/default.conf`](../gateway/routes/default.conf).
+These rules apply to **any** change that exposes new HTTP routes from services behind [`infrastructure/gateway/routes/default.conf`](../infrastructure/gateway/routes/default.conf).
 
 ## Golden rule (public surface)
 
@@ -11,7 +11,7 @@ All **new** public endpoints **SHOULD** live under one of these URL prefixes on 
 - `/api/webhooks/*`
 - `/api/oauth/*` (or `/api/user/auth/*` while OAuth paths are migrated — document in the same PR)
 
-If a public route **cannot** use those prefixes yet, **`gateway/routes/default.conf` MUST be updated in the same PR** that adds the route, and [`docs/contracts/`](./contracts/) MUST reflect it.
+If a public route **cannot** use those prefixes yet, **`infrastructure/gateway/routes/default.conf` MUST be updated in the same PR** that adds the route, and [`docs/contracts/`](./contracts/) MUST reflect it.
 
 This prevents silent technical debt and production outages when someone adds an endpoint and forgets the gateway.
 
@@ -19,7 +19,7 @@ This prevents silent technical debt and production outages when someone adds an 
 
 If a new **public** route is added in any service (no JWT at the gateway for that path):
 
-1. **Declare it** in `gateway/routes/default.conf` under the correct prefix (e.g. `/streamautomator/api/public/…`, `/streamautomator/api/webhooks/…`, or extend the integration regex). Prefer grouping **new** public APIs under stable prefixes in the backend (`/api/public/*`, `/api/webhooks/*`, `/api/integrations/*`) so the gateway stays a short allowlist.
+1. **Declare it** in `infrastructure/gateway/routes/default.conf` under the correct prefix (e.g. `/streamautomator/api/public/…`, `/streamautomator/api/webhooks/…`, or extend the integration regex). Prefer grouping **new** public APIs under stable prefixes in the backend (`/api/public/*`, `/api/webhooks/*`, `/api/integrations/*`) so the gateway stays a short allowlist.
 2. **Document it** under [`docs/contracts/`](./contracts/) (and update [`README.md`](../README.md) if the change is user-facing).
 
 If you skip (1), the gateway will require JWT for that path and **production will break** for unauthenticated callers.
@@ -50,7 +50,7 @@ Prefer maintaining allowed origins via env + templating or a tiny include file r
 
 ## Auth cache (gateway)
 
-Nginx caches **`/_auth_check`** using a **short fingerprint** of the Bearer token (`sess:` + first 48 characters), not the full JWT string — see [`gateway/nginx.conf`](../gateway/nginx.conf). Revocation may lag behind **`proxy_cache_valid`** (15s for 200 responses as shipped). Prefer **short-lived access tokens** and avoid relying on instantaneous revocation until you add a shared denylist (e.g. Redis `jti`).
+Nginx caches **`/_auth_check`** using a **short fingerprint** of the Bearer token (`sess:` + first 48 characters), not the full JWT string — see [`infrastructure/gateway/nginx.conf`](../infrastructure/gateway/nginx.conf). Revocation may lag behind **`proxy_cache_valid`** (15s for 200 responses as shipped). Prefer **short-lived access tokens** and avoid relying on instantaneous revocation until you add a shared denylist (e.g. Redis `jti`).
 
 ## Rate limiting at the gateway
 

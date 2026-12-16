@@ -637,7 +637,7 @@ Catálogo servicios → [`STATUS.md`](./STATUS.md) · deploy → [`OPERATIONS.md
 
 Prefijos: `/auth/` · `/core/` · `/finance/` · `/billing/` · `/notifications/` · `/search/` · `/ai/` · `/internal/` · SA · AkoeNet
 
-Config: [`gateway/routes/default.conf`](../gateway/routes/default.conf) · reglas: [`rules.md`](./rules.md)
+Config: [`infrastructure/gateway/routes/default.conf`](../infrastructure/gateway/routes/default.conf) · reglas: [`rules.md`](./rules.md)
 
 ### Redis — ✅
 

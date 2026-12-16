@@ -1,10 +1,17 @@
 {
   "service": "dakinis-billing",
   "status": "production",
+  "commercialLive": "deferred-B6",
   "description": "Platform billing — plans, Stripe subscriptions, invoices, usage metering.",
   "baseUrl": "https://billing.dakinissystems.com",
   "gatewayPrefix": "/billing/",
   "schema": "billing",
+  "notes": [
+    "status=production means service/API deployed and contract shape is live.",
+    "Stripe Live E2E commercial (B6) is DEFERRED — see docs/TECH-DEBT.md#DEBT-BILLING and docs/STATUS.md.",
+    "Test/dry-run mode is allowed; do not treat production status as sellable Live checkout.",
+    "StreamAutomator uses its own Stripe circuit — not this platform Billing Live path."
+  ],
   "routes": {
     "GET /health": "Health + DB status",
     "GET /v1/plans": "List public plans (Stripe Price IDs from env)",

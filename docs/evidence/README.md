@@ -1,4 +1,4 @@
-# Evidencias
+﻿# Evidencias
 
 Un control no pasa a verificado porque el runbook lo describa. El artefacto se guarda aquí, con fecha en el nombre, cuando la prueba se ha ejecutado.
 
@@ -20,3 +20,11 @@ Ejemplos de nombre (plantilla):
 - `restore-YYYYMMDD.md` — ficha de restauración
 
 No se copia un secreto, un token ni una fila de un cliente.
+
+## STRUCT / coherencia (16 dic 2026)
+
+- `f0-coherence-20261216.txt` — Hub/Core/Auth/Gateway health
+- `des-mirror-20261216*.txt` — DES canonical vs packages mirror
+- `catalog-links-20261216-021917Z.txt` — relative link check PASS (0 broken)
+- `struct-s1-s14-close-20261216.txt` — cierre STRUCT
+- `copernico-jornada-plantilla.md` — **TEMPLATE** (≠ EVIDENCE ejecutada)

@@ -1,7 +1,12 @@
-# Dakinis — Estado actual
+﻿# Dakinis — Estado actual
 
-> **Fuente canónica de estado** · actualizar al cerrar hitos · **12 dic 2026**  
-> Sistemas → [`SYSTEMS.md`](./SYSTEMS.md) · Roadmap → [`ROADMAP.md`](./ROADMAP.md) · Narrativa → [`company/WHAT-IS-DAKINIS.md`](./company/WHAT-IS-DAKINIS.md) · Ops → [`OPERATIONS.md`](./OPERATIONS.md) · Seguridad → [`SECURITY.md`](./SECURITY.md)
+> **Fuente canónica de estado** · actualizar al cerrar hitos · **16 dic 2026** (header; hechos de tablas por fecha de evidence)  
+> Sistemas → [`SYSTEMS.md`](./SYSTEMS.md) · Roadmap → [`ROADMAP.md`](./ROADMAP.md) · Narrativa → [`company/WHAT-IS-DAKINIS.md`](./company/WHAT-IS-DAKINIS.md) · Ops → [`OPERATIONS.md`](./OPERATIONS.md) · Seguridad → [`SECURITY.md`](./SECURITY.md)  
+> Deuda deliberada (clientes capa C · Billing Live B6 · scaffolds) → [`TECH-DEBT.md`](./TECH-DEBT.md) · contratos vocabulario → [`contracts/README.md`](./contracts/README.md)  
+> **STRUCT S1–S14 cerrado** (16 dic 2026 · SoT/mirrors/links/banners/catalog) ≠ cierre de producto. System Health / Search·Knowledge·Notif = **LATER**.  
+> Link check PASS: [`evidence/catalog-links-20261216-021917Z.txt`](./evidence/catalog-links-20261216-021917Z.txt) · cierre → [`evidence/struct-s1-s14-close-20261216.txt`](./evidence/struct-s1-s14-close-20261216.txt).  
+> **Producto activo P0:** Dakinis One (piloto Copérnico · capa C humana).  
+> **No cerrar en código:** validación humana piloto (**TECH-DEBT#C1**) ni Billing E2E Live (**TECH-DEBT#B1**).
 
 **Leyenda madurez:** 🟢 Production · 🟡 Beta · 🟠 MVP · ⚪ Experimental
 

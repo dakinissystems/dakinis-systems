@@ -1,4 +1,6 @@
-# Sistemas — mapa Dakinis
+﻿# Sistemas — mapa Dakinis
+
+> Deuda deliberada → [TECH-DEBT.md](./TECH-DEBT.md) · contratos → [contracts/README.md](./contracts/README.md)
 
 > Una pantalla · detalle capas → [`ARCHITECTURE.md`](./ARCHITECTURE.md) · dominios Core → [`architecture/README.md`](./architecture/README.md) · deploy → [`OPERATIONS.md`](./OPERATIONS.md) · vocabulario README → [`DOC-STANDARDS.md`](./DOC-STANDARDS.md)
 

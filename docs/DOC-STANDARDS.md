@@ -1,6 +1,6 @@
 # Estándar documental Dakinis
 
-> Cómo deben hablar los README y la docs canónica · madurez → [`STATUS.md`](./STATUS.md) · mapa → [`SYSTEMS.md`](./SYSTEMS.md)
+> Cómo deben hablar los README y la docs canónica · madurez → [`STATUS.md`](./STATUS.md) · mapa → [`SYSTEMS.md`](./SYSTEMS.md) · deuda → [`TECH-DEBT.md`](./TECH-DEBT.md) · contratos → [`contracts/README.md`](./contracts/README.md)
 
 ## Vocabulario oficial
 
@@ -14,6 +14,8 @@
 | **Dakinis One** | Nombre comercial del producto ERP / Business OS |
 | **Core** | Nombre del código y repo (`dakinis-core`) de Dakinis One |
 | **Orquestación** | Repo `dakinis-systems`: gateway, Docker, contratos, SQL, legal, scaffolds |
+| **CANONICAL / MIRROR / HISTORICAL** | Vigencia documental — ver catálogo TEMP §0 y `TECH-DEBT` |
+| **TECH-DEBT#C*** / **#B*** | Deuda deliberada clientes / Billing Live — no implementar sin desbloqueo |
 
 ## Madurez (no mezclar)
 
@@ -24,8 +26,11 @@
 | 🟠 MVP | Funcional acotado; no vender como completo |
 | ⚪ Experimental | Prototipo; puede cambiar o apagarse |
 | ⬜ Roadmap | Planificado; **no** afirmar que está listo |
+| ⏸ DEFERRED | Política explícita — no próximo foco (p.ej. B6) |
 
-**Regla:** código o endpoint ≠ producción. Solo [`STATUS.md`](./STATUS.md) es fuente de estado.
+**Contratos JSON `status`:** `production` ≠ cobro Live; `scaffold` ≠ capacidad plena — [`contracts/README.md`](./contracts/README.md).
+
+**Regla:** código o endpoint ≠ producción. Solo [`STATUS.md`](./STATUS.md) es fuente de estado. Deuda deliberada → [`TECH-DEBT.md`](./TECH-DEBT.md).
 
 ## Dominios HTTP canónicos
 

@@ -10,7 +10,7 @@ Múltiples APIs públicas (Core, finance, billing, AI, …) requieren TLS único
 
 ## Consecuencias
 
-- Config canónica: `gateway/routes/default.conf`.
+- Config canónica: `infrastructure/gateway/routes/default.conf`.
 - Rate limit **granular** (`nginx.conf` zones):
   | Zone | Key | Rate | Uso |
   |------|-----|------|-----|

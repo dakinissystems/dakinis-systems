@@ -39,5 +39,9 @@
     "CRUD /admin/v1/incidents": "Incident management"
   },
   "consumers": ["dakinis-hub", "admin-spa-future"],
-  "relatedDocs": ["HUB-WORKSPACE.md", "internal-api.json"]
+  "relatedDocs": ["HUB-WORKSPACE.md", "internal-api.json"],
+  "notes": [
+    "status=scaffold — Hub /admin consumes a subset via Internal; planned[] routes are not verified",
+    "System Health unified Hub UI is DEFERRED (TECH-DEBT L7 / STATUS) — do not invent dashboards"
+  ]
 }

@@ -1,0 +1,11 @@
+﻿F0 coherence probe
+checkedAt=2026-12-16T01:58:03Z
+TECH-DEBT: B1 billing live deferred; C1 client capa C not in scope
+
+hub	ok=True	status=200	ms=318	url=https://hub.dakinissystems.com/health	detail={"status":"live","service":"dakinis-hub","build":{"commit":"e33867d4f2fef504629880ac8ed3dc507b82a0cb","commitShort":"e33
+core	ok=True	status=200	ms=271	url=https://core.dakinissystems.com/health	detail=<!doctype html> <html lang="es"> <head> <meta charset="UTF-8" /> <meta name="viewport" content="width=device-w
+billing	ok=False	status=null	ms=66	url=https://billing.dakinissystems.com/health	detail=No se puede resolver el nombre remoto: 'billing.dakinissystems.com'
+auth	ok=True	status=200	ms=431	url=https://auth.dakinissystems.com/health	detail={"status":"ok","service":"dakinis-auth","sentry":true,"uptimeSec":17897,"resend":{"configured":true},"jwks":{"es256":tru
+gateway	ok=True	status=200	ms=314	url=https://api.dakinissystems.com/health	detail={"status":"ok","service":"gateway"}
+
+PASS=4 FAIL=1

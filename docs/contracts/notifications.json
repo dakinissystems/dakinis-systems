@@ -25,5 +25,9 @@
   "eventFlow": "Product → Events bus → Notifications Worker → channel adapters",
   "repository": "https://github.com/dakinissystems/dakinis-notifications",
   "catalog": "@dakinis/shared-ai/notifications.js NOTIFICATION_CHANNELS",
-  "schema": "hub.notifications (009) + worker queue"
+  "schema": "hub.notifications (009) + worker queue",
+  "notes": [
+    "status=scaffold — Resend live and worker ops still open (STATUS / TECH-DEBT L3)",
+    "channels[] lists targets; not all channels verified in production"
+  ]
 }
