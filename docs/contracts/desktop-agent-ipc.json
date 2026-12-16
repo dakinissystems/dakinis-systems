@@ -1,0 +1,134 @@
+{
+  "contract": "desktop-agent-ipc",
+  "version": "0.1.0",
+  "status": "wire-spec-from-code",
+  "notes": [
+    "Experimental Desktop/OS stack — not Hub golden path",
+    "wire-spec-from-code ≠ E2E Desktop↔Agent verified (see runtimeVerification)"
+  ],
+  "runtimeVerification": {
+    "deviceAgentMethodsInCode": "PASS (handler.rs)",
+    "desktopTauriE2E": "UNVERIFIED",
+    "privacySetTauriCommand": "UNVERIFIED / not exposed (agent_privacy_get only)",
+    "note": "This JSON documents the wire format derived from source. It is NOT a claim that Desktop↔Agent runtime was E2E verified in CI or on a workstation."
+  },
+  "description": "Local NDJSON IPC between Dakinis Desktop (client) and Dakinis Device Agent (server). Least-privilege system inventory; no remote network required for the wire protocol.",
+  "canonicalSource": {
+    "ownerRepo": "dakinis-device-agent",
+    "versionConst": "src/lib.rs::CONTRACT_VERSION",
+    "protocol": "src/protocol.rs",
+    "methods": "src/handler.rs",
+    "note": "Orchestration docs/contracts/desktop-agent-ipc.json mirrors the crate; bump both when the wire format changes."
+  },
+  "consumers": [
+    {
+      "repo": "dakinis-desktop",
+      "client": "src-tauri/src/agent_ipc.rs",
+      "tauriCommands": ["agent_ping", "agent_sysinfo", "agent_privacy_get"],
+      "runtimeStatus": "UNVERIFIED E2E"
+    }
+  ],
+  "transport": {
+    "encoding": "NDJSON (one JSON object per line, UTF-8)",
+    "maxMessageBytes": 65536,
+    "windows": {
+      "endpoint": "\\\\.\\pipe\\dakinis-device-agent",
+      "definedIn": ["dakinis-device-agent/src/server/windows.rs", "dakinis-desktop/src-tauri/src/agent_ipc.rs"]
+    },
+    "unix": {
+      "endpoint": "$XDG_RUNTIME_DIR/dakinis/device-agent.sock",
+      "fallback": "/tmp/dakinis/device-agent.sock",
+      "definedIn": ["dakinis-device-agent/src/server/unix.rs", "dakinis-desktop/src-tauri/src/agent_ipc.rs"]
+    },
+    "stdio": {
+      "flag": "--stdio",
+      "use": "tests / scripting",
+      "definedIn": ["dakinis-device-agent/src/main.rs"]
+    }
+  },
+  "framing": {
+    "request": {
+      "id": "string (required)",
+      "v": "string (contract version; default 0.1.0 if omitted)",
+      "method": "string (required)",
+      "params": "object (default {})"
+    },
+    "response": {
+      "id": "string",
+      "v": "string (server CONTRACT_VERSION)",
+      "ok": "boolean",
+      "result": "any (present when ok=true)",
+      "error": { "code": "string", "message": "string" }
+    }
+  },
+  "methods": {
+    "health.ping": {
+      "params": {},
+      "result": {
+        "status": "ok",
+        "agentVersion": "string",
+        "contractVersion": "string",
+        "uptimeMs": "number"
+      },
+      "errors": []
+    },
+    "sysinfo.summary": {
+      "params": {},
+      "result": {
+        "hostname": "string",
+        "osName": "string",
+        "osVersion": "string",
+        "arch": "string",
+        "cpuModel": "string",
+        "cpuCores": "number",
+        "memTotalBytes": "number",
+        "memAvailableBytes": "number"
+      },
+      "errors": [
+        { "code": "privacy_blocked", "when": "shareInventoryWithDesktop is false" },
+        { "code": "internal", "when": "serialization failure" }
+      ],
+      "permissions": ["requires privacy.shareInventoryWithDesktop === true"]
+    },
+    "privacy.get": {
+      "params": {},
+      "result": {
+        "shareInventoryWithDesktop": "boolean",
+        "allowNetworkExport": "boolean"
+      },
+      "errors": []
+    },
+    "privacy.set": {
+      "params": {
+        "shareInventoryWithDesktop": "boolean (optional)",
+        "allowNetworkExport": "boolean (optional)",
+        "constraint": "at least one field required"
+      },
+      "result": {
+        "shareInventoryWithDesktop": "boolean",
+        "allowNetworkExport": "boolean"
+      },
+      "errors": [
+        { "code": "invalid_params", "when": "bad JSON shape or no fields" },
+        { "code": "internal", "when": "persist failure" }
+      ],
+      "notes": [
+        "Implemented in device-agent handler.",
+        "Desktop Tauri command for privacy.set: UNVERIFIED / not exposed in agent_ipc.rs as of 2026-12-11 (only agent_privacy_get)."
+      ]
+    }
+  },
+  "errorCodes": [
+    "method_not_found",
+    "invalid_params",
+    "privacy_blocked",
+    "internal"
+  ],
+  "outOfScope": [
+    "Remote HTTP API",
+    "Shell execution",
+    "Arbitrary filesystem access",
+    "Network export pipelines (allowNetworkExport flag exists; export implementation UNVERIFIED / not part of v0.1 methods)"
+  ],
+  "repository": "https://github.com/dakinissystems/dakinis-device-agent"
+}

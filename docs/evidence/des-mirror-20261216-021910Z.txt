@@ -1,0 +1,12 @@
+﻿DES mirror audit
+checkedAt=2026-12-16T02:19:10Z
+canonical=D:\dakinis-shared
+mirror=D:\dakinis-systems\packages
+sharedCount=12
+mirrorDesCount=19
+shared=design-audit,experience-system,sdk,shared-ai,shared-brand,shared-charts,shared-des,shared-icons,shared-illustrations,shared-layouts,shared-loading,shared-ux
+mirrorDes=design-audit,experience-system,sdk,shared-ai,shared-auth,shared-brand,shared-charts,shared-db,shared-des,shared-error,shared-feature-flags,shared-foundation,shared-icons,shared-illustrations,shared-layouts,shared-loading,shared-platform,shared-ux,shared-validation
+onlyCanonical=
+onlyMirrorDes=shared-auth,shared-db,shared-error,shared-feature-flags,shared-foundation,shared-platform,shared-validation
+orchestrationExtras=akoenet-modules,akoenet-orchestrator,design-system,domain,payroll,sdk-auth,sdk-billing,sdk-events,sdk-metrics,sdk-workspace
+note=Orchestration extras are intentional until migrated; do not delete without confirm. packages/ is never SoT.

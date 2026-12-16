@@ -21,6 +21,7 @@ Registro de decisiones arquitectónicas Dakinis. Formato: **contexto → decisi�
 | [ADR-015](./ADR-015-price-resolver.md) | PriceResolver strategy |
 | [ADR-016](./ADR-016-org-venture-location.md) | Organization → Venture → Location |
 | [ADR-017](./ADR-017-session-revocation-fail-open.md) | Revocación de sesión: tres comportamientos + fail-open (ampliado 10 dic 2026) |
+| [ADR-018](./ADR-018-execution-context.md) | `DakinisExecutionContext` + shape audit — **Proposed** (no Accepted; `DEV-CTX-1` ≠ aprobación ADR) |
 
 Índice por dominios → [`../architecture/README.md`](../architecture/README.md)
 

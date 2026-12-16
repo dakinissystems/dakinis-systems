@@ -95,5 +95,9 @@
     "redis",
     "bullmq"
   ],
-  "doc": "AKOENET-ASSISTANT.md"
+  "doc": "AKOENET-ASSISTANT.md",
+  "notes": [
+    "status=scaffold_with_event_bridge — event bridge ≠ full Assistant live (STATUS / TECH-DEBT L8)",
+    "Do not expand Assistant surface this cycle; scaffolds only"
+  ]
 }

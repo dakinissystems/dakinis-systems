@@ -118,7 +118,7 @@ Detalle de cada archivo: carpetas `034_*.sql` … `049_*.sql` en este directorio
 
 Scripts de provision/smoke (monorepo root):
 
-- [`../../../scripts/provision_workspace_christiandvillar.sql`](../../../scripts/provision_workspace_christiandvillar.sql)
+- [`../scripts/provision_workspace_christiandvillar.sql`](../scripts/provision_workspace_christiandvillar.sql)
 - [`../../../scripts/deploy-billing-unified-greenfield.ps1`](../../../scripts/deploy-billing-unified-greenfield.ps1)
 - [`../../../scripts/smoke-billing-unified-sa.ps1`](../../../scripts/smoke-billing-unified-sa.ps1)
 

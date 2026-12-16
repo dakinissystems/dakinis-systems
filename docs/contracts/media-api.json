@@ -1,6 +1,7 @@
 {
   "service": "dakinis-media",
   "repo": "dakinis-media",
+  "status": "experimental",
   "gatewayPrefix": "/media/",
   "designDoc": "../../projects/media-player/README.md",
   "upstreamProd": {
@@ -57,7 +58,8 @@
   },
   "notes": [
     "Addon AkoeNet — ver projects/media-player/docs/",
-    "Gateway: añadir location /media/ en gateway/routes/default.conf",
-    "POSTGRES_SCHEMA=media"
+    "Gateway: añadir location /media/ en infrastructure/gateway/routes/default.conf",
+    "POSTGRES_SCHEMA=media",
+    "status=experimental — not Hub golden-path P0"
   ]
 }

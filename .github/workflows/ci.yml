@@ -95,12 +95,20 @@ jobs:
           npm install
           npm run build
 
-      - name: Auth — syntax check
+      - name: Auth — unit tests (DEV-CI-STD)
         if: hashFiles('platform/auth/package.json') != ''
         working-directory: platform/auth
         run: |
           npm install --omit=dev
           node --check src/app.js
+          npm test
+
+      - name: Core API — unit tests (DEV-CI-STD)
+        if: hashFiles('platform/core/api/package.json') != ''
+        working-directory: platform/core/api
+        run: |
+          npm install --omit=dev
+          npm test
 
   platform-services:
     runs-on: ubuntu-latest

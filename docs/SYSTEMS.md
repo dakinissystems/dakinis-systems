@@ -4,6 +4,22 @@
 
 **Empresa** = Dakinis Systems · **Plataforma** = Auth, Gateway, Billing, Internal, AI, Search, Notifications, Knowledge, DES · **Productos** = One (Core), LifeFlow, StreamAutomator, AkoeNet, Hub, Landing, … · **One** = nombre comercial · **Core** = código/repo.
 
+## Árbol de repositorio (layout)
+
+Procedencia histórica: snapshot TEMP estructura sistemas (9–10 dic 2026); hechos de layout verificados en el monorepo local. Detalle narrativo completo → archive `docs/archive/2026-12-11/`.
+
+| Carpeta | Rol |
+|---------|-----|
+| `platform/` | Servicios compartidos (auth, hub, core, billing, internal, ai, search, notifications, knowledge, …) |
+| `apps/` | Productos / clientes (LifeFlow, Messenger, Tabletop, Landing, …); One vive en `platform/core` |
+| `packages/` | Contratos / SDKs compartidos |
+| `infrastructure/` | Gateway, Railway, scripts de borde |
+| `docs/` | Estado, runbooks, SQL, contracts, evidence, engineering, archive |
+| `projects/` | Workspace / experimentos (varios DEFERRED) |
+| `dakinis-os/` · `dakinis-desktop/` · `dakinis-device-agent/` | Escritorio / OS / IPC local (Experimental / tools) |
+
+Golden path prometido: Landing → Auth → Hub → One → uso → Billing. El resto es ecosistema, no el primer día del piloto.
+
 ## Vista rápida
 
 ```mermaid
@@ -123,6 +139,8 @@ flowchart LR
 | **Search** | Índice / pgvector | `/search/` |
 | **Notifications** | Email / in-app | `/notifications/` |
 | **Landing** | Marketing | `dakinissystems.com` |
+| **Device Agent** | IPC local inventario (Experimental / tool) | Contrato [`desktop-agent-ipc`](./contracts/desktop-agent-ipc.json) · repo `dakinis-device-agent` |
+| **Desktop** | Shell Tauri (Experimental) | Cliente IPC del Device Agent · repo `dakinis-desktop` |
 
 **Datos:** Supabase (Postgres multi-schema) · Redis/BullMQ (colas).  
 **AkoeNet Assistant (módulos):** [`AKOENET-ASSISTANT.md`](./AKOENET-ASSISTANT.md)  

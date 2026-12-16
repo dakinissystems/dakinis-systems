@@ -6,6 +6,13 @@ Un control no pasa a verificado porque el runbook lo describa. El artefacto se g
 
 - `one-jornada-20261207.txt` — One capa B live (`scripts/smoke-one-jornada.ps1` · OneVal · comanda→cocina→entregada + `cash_day`)
 
+**Coherencia F0 / estructura (no cierran B6 ni piloto capa C):**
+
+- `f0-coherence-20261216.txt` — `scripts/smoke-f0-coherence.ps1` (Hub/Core/Auth/Gateway PASS; billing host DNS FAIL — **≠** Billing Live done; TECH-DEBT#B1)
+- `des-mirror-YYYYMMDD*.txt` — `scripts/audit-des-mirror.ps1` (canonical `dakinis-shared` vs `packages/` mirror; lista extras; **no** migra a shared)
+- `catalog-links-20261216-021917Z.txt` — `-CheckLinks`: **PASS — 0 enlaces relativos Markdown rotos dentro del alcance inspeccionado. No incluye validación de anchors, enlaces externos ni destinos fuera del alcance del script.**
+- `struct-s1-s14-close-20261216.txt` — cierre STRUCT S1–S14 (lista-12 archivada; hung recursive gateway search = sin evidence)
+
 **Unit / tooling (no cierran puerta live):**
 
 - `tenant-isolation-unit-20261209.txt` — SEC-067 matriz dos tenants (Core API unit)

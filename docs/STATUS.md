@@ -1,8 +1,12 @@
 # Dakinis — Estado actual
 
-> **Fuente canónica de estado** · actualizar al cerrar hitos · **8 dic 2026**  
-> Sistemas → [`SYSTEMS.md`](./SYSTEMS.md) · Narrativa → [`company/WHAT-IS-DAKINIS.md`](./company/WHAT-IS-DAKINIS.md) · Ops → [`OPERATIONS.md`](./OPERATIONS.md) · Seguridad → [`SECURITY.md`](./SECURITY.md)  
-> **Producto activo P0:** Dakinis One (piloto Copérnico · capa C humana). Plataforma/ciclo de vida = código cerrado; queda evidencia.
+> **Fuente canónica de estado** · actualizar al cerrar hitos · **16 dic 2026** (header; hechos de tablas por fecha de evidence)  
+> Sistemas → [`SYSTEMS.md`](./SYSTEMS.md) · Roadmap → [`ROADMAP.md`](./ROADMAP.md) · Narrativa → [`company/WHAT-IS-DAKINIS.md`](./company/WHAT-IS-DAKINIS.md) · Ops → [`OPERATIONS.md`](./OPERATIONS.md) · Seguridad → [`SECURITY.md`](./SECURITY.md)  
+> Deuda deliberada (clientes capa C · Billing Live B6 · scaffolds) → [`TECH-DEBT.md`](./TECH-DEBT.md) · contratos vocabulario → [`contracts/README.md`](./contracts/README.md)  
+> **STRUCT S1–S14 cerrado** (16 dic 2026 · SoT/mirrors/links/banners/catalog) ≠ cierre de producto. System Health / Search·Knowledge·Notif = **LATER** (L1–L8).  
+> Link check: [`evidence/catalog-links-20261216-021917Z.txt`](./evidence/catalog-links-20261216-021917Z.txt) · cierre → [`evidence/struct-s1-s14-close-20261216.txt`](./evidence/struct-s1-s14-close-20261216.txt).  
+> **Producto activo P0:** Dakinis One (piloto Copérnico · capa C humana). Plataforma/ciclo de vida = código cerrado; queda evidencia.  
+> **No cerrar en código:** validación humana piloto (**TECH-DEBT#C1**) ni Billing E2E Live (**TECH-DEBT#B1**).
 
 **Leyenda madurez:** 🟢 Production · 🟡 Beta · 🟠 MVP · ⚪ Experimental
 
@@ -14,37 +18,35 @@ Cierra el backlog de **implementación del agente** (PRs shippables sin abrir su
 
 | Queda fuera de ese backlog | Clase | Nota |
 |----------------------------|-------|------|
-| Billing E2E Live (B6) | ⏸ aparcado | Hasta cliente verdadero — no es “próximo foco” |
+| Billing E2E Live (B6) | ⏸ **DEFERRED** | Hasta cliente verdadero — no es “próximo foco” |
 | Puerta 8 condiciones + evidencia viva | 🔒 seguridad | Código/ops parcial; no confundir con backlog agente |
-| System Health / SSE platform / Glovo·Uber | ⬜ diseño / stubs | No inventar dashboards |
+| System Health (Hub) / SSE platform / Glovo·Uber | ⏸ DEFERRED / LATER | No inventar dashboards ni endpoints en este ciclo |
 | Resend live · Search worker · SA API lockfile | 🔧 ops | Env / `read:packages` |
 | LifeFlow / Tabletop cutover PG | 📦 migración | Bajo demanda |
 | Hub UI API keys · Rules Engine · restock | 🚫 no superficie | API keys Core ✅; UI no |
 
 ---
 
-## Dual score (no confundir)
+## Lectura de estado (no confundir planos)
 
-| Métrica | Score | Pregunta |
-|---------|-------|----------|
-| **Technical Readiness** | ~90% | ¿La plataforma está levantada y coherente? |
-| **Commercial Readiness** | ~55% | ¿Un negocio real opera 30 días y puede pagar sin ti? |
+| Plano | Estado verificable | Criterio de aceptación |
+|-------|--------------------|------------------------|
+| **Plataforma técnica** | CONFIRMED parcialmente | Servicios en gateway con health; migraciones listadas abajo aplicadas donde se indica; smokes citados en evidence/scripts |
+| **Preparación comercial** | NO LISTO para cobro | Piloto gratis sin cliente de pago; **Billing E2E Live (B6) = DEFERRED** hasta desbloqueo explícito |
+| **Piloto One** | EN CURSO (capa humana) | Copérnico: invite/demo hechos; validación feedback/autonomía ⬜ |
 
-```
-Technical   █████████░  90%
-Commercial  █████░░░░░  55%
-```
+| Área | Hechos comprobables | Bloqueo comercial / siguiente |
+|------|---------------------|-------------------------------|
+| Billing | Servicio + webhooks en código; secret rotation operativa | B6 DEFERRED — no Stripe Live comercial en este ciclo |
+| Hub | Mi día / SSE producto | System Health unificado = **LATER / DEFERRED** (no nuevos dashboards/endpoints ahora) |
+| Core | Shell/TPV, CRM, migraciones 055–062 según tabla | Validación piloto (feedback/autonomía) |
+| AI | Servicio desplegado | Cuotas workspace · tool-calling gated |
+| Ops / Security | MFA CF ✅ · Railway prod Online ✅ · secrets fuera de docs ✅ | staging ⏸ |
 
-| Área técnica | Score | Bloqueador comercial |
-|--------------|-------|----------------------|
-| Billing | 80% tech | E2E live + cliente de pago |
-| Hub | 90% tech | Contexto org/ubicación · narrativa Landing (widgets Core/LifeFlow ✅) |
-| Core | 92% tech | Validación piloto (feedback/autonomía) · multi-location demo |
-| AI | 95% tech | Cuotas workspace · tool-calling gated |
-| Ops / Security | 99% / 8 | Secrets fuera de docs ✅ · MFA CF ✅ · Railway prod Online ✅ · staging ⏸ |
+> **Estimación histórica (no oficial):** el 8 dic 2026 se usaron barras orientativas ~90% técnico / ~55% comercial. Sustituidas aquí por estados verificables. No usar esos % como KPI.
 
 **Piloto:** 🟡 Heladería Copérnico (gratis) · **0 de pago**  
-**Golden Path:** Landing → Hub → Dakinis One → valor → Billing (ver WHAT-IS-DAKINIS).
+**Golden Path:** Landing → Auth → Hub → One → valor → Billing (alineado con [`SYSTEMS.md`](./SYSTEMS.md) · ver WHAT-IS-DAKINIS).
 
 ---
 
@@ -63,7 +65,7 @@ Commercial  █████░░░░░  55%
 | Migración `060` fiscal VERI*FACTU base | ✅ SQL en Supabase el 12 nov 2026. Core `1c67ec5` en Railway desde las 19:03 CET. No es un SIF certificado. Falta recorrer Config → Fiscal ([runbook](./RUNBOOKS/fiscal-verifactu.md)) |
 | Migración `061` nómina | ✅ SQL en Supabase (9 nov 2026) · motor genérico, sin tarifas de país · [runbook](./RUNBOOKS/payroll.md) · API Core [#10](https://github.com/dakinissystems/dakinis-core/pull/10) · bool/DATE PG [#82](https://github.com/dakinissystems/dakinis-core/pull/82)/[#83](https://github.com/dakinissystems/dakinis-core/pull/83) · contrato [#92](https://github.com/dakinissystems/dakinis-systems/pull/92) · smoke mutante [`scripts/smoke-payroll.ps1`](../scripts/smoke-payroll.ps1) |
 | Migración `062` audit append-only | ✅ SQL en Supabase el 12 nov 2026. `UPDATE` y `DELETE` en `meta.audit_logs` fallan por trigger. El rol de la aplicación no está comprobado |
-| System Health unificado | ⬜ diseño (no código pendiente) |
+| System Health unificado (Hub) | ⏸ **LATER / DEFERRED** — no desarrollar endpoints/dashboards en este ciclo; no afirmar implementación parcial sin código verificado |
 | SSE/WS pulse | ⬜ roadmap (Hub product SSE ✅; pulse plataforma no) |
 | Glovo/Uber API partner real | ⬜ stubs (fuera de circuito) |
 
@@ -82,7 +84,7 @@ Changelog → [`architecture/changelog/hospitality-2026-08.md`](./architecture/c
 | Merge docs ADRs / STATUS → `main` (PR) | ✅ |
 | Org → Venture → Location (ADR-016 / mig 058) | ✅ SQL prod · código Hub/Internal pushed · seed Calle Brava ⬜ |
 | Dominios CF + Google Workspace (Calle Brava / Ármala) | ❌ no contratado · **verificar disponibilidad primero** → [`RUNBOOKS/google-workspace-domains.md`](./RUNBOOKS/google-workspace-domains.md) |
-| Billing E2E live (Stripe) | ⏸ **deuda** B6 — no tocar hasta desaparcar cobro |
+| Billing E2E live (Stripe) | ⏸ **DEFERRED** B6 — no tocar hasta desbloqueo comercial explícito |
 | Onboarding B10 (checklist + CSV carta) | ✅ Core [#15](https://github.com/dakinissystems/dakinis-core/pull/15) · [#16](https://github.com/dakinissystems/dakinis-core/pull/16) |
 | Invite + demo browser Copérnico | ✅ browser |
 | One capas A/B (SQLite + live controlado) | ✅ cut test Core · smoke [`scripts/smoke-one-jornada.ps1`](../scripts/smoke-one-jornada.ps1) · [`evidence/one-jornada-20261207.txt`](./evidence/one-jornada-20261207.txt) |
@@ -95,7 +97,7 @@ Changelog → [`architecture/changelog/hospitality-2026-08.md`](./architecture/c
 | Cond 4 dual-key · Cond 6 restore | ✅ Internal [#4](https://github.com/dakinissystems/dakinis-internal-api/pull/4) |
 | Cond 5 UNIQUE | ✅ código+tests · [`evidence/`](./evidence/README.md) |
 | Hub Mi día | ✅ tests + SSE live · Hub/Internal PRs |
-| Residual puerta 2º negocio | ✅ código/ops · B6 sigue aparcado |
+| Residual puerta 2º negocio | ✅ código/ops · B6 sigue **DEFERRED** |
 | Nómina smoke mutante | ✅ `scripts/smoke-payroll.ps1` · [#106](https://github.com/dakinissystems/dakinis-systems/pull/106) |
 
 ---
@@ -106,17 +108,17 @@ URLs → [`OPERATIONS.md`](./OPERATIONS.md) · mapa → [`SYSTEMS.md`](./SYSTEMS
 
 | Servicio | Madurez | Pendiente clave (no = deuda código) |
 |----------|---------|--------------------------------------|
-| Gateway | 🟢 | — |
+| Gateway | 🟢 | Smoke negativo [`gateway-routes-20261211.txt`](./evidence/gateway-routes-20261211.txt) |
 | Auth | 🟢 | — |
-| Hub | 🟡 | Widgets Core+LifeFlow **PASS** · contexto rol/org/ubicación smoke listo · screenshot landing |
-| Billing | 🟡 | Modo test ✅ · **Live** ⏸ B6 (no próximo activo) |
+| Hub | 🟡 | Widgets Core+LifeFlow **PASS** · System Health unificado **LATER/DEFERRED** (no panel/endpoints ahora) · clear ephemeral 401 · screenshot landing Hub PNG pendiente |
+| Billing | 🟡 | Modo test ✅ · discrepancias `GET /v1/admin/discrepancies` · **Live** ⏸ B6 **DEFERRED** |
 | Notifications | 🟠 | Resend live · worker (**ops/env**) |
 | Search | 🟠 | Worker deploy · pgvector (**ops / diseño**) |
 | Knowledge | 🟠 | Ingest masivo (bajo demanda) |
 | AI | 🟢 | Costes / workspace |
 | Internal API | 🟡 | — |
-| Core | 🟡 | Validación jornada real · System Health (**diseño**) |
-| LifeFlow | 🟢 | Cutover SQLite→PG (**migración**, sync parcial ✅) |
+| Core | 🟡 | Validación jornada real (PILOT-071) · contrato exec [ADR-018](./adr/ADR-018-execution-context.md) · audit fmt adoptado parcial |
+| LifeFlow | 🟡 | Cutover SQLite→PG (**migración** abierta) · sync parcial ✅ · E2E **UNVERIFIED** |
 | AkoeNet | 🟡 | Assistant scaffolds ≠ live (no expandir) |
 | StreamAutomator | 🟡 | Lockfile API ⏸ `read:packages` (**ops**) |
 | Tabletop | 🟠 | SQLite → Supabase (**migración**) |
@@ -128,9 +130,9 @@ URLs → [`OPERATIONS.md`](./OPERATIONS.md) · mapa → [`SYSTEMS.md`](./SYSTEMS
 
 ## Definición de Done (abreviado)
 
-### Billing E2E Live — ⏸ aparcado (B6)
+### Billing E2E Live — ⏸ DEFERRED (B6)
 
-No es trabajo activo hasta cliente verdadero. Checklist cuando se desaparque:
+No es trabajo activo hasta cliente verdadero. Checklist cuando se desbloquee:
 
 - [ ] Checkout Stripe + webhook prod **200**
 - [ ] `billing.subscriptions` + plan en Core
@@ -164,7 +166,7 @@ Smokes → [`OPERATIONS.md`](./OPERATIONS.md).
 | ID | Riesgo | Mitigación |
 |----|--------|------------|
 | R1 | Staging ❌ desestimado (05-dic) | No reabrir como hito; smoke en prod + evidencia |
-| R3 | Billing sin cliente real | B6 aparcado · validar piloto antes de Live |
+| R3 | Billing sin cliente real | B6 **DEFERRED** · validar piloto antes de Live |
 | R4 | Bus factor (1 dev) | Hire Q4 |
 | R9 | Stripe webhook mal config | [`RUNBOOKS/incidents.md`](./RUNBOOKS/incidents.md) |
 
@@ -194,12 +196,12 @@ Condiciones de aceptación. Escribirlas no las cierra. Cada una necesita estado 
 |---|---|---|
 | 1 | Una empresa no lee datos de otra | ✅ Core A/B+export (`isolation-export-20261210.txt`) · ✅ Search A/B index+query (`search-ab-isolation-20261210.txt`) |
 | 2 | Un rol sin el permiso no ejecuta la operación | ✅ Core admin vs member live 2026-12-10 (`rbac-role-20261210.txt`: member 403 GET/POST `/v1/users` + lifecycle export; admin 200 users / REAUTH_REQUIRED export) |
-| 3 | Una sesión se puede revocar | ✅ Auth+Hub+Core+Search CUT live 2026-12-10 (`auth-session-revoke-cross-20261210.txt`; Auth `3036b10` escribe `dakinis:revoked-sid`). MFA no bloquea esta puerta |
-| 4 | Un secreto comprometido se puede invalidar | 🟡 Inventario 2026-12-10 · ✅ `DAKINIS_INTERNAL_SERVICE_KEY` dual-key staging Search (`secret-rotation-service-key-staging-20261210.txt`) · ⛔ `JWT_SECRET` staging BLOCKED (Auth crashed: DATABASE_URL=prod) |
+| 3 | Una sesión se puede revocar | ✅ CUT live Redis-up · ✅ Auth staging revoke · ✅ Auth Redis-down→401 DB · ✅ Search Redis-down · 🟡 `DEV-H2-COMBO` PARTIAL (`auth-h2-combo-redis-cross-staging-20261211.txt`: Auth PASS; Hub/Search sin dominio público staging; Core `/api/auth/me` 401 baseline) |
+| 4 | Un secreto comprometido se puede invalidar | ✅ Inventario · ✅ SERVICE_KEY staging · ✅ JWT staging Auth · ✅ `DEV-JWT-E2E` Auth+Search old 401/new 200 (`secret-rotation-jwt-e2e-staging-20261211.txt`; Hub/Internal/Notifications sync vars) · **staging ≠ prod** |
 | 5 | Un reintento no duplica un cobro | ✅ UNIQUE vivo + HTTP replay/parallel live 2026-12-10 (`billing-webhook-unique-20261210.txt`, `billing-webhook-replay-20261210.txt`) |
 | 6 | La base se recupera en un entorno aislado | ✅ Restore+integrity PASS 2026-12-10 con dump **fresco del día** (`restore-20261210-fresh.md`; 21 schemas, 443 tablas, stripe UNIQUE). Histórico jul-22 en `restore-20261210.md` |
-| 7 | Una acción administrativa queda registrada | 🟡 App: `tenant.user_create` en `tenant_audit_logs` + `meta.audit_logs` append-only PASS (`audit-app-20261210.txt`). Railway deploys spot-check (`audit-railway-20261210.txt`). Pendiente revisión mensual Cloudflare/Supabase/Stripe/GitHub |
-| 8 | Una incidencia P0 tiene procedimiento | Niveles P0–P3, el plazo de 72 h si hay datos personales, y un suplente nombrado |
+| 7 | Una acción administrativa queda registrada | ✅ App audit+append-only · ✅ Railway/CF/Stripe/GitHub mensual 2026-12-11 · 🟡 Supabase team+MFA OK; org-audit Free = limitación aceptada (`audit-supabase-free-limitation-20261211.txt`) |
+| 8 | Una incidencia P0 tiene procedimiento | 🟡 Niveles P0–P3 + break-glass en `incidents.md` · responsable nombrado · suplente diferido (operador único 2026-12-11, `puerta8-sole-operator-20261211.txt`) — no PASS hasta nombrar suplente |
 
 Orden para cerrarlas, cuando haya evidencia: 3, 4, 5, 8, 7, 6, 1, 2. La 8 va antes de la 6. Escribir el orden no cierra ninguna.
 
@@ -218,4 +220,5 @@ Extensión funcional de las ocho condiciones. **No** abren un producto nuevo. Pr
 ---
 
 *Foto comercial: 3 oct 2026. Puerta 11 nov 2026. Nómina smoke 6 dic 2026. One jornada live (capa B) 7 dic 2026. Backlog implementación agente cerrado ≠ hardening/piloto.*  
+*STRUCT S1–S14 cerrado 16 dic 2026 (docs/SoT) ≠ #C1 ≠ #B1.*  
 *Pregunta guía: ¿Puede un restaurante real usar Dakinis 30 días y pagar sin que intervengas?*

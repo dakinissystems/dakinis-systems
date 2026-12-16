@@ -1,5 +1,6 @@
 {
   "service": "streamautomator-api",
+  "status": "beta",
   "gatewayPrefix": "/streamautomator/",
   "upstreamContainer": "streamautomator-api:4002",
   "description": "Tras auth_request (/auth/verify), el gateway reenvía X-User-Id, X-Tenant-Id y X-User-Role. Con TRUST_GATEWAY_IDENTITY_HEADERS=true el API puede alinear tenant con el gateway además del claim tenantId en el JWT StreamAutomator. Contenidos, uploads (tabla uploads), auditoría y pagos admiten tenant_id (tablas SaaS); membership en public.memberships da el tenant por defecto en login.",
@@ -10,5 +11,9 @@
     "/streamautomator/api/streamer/demo/upcoming",
     "/streamautomator/api/user/tenants",
     "/streamautomator/api/user/tenant/active"
+  ],
+  "notes": [
+    "Stripe licenses are SA's own circuit — not platform Billing Live (TECH-DEBT#B4)",
+    "API lockfile / read:packages ops gap may remain (STATUS) — not Billing B6"
   ]
 }

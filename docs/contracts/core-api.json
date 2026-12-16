@@ -1,8 +1,21 @@
 {
   "service": "core-api",
+  "productName": "Dakinis One",
+  "status": "beta",
   "gatewayPrefix": "/core/",
   "upstreamContainer": "core-api:4001",
-  "description": "API de negocio compartido; el gateway NO hace auth_request IdP en /core/ (JWT Core iss=dakinis-core). Core valida Authorization Bearer + X-Business-Id. Rutas públicas en gateway: health, auth/login, auth/exchange, public/*.",
+  "description": "API de negocio compartido (producto comercial: Dakinis One). El gateway NO hace auth_request IdP en /core/ (JWT Core iss=dakinis-core). Core valida Authorization Bearer + X-Business-Id. Rutas públicas en gateway: health, auth/login, auth/exchange, public/*.",
+  "identity": {
+    "gatewayAuthRequest": false,
+    "jwtIssuer": "dakinis-core",
+    "tenantHeader": "X-Business-Id",
+    "note": "Do not assume the same IdP JWT as Hub/Auth for /core/ routes"
+  },
+  "notes": [
+    "Commercial name: Dakinis One. Repo/code name: Core.",
+    "Pilot client validation (Copérnico capa C) is TECH-DEBT#C1 — not a code blocker for this contract.",
+    "Platform Billing Live (B6) is TECH-DEBT#B1 — Core may receive plan events in test; Live unpaid."
+  ],
   "publicRoutePrefixes": [
     "/core/api/health",
     "/core/api/auth/login",
