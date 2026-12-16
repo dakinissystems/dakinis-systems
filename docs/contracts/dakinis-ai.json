@@ -3,7 +3,12 @@
   "gatewayPrefix": "/ai/",
   "upstreamContainer": "ai:4020",
   "publicUrl": "https://ai.dakinissystems.com",
+  "status": "production",
   "description": "Plataforma IA compartida — chat, RAG, agentes por producto. No expone datos de negocio de Core/LifeFlow; recibe contexto JSON y devuelve narrativa o clasificaciones.",
+  "notes": [
+    "STATUS 🟢 — workspace quotas / tool-calling still gated",
+    "RAG quality depends on Knowledge scaffold (TECH-DEBT L2) — AI up ≠ full enterprise memory"
+  ],
   "auth": {
     "serviceKeyHeader": "Authorization: Bearer <DAKINIS_AI_SERVICE_KEY>",
     "productHeader": "X-Dakinis-Product",

@@ -1,4 +1,4 @@
-# Documentación Dakinis Systems
+﻿# Documentación Dakinis Systems
 
 Repositorio de **orquestación** (gateway, Docker, SQL, legal, scripts).
 
@@ -9,6 +9,8 @@ Repositorio de **orquestación** (gateway, Docker, SQL, legal, scripts).
 | Necesitas… | Lee | Audiencia |
 |------------|-----|-----------|
 | **Estado hoy** | [`STATUS.md`](./STATUS.md) | Eng · Ops · CEO |
+| **Deuda deliberada (clientes · Billing Live · scaffolds)** | [TECH-DEBT.md](./TECH-DEBT.md) | Eng · Ops |
+| **Contratos — vocabulario `status`** | [contracts/README.md](./contracts/README.md) | Eng |
 | **Roadmap (NOW/NEXT/LATER/DEFERRED)** | [`ROADMAP.md`](./ROADMAP.md) | Eng · Ops · CEO |
 | **Contribuir a docs / contratos / ADRs** | [`CONTRIBUTING.md`](./CONTRIBUTING.md) | Eng · Docs |
 | **Estándar de README / vocabulario** | [`DOC-STANDARDS.md`](./DOC-STANDARDS.md) · plantilla servicio [`README-TEMPLATE-SERVICE.md`](./README-TEMPLATE-SERVICE.md) | Eng · Docs |

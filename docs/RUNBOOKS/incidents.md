@@ -13,7 +13,7 @@ Infra / ocho condiciones → [`infra-desarrollador.md`](./infra-desarrollador.md
 | **P3** | Cosmético / deuda / solo desarrollo | Backlog |
 
 **Responsable P0:** operador (Christian David Villar Colodro).  
-**Suplente:** ⬜ nombrar antes del segundo negocio (ejecuta runbooks sin decidir producto).  
+**Suplente:** 🟡 diferido 2026-12-11 — operador único declarado; no inventar nombre. Nombrar antes del segundo negocio / segundo owner GitHub (ejecuta runbooks sin decidir producto). Ver `docs/evidence/puerta8-sole-operator-20261211.txt`.  
 **Deuda cobro:** B6 / Stripe live / SA pago real — aparcados; no bloquean el resto del circuito.
 
 Break-glass: rotar `JWT_SECRET` / `DAKINIS_INTERNAL_SERVICE_KEY` según inventario de secretos; revocar familias de refresh; Stripe Dashboard → webhooks; Railway redeploy. Sin improvisar fuera de este documento y de [`infra-desarrollador.md`](./infra-desarrollador.md).

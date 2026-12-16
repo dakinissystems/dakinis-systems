@@ -1,6 +1,11 @@
 {
   "service": "fitness-platform-api",
+  "status": "experimental",
   "gatewayPrefix": "/fitness/",
+  "notes": [
+    "Demo/experimental — not Hub golden path; own JWT today",
+    "Future: align JWT with platform Auth"
+  ],
   "auth_model": {
     "note": "En demo, JWT emitido por el propio fitness-api (`POST /api/auth/login`). El gateway `/fitness/` NO usa `auth_request` (similar a `/akoenet/`); la app debe enviar Bearer. Futuro: alinear JWT con platform/auth.",
     "public_paths": [

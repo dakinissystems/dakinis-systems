@@ -8,7 +8,9 @@
   "notes": [
     "Hub is a standalone origin (not routed via api.dakinissystems.com gateway prefix).",
     "Runtime proxies /api/hub → Internal API with HUB_INTERNAL_SERVICE_KEY.",
-    "Build: Dockerfile (root src/, not hub/web/). Sync DES packages before push."
+    "Build: Dockerfile (root src/, not hub/web/). Sync DES packages before push.",
+    "status=production for SPA/Mi día — System Health unified panel is DEFERRED (TECH-DEBT L7)",
+    "Pilot client capa C is TECH-DEBT#C1 — not a Hub contract gap"
   ],
   "runtime": {
     "startCommand": "node server.js",

@@ -22,5 +22,9 @@
   },
   "repository": "https://github.com/dakinissystems/dakinis-search",
   "scaffold": "../../search/",
-  "worker": "Indexer consumes Redis queue dakinis:search:index"
+  "worker": "Indexer consumes Redis queue dakinis:search:index",
+  "notes": [
+    "status=scaffold — worker deploy and pgvector still open (STATUS / TECH-DEBT L1)",
+    "Do not claim full cross-product semantic search as verified"
+  ]
 }

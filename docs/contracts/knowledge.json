@@ -19,6 +19,7 @@
   "consumers": ["ai", "hub", "core", "internal-api"],
   "notes": [
     "Separate from AI LLM service and Search index",
-    "Embeddings stored via Search / pgvector roadmap"
+    "Embeddings stored via Search / pgvector roadmap",
+    "status=scaffold — do not present as full enterprise memory / mass ingest ready (TECH-DEBT L2 / STATUS)"
   ]
 }

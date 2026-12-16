@@ -1,6 +1,8 @@
 {
   "service": "finanzas-api",
   "repo": "lifeflow",
+  "productName": "LifeFlow",
+  "status": "beta",
   "gatewayPrefix": "/finance/",
   "publicRoutes": [
     "GET /finance/health",
@@ -15,6 +17,7 @@
   "notes": [
     "Web SPA: VITE_API_URL=https://finance-api.dakinissystems.com en Railway LifeFlow Web",
     "Hub tile: hub.dakinissystems.com/finance → proxy gateway a finance.dakinissystems.com",
-    "Repo interno lifeflow; marca pública Dakinis Finanzas"
+    "Repo interno lifeflow; marca pública Dakinis Finanzas / LifeFlow",
+    "STATUS: E2E UNVERIFIED · SQLite→PG cutover open — not golden-path P0"
   ]
 }

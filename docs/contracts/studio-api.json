@@ -50,5 +50,8 @@
     "projects/studio/README.md",
     "projects/studio/docs/LANGUAGE-COMPATIBILITY.md",
     "projects/dakinis-studio-mobile/docs/VISION.md"
+  ],
+  "notes": [
+    "status=scaffold — Studio Cloud experimental; not golden-path P0"
   ]
 }

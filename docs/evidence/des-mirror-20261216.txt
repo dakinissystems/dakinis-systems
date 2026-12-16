@@ -1,0 +1,11 @@
+﻿DES mirror audit
+checkedAt=2026-12-16T02:00:28Z
+canonical=D:\dakinis-shared
+mirror=D:\dakinis-systems\packages
+sharedCount=12
+mirrorCount=19
+shared=design-audit,experience-system,sdk,shared-ai,shared-brand,shared-charts,shared-des,shared-icons,shared-illustrations,shared-layouts,shared-loading,shared-ux
+mirror=design-audit,experience-system,sdk,shared-ai,shared-auth,shared-brand,shared-charts,shared-db,shared-des,shared-error,shared-feature-flags,shared-foundation,shared-icons,shared-illustrations,shared-layouts,shared-loading,shared-platform,shared-ux,shared-validation
+onlyCanonical=
+onlyMirror=shared-auth,shared-db,shared-error,shared-feature-flags,shared-foundation,shared-platform,shared-validation
+note=Mirror may intentionally hold extra platform packages not yet in shared checkout; do not delete without confirm.

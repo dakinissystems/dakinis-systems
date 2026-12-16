@@ -36,6 +36,8 @@
   "notes": [
     "Implementación inicial puede vivir en dakinis-hub o servicio dedicado.",
     "Eventos tipados: @dakinis/shared-ai/events.js DAKINIS_EVENTS",
-    "No acceso cross-DB entre productos"
+    "No acceso cross-DB entre productos",
+    "status=partial — Hub dashboard paths in use; admin-api surface still scaffold (see admin-api.json)",
+    "Local health (e.g. :3100) may be down while prod Gateway /internal/ works — re-check before claiming outage"
   ]
 }

@@ -109,7 +109,7 @@ jobs:
           npm install --no-audit --no-fund
           npm run build
 
-      - name: Auth — syntax check
+      - name: Auth — unit tests (DEV-CI-STD)
         if: hashFiles('platform/auth/package.json') != ''
         working-directory: platform/auth
         env:
@@ -119,6 +119,14 @@ jobs:
           echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> "$NPM_CONFIG_USERCONFIG"
           npm install --omit=dev --no-audit --no-fund
           node --check src/app.js
+          npm test
+
+      - name: Core API — unit tests (DEV-CI-STD)
+        if: hashFiles('platform/core/api/package.json') != ''
+        working-directory: platform/core/api
+        run: |
+          npm install --omit=dev
+          npm test
 
   platform-services:
     runs-on: ubuntu-latest

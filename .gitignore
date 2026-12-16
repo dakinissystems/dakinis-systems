@@ -45,6 +45,12 @@
 /docs/**/TEMP*.md
 /docs/inventario-d.md
 /tmp/
+# FASE 5B.5 — contención docs/archive en remoto público:
+# Solo política pública (README + SECURITY-ACCESS). Lotes, MANIFEST, metadata y bundles = local/privado.
+# .gitignore no protege lo ya trackeado; verificar `git ls-files docs/archive` antes de commit.
+/docs/archive/*
+!/docs/archive/README.md
+!/docs/archive/SECURITY-ACCESS.md
 
 # --- OS / editor ---
 .DS_Store
