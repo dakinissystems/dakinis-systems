@@ -10,7 +10,15 @@ export async function apiGet(baseUrl, pathname, opts = {}) {
     return { ok: false, error: "base_url_not_configured", status: 0, data: null, latencyMs: 0 };
   }
 
-  const url = new URL(pathname, `${baseUrl.replace(/\/$/, "")}/`);
+  // Append path segments; `new URL("/health", baseWithPath)` would drop e.g. `/billing`.
+  const base = baseUrl.replace(/\/$/, "");
+  const path =
+    !pathname || pathname === "/"
+      ? ""
+      : pathname.startsWith("/")
+        ? pathname
+        : `/${pathname}`;
+  const url = new URL(`${base}${path}`);
   if (opts.searchParams) {
     for (const [k, v] of Object.entries(opts.searchParams)) {
       if (v != null && v !== "") url.searchParams.set(k, String(v));
