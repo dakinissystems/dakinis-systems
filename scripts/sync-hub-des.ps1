@@ -3,7 +3,7 @@
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot -Parent
-$hubPackages = Join-Path $root "hub\packages"
+$hubPackages = Join-Path $root "platform\hub\packages"
 $srcRoot = Join-Path $root "packages"
 
 $packages = @("shared-brand", "shared-layouts", "shared-ux")
@@ -20,7 +20,7 @@ foreach ($pkg in $packages) {
   $to = Join-Path $hubPackages $pkg
   if (-not (Test-Path $from)) { throw "Missing $from" }
   Copy-Tree $from $to
-  Write-Host "OK $pkg -> hub/packages/$pkg" -ForegroundColor Green
+  Write-Host "OK $pkg -> platform/hub/packages/$pkg" -ForegroundColor Green
 }
 
 Write-Host "Hub DES packages synced." -ForegroundColor Cyan

@@ -1,9 +1,9 @@
-# Clone Dakinis Hub into hub/
+# Clone Dakinis Hub into platform/hub/
 # Usage: .\scripts\clone-hub.ps1
 
 $ErrorActionPreference = "Stop"
 $Root = Split-Path $PSScriptRoot -Parent
-$Dest = Join-Path $Root "hub"
+$Dest = Join-Path $Root "platform\hub"
 $Remote = "https://github.com/dakinissystems/dakinis-hub.git"
 
 if (Test-Path (Join-Path $Dest ".git")) {
@@ -24,4 +24,4 @@ if (Test-Path $Dest) {
 
 Write-Host "Cloning $Remote -> $Dest"
 git clone $Remote $Dest
-Write-Host "Next: .\scripts\sync-hub-des.ps1 ; cd hub ; npm ci"
+Write-Host "Next: .\scripts\sync-hub-des.ps1 ; cd platform\hub ; npm ci"

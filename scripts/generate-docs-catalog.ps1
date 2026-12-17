@@ -16,6 +16,9 @@
     - Validación de fragmentos #anchor (fase posterior)
     - Clasificación de vigencia (CANONICAL… / dimensiones)
 
+  Con -CheckLinks también revisa Markdown de entrada del repo (README raíz,
+  infrastructure/**/README.md) además de docs/ — antes el chequeo solo cubría docs/.
+
 .EXAMPLE
   .\scripts\generate-docs-catalog.ps1
   .\scripts\generate-docs-catalog.ps1 -CheckLinks -WriteEvidence
@@ -103,19 +106,39 @@ function Normalize-LinkTarget([string]$raw) {
 if ($CheckLinks) {
   $broken = New-Object System.Collections.Generic.List[string]
   $skipped = 0
-  $mdOnly = Get-ChildItem $DocsRoot -Recurse -Filter '*.md' -File -ErrorAction SilentlyContinue |
+  $repoRoot = [IO.Path]::GetFullPath((Join-Path $scriptDir '..'))
+  $mdOnly = [System.Collections.Generic.List[IO.FileInfo]]::new()
+  Get-ChildItem $DocsRoot -Recurse -Filter '*.md' -File -ErrorAction SilentlyContinue |
     Where-Object {
       $_.FullName -notmatch '\\node_modules\\' -and
       $_.FullName -notmatch '\\archive\\' -and
       $_.Name -notmatch '^TEMP' -and
       $_.Name -notmatch 'GENERATED'
+    } | ForEach-Object { [void]$mdOnly.Add($_) }
+
+  # Entrada pública: README raíz + READMEs de infrastructure (no solo docs/)
+  $extraRoots = @(
+    (Join-Path $repoRoot 'README.md'),
+    (Join-Path $repoRoot 'infrastructure')
+  )
+  foreach ($extra in $extraRoots) {
+    if (Test-Path -LiteralPath $extra -PathType Leaf) {
+      [void]$mdOnly.Add((Get-Item -LiteralPath $extra))
+    } elseif (Test-Path -LiteralPath $extra -PathType Container) {
+      Get-ChildItem $extra -Recurse -Filter 'README.md' -File -ErrorAction SilentlyContinue |
+        ForEach-Object { [void]$mdOnly.Add($_) }
     }
+  }
 
   foreach ($f in $mdOnly) {
     $text = Get-Content -LiteralPath $f.FullName -Raw -Encoding UTF8 -ErrorAction SilentlyContinue
     if (-not $text) { continue }
     $relFrom = $f.DirectoryName
-    $fromRel = $f.FullName.Substring($DocsRoot.Length).TrimStart('\').Replace('\', '/')
+    if ($f.FullName.StartsWith($DocsRoot, [StringComparison]::OrdinalIgnoreCase)) {
+      $fromRel = 'docs/' + $f.FullName.Substring($DocsRoot.Length).TrimStart('\').Replace('\', '/')
+    } else {
+      $fromRel = $f.FullName.Substring($repoRoot.Length).TrimStart('\').Replace('\', '/')
+    }
     foreach ($m in [regex]::Matches($text, '\[[^\]]*\]\(([^)]+)\)')) {
       $target = $m.Groups[1].Value
       if ($target -match '^(https?:|mailto:|tel:|data:|#)') { continue }
@@ -153,7 +176,7 @@ if ($CheckLinks) {
       "broken=$($broken.Count)",
       "skippedInvalid=$skipped",
       'note=excludes TEMP*, archive/; no http/HTML/reference-style/#anchor validation',
-      'scope=inline markdown [text](relative-path) file existence only'
+      'scope=docs/ + README.md raíz + infrastructure/**/README.md; inline [text](relative) existence only'
     ) + $broken
     [IO.File]::WriteAllLines($ev, $lines, $utf8)
     Write-Host "Wrote $ev"

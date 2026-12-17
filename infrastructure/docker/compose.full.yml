@@ -1,9 +1,9 @@
-# Stack completo — desde docker/:
+# Stack completo — desde infrastructure/docker/ (o vía scripts/dev.ps1):
 #   docker compose -f compose.full.yml -f compose.dev.yml up --build
 #   (solo full) docker compose -f compose.full.yml up --build
 #
-# Rutas relativas a infrastructure/docker/ → ../../platform, ../../apps, ../gateway.
-# Interpolación: docker/.env debe definir ENV (dev|prod) para resolver env_file de servicios.
+# Rutas relativas a esta carpeta → ../../platform, ../../apps, ../gateway.
+# Interpolación: .env en esta carpeta debe definir ENV (dev|prod) para resolver env_file de servicios.
 
 services:
   postgres:
