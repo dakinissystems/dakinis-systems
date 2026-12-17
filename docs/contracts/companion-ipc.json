@@ -1,9 +1,10 @@
 {
   "contract": "companion-ipc",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "status": "wire-spec-from-code",
   "notes": [
     "Experimental — working name 'Dakinis Companion'",
+    "v0.3.8: fix runtime.benchmark includeOllama camelCase; C2 sample RSS ~12MiB; pipe trust-boundary docs",
     "v0.3.7: auth.rotate + deep audit redact; runtime.benchmark; adversarial tests",
     "v0.3.6: Gate 0.4 start — memory/provider via Guardian; memory confidence/expiry; symlink jail; shell deny",
     "v0.3.5: executor rate/cost budget (sliding 60s); health.ping.execBudget",
