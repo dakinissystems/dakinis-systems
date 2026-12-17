@@ -42,5 +42,6 @@ Detalle: [`core-api.json`](./core-api.json).
 | `akoenet-backend` / `streamautomator-api` / `finance-api` | beta | SA Stripe propio ≠ B6 |
 | `payroll` / `studio` / `fitness` / `media` | experimental/scaffold | Fuera P0 |
 | `desktop-agent-ipc.json` | wire-spec-from-code | Experimental |
+| `companion-ipc.json` | wire-spec-from-code | Experimental · ADR-019 |
 
 Cambio de contrato ⇒ mismo PR que gateway (`rules.md`).

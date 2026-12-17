@@ -4,6 +4,10 @@
 !/apps/fitness-platform/
 !/apps/fitness-platform/**
 /platform/
+/dakinis-companion/
+/dakinis-desktop/
+/dakinis-device-agent/
+/dakinis-os/
 
 # --- Proyectos locales fuera del control repo ---
 # Hub/AI viven bajo /platform/ (cubierto por /platform/)
