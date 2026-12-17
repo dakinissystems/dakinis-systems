@@ -1,9 +1,10 @@
 {
   "contract": "companion-ipc",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "status": "wire-spec-from-code",
   "notes": [
     "Experimental — working name 'Dakinis Companion'",
+    "v0.3.7: auth.rotate + deep audit redact; runtime.benchmark; adversarial tests",
     "v0.3.6: Gate 0.4 start — memory/provider via Guardian; memory confidence/expiry; symlink jail; shell deny",
     "v0.3.5: executor rate/cost budget (sliding 60s); health.ping.execBudget",
     "v0.3.4: provider.probe + tunable router thresholds; Desktop Probe/workspace status",
@@ -11,13 +12,13 @@
     "ADR → docs/adr/ADR-019-companion-runtime.md · GATE → dakinis-companion/docs/GATE-0.4-SECURITY-EFFICIENCY.md"
   ],
   "runtimeVerification": {
-    "methodsInCode": "PASS (cargo test 76 ok 2026-12-17)",
+    "methodsInCode": "PASS (cargo test 81 ok 2026-12-17)",
     "hubOrDesktopClient": "PARTIAL (dakinis-desktop companion_ipc + UI + probe)",
     "ollamaLive": "PARTIAL (provider.probe hits /api/tags; infer still UNVERIFIED in CI)",
     "deviceAgentEnv": "PASS optional (sysinfo + device-agent IPC enrichment)",
     "fsJail": "PASS (jail + symlink escape deny; .git writes blocked; not OS sandbox)",
     "guardianCoverage": "PASS memory.* + provider.infer + executor (Gate A3/A4)",
-    "efficiencyBenchmarks": "OPEN (Gate C2)"
+    "efficiencyBenchmarks": "PARTIAL (runtime.benchmark + scripts/benchmark-companion.ps1; human numbers OPEN)"
   },
   "description": "Local NDJSON IPC for the Dakinis Companion runtime (Guardian + cognition + memory + FS jail).",
   "canonicalSource": {
@@ -72,6 +73,15 @@
         "guidance": "string[]"
       }
     },
+    "runtime.benchmark": {
+      "params": { "includeOllama": "bool default true" },
+      "result": { "companionRssMb": "number?", "freeMemoryMb": "number", "ollama": "optional", "guidance": "string[]" }
+    },
+    "auth.rotate": {
+      "caller": "human+token",
+      "result": { "rotated": true, "token": "new human token (once)", "tokenPath": "string?" },
+      "errors": ["auth_rotate_unavailable", "auth_forbidden", "auth_token_invalid"]
+    },
     "identity.get": { "result": "IdentityProfile + systemPrompt" },
     "executor.run": {
       "params": { "action": "Action", "forceAfterConsume": "bool", "timeoutMs": "number" },
@@ -115,6 +125,7 @@
     "grants_reload_failed", "audit_failed", "replay_detected", "replay_window_full",
     "provider_not_needed", "provider_unavailable", "provider_http_error", "memory_error",
     "policy_denied", "policy_requires_approval",
+    "auth_rotate_unavailable",
     "exec_policy_denied", "exec_unsupported", "exec_timeout", "exec_budget_exceeded", "exec_failed"
   ]
 }
