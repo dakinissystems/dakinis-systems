@@ -44,12 +44,20 @@ Usar **gateway** entre servicios cuando exista contrato. URLs directas Railway/D
 
 Infra canónica de plataforma: **Railway** + **Cloudflare**. Mencionar Render u otros solo si sigue siendo un despliegue activo de ese producto, y etiquetarlo (canónico vs histórico).
 
+## UX de producto (norma transversal)
+
+| ID | Norma |
+|----|--------|
+| **UX-01** | Resultado antes que funcionalidad — el usuario no debe aprender el sistema para obtener valor · [`ux/UX-01-resultado-antes-que-funcionalidad.md`](./ux/UX-01-resultado-antes-que-funcionalidad.md) · [ADR-020](./adr/ADR-020-ux-resultado-antes-funcionalidad.md) |
+
+Índice → [`ux/README.md`](./ux/README.md). En copy y pantallas nuevas: **intención → resultado**, no catálogo de módulos.
+
 ## Jerarquía de docs
 
 1. **Org GitHub** (`.github` profile) — marca y enlaces públicos  
 2. **Orquestación** (`dakinis-systems`) — arquitectura, contratos, integración  
 3. **Producto / servicio** — qué es, estado, uso, local  
-4. **Canónica** (`docs/`) — STATUS, SYSTEMS, OPERATIONS, SECURITY, contracts, runbooks  
+4. **Canónica** (`docs/`) — STATUS, SYSTEMS, OPERATIONS, SECURITY, contracts, runbooks, **ux/**  
 
 Los README de servicio/producto enlazan a canónica; no duplican tablas largas de todo el ecosistema.
 

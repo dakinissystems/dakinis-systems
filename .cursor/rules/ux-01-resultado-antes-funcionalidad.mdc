@@ -1,0 +1,26 @@
+---
+description: UX-01 — Resultado antes que funcionalidad (norma Dakinis)
+alwaysApply: true
+---
+
+# UX-01 · Resultado antes que funcionalidad
+
+Norma canónica: `docs/ux/UX-01-resultado-antes-que-funcionalidad.md` · ADR-020.
+
+## Al diseñar o cambiar UI / copy / onboarding
+
+1. **Entrada → resultado** debe ser obvio en ≤5 s (qué hago / qué introduzco / qué obtengo).
+2. **No** abrir con catálogos de módulos (CRM, inventario, facturación…) en el primer contacto; usar **intenciones**.
+3. **Config progresiva:** defaults para el primer resultado; avanzado solo cuando lo busquen.
+4. **Una CTA primaria** por pantalla clave; secundarias discretas.
+5. **Valor antes de fricción** (probar/ver resultado antes de setup pesado cuando sea posible).
+6. Tras completar una tarea, ofrecer un **siguiente paso** lógico — no un menú vacío.
+7. No eliminar potencia: **esconder complejidad** detrás de experiencias simples.
+8. No afirmar en STATUS/marketing que un flujo 1→1 existe si STATUS no lo dice.
+
+## Anti-patrones
+
+- Tutoriales obligatorios para tareas básicas.
+- 15 botones equivalentes en la misma vista.
+- Pedir registro + plan + integraciones antes de cualquier valor demostrable.
+- Lenguaje de interacción distinto e incompatible entre productos del ecosistema sin justificación.
