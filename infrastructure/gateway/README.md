@@ -6,7 +6,7 @@ Punto único de entrada del stack local: Nginx delante de **auth**, **core-api**
 |------|-----|
 | [`nginx.conf`](./nginx.conf) | Config principal (montada en `/etc/nginx/nginx.conf`) |
 | [`routes/default.conf`](./routes/default.conf) | Reglas: **`/core/`** y el **resto de** `/streamautomator/` (no cubierto por excepciones) con `auth_request` + `limit_req` + CORS. Lista de **rutas StreamAutomator sin JWT** en el mismo archivo (health, integración, webhooks, OAuth, streamer público, …). **AkoeNet** sin `auth_request` (auth en Node). |
-| [`middleware/`](./middleware/) | Apuntes futuros (WAF, snippets); rate limit activo en [`nginx.conf`](./nginx.conf). |
+| `middleware/` (previsto) | Apuntes futuros (WAF, snippets); rate limit activo en [`nginx.conf`](./nginx.conf). |
 
 Logs de acceso → **stdout**, errores → **stderr** (adecuado para `docker logs`).
 
@@ -35,12 +35,12 @@ Si un producto devuelve **502**: comprobar `Host` / SNI (`$u_*_host`) y health d
   - apuntar Nginx a hostnames DNS reales (`*.railway.internal`, dominios públicos de cada backend) mediante un override de config o templating (`envsubst`);
   - o usar un resolver alcanzable en esa red (`resolver` público sólo como último recurso; mejor DNS interno del proveedor).
 - Los **`set $u_auth` / `$u_core` / …** son nombres de servicio Compose; en Railway deben coincidir con los **hosts** donde expongas auth/core/streamautomator/… (red privada o URLs).
-- Contrucción local de la misma imagen: `docker build -t dakinis-gateway ./gateway` (desde la raíz del repo).
+- Construcción local de la misma imagen: `docker build -t dakinis-gateway ./infrastructure/gateway` (desde la raíz del repo).
 
-**Contratos** (rutas y prefijos): [`../docs/contracts/`](../docs/contracts/). Reglas de cambio: [`../docs/rules.md`](../docs/rules.md).
+**Contratos** (rutas y prefijos): [`../../docs/contracts/`](../../docs/contracts/). Reglas de cambio: [`../../docs/rules.md`](../../docs/rules.md).
 
-El subrequest **`/_auth_check`** usa **`proxy_cache`** con clave **`$sess_or_anon_key`** (firma JWT, no el JWT completo ni el header compartido). TTL 15s para 200 — alinear con **access tokens cortos**; ver [`docs/rules.md`](../docs/rules.md). Criterio A2: dos JWT distintos no comparten cubo ni entrada de caché.
+El subrequest **`/_auth_check`** usa **`proxy_cache`** con clave **`$sess_or_anon_key`** (firma JWT, no el JWT completo ni el header compartido). TTL 15s para 200 — alinear con **access tokens cortos**; ver [`../../docs/rules.md`](../../docs/rules.md). Criterio A2: dos JWT distintos no comparten cubo ni entrada de caché.
 
 En Compose, `gateway` usa **`tmpfs`** en `/var/cache/nginx/auth` para `proxy_cache`.
 
-**CORS:** `Access-Control-Allow-Credentials` está activado; con `Allow-Origin: *` los navegadores no aplican credenciales — en producción con cookies, usa orígenes explícitos (ver [`docs/rules.md`](../docs/rules.md)).
+**CORS:** `Access-Control-Allow-Credentials` está activado; con `Allow-Origin: *` los navegadores no aplican credenciales — en producción con cookies, usa orígenes explícitos (ver [`../../docs/rules.md`](../../docs/rules.md)).

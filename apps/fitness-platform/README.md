@@ -37,19 +37,19 @@ Credenciales seed:
 
 Los **ejercicios** pueden tener `videoUrl`: enlace público (**YouTube, Vimeo**, URL directa a `.mp4`/`.webm`/`.mov`) o vídeo subido por el entrenador (**MP4/MOV/WebM**) servido desde `GET /api/media/...` (requiere Bearer de cliente u entrenador del mismo tenant).
 
-## Gateway (stack Docker root)
+## Gateway (stack Docker)
 
-Si usas [`docker/compose.full.yml`](../../docker/compose.full.yml) en el checkout completo:
+Si usas [`infrastructure/docker/compose.full.yml`](../../infrastructure/docker/compose.full.yml) en el workspace completo:
 
 - Rutas públicas health: **`/fitness/api/health/*`**
 - Resto de API tras prefijo **`/fitness/`** (JWT Bearer propio).
 
 Para las SPAs, define si hace falta `VITE_API_BASE=http://localhost/fitness`.
 
-Datos demo en contenedor (una vez arrancado el servicio):
+Datos demo en contenedor (una vez arrancado el servicio; desde `infrastructure/docker/`):
 
 ```bash
-docker compose -f docker/compose.full.yml exec fitness-platform-api npx prisma db seed
+docker compose -f compose.full.yml exec fitness-platform-api npx prisma db seed
 ```
 
 Contrato rápido: [`docs/contracts/fitness-platform-api.json`](../../docs/contracts/fitness-platform-api.json).

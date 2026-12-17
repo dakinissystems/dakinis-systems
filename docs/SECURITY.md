@@ -43,8 +43,9 @@ Leyenda: [x] hecho · [~] parcial · [ ] pendiente.
 
 Completar ~30 min · anotar fecha en [`STATUS.md`](./STATUS.md).
 
-**Última auditoría:** ✅ **25 jul 2026** — operador único (Christian); MFA en consolas; sin collaborators externos ni tokens de terceros.  
-**Próxima:** ~octubre 2026 (o al incorporar a alguien al equipo).
+**Última auditoría operativa completa:** ✅ **25 jul 2026** — operador único (Christian); MFA en consolas; sin collaborators externos ni tokens de terceros.  
+**Actualización documental:** **17 dic 2026** — fechas y alcance Gitleaks (allowlist: no excluir `docs/` ni README enteros). La ventana trimestral de ~octubre 2026 quedó **pendiente**; no inventar un cierre de auditoría sin checklist.  
+**Próxima auditoría completa:** **~marzo 2027** (o al incorporar a alguien al equipo / antes del primer cliente de pago).
 
 ### GitHub org (`dakinissystems`)
 

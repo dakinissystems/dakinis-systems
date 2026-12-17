@@ -1,6 +1,6 @@
 # Docker — ecosistema Dakinis (local)
 
-Desde **`D:\dakinis-systems\docker`** (esta carpeta):
+Desde **`infrastructure/docker/`** (esta carpeta). Atajo desde la raíz: `.\scripts\dev.ps1`. Requiere el workspace completo (`platform/` y `apps/` clonados); ver [README raíz](../../README.md#clon-público-vs-workspace-de-desarrollo).
 
 ```powershell
 # Desarrollo (puertos directos 4000–4003 + gateway :80)
@@ -25,11 +25,11 @@ Puertos directos al host: solo con overlay **`compose.dev.yml`** (`4000` auth, `
 
 ## Troubleshooting
 
-**StreamAutomator: `The server does not support SSL connections`** — el Postgres del contenedor `postgres` no usa TLS. `compose.full.yml` fuerza `DATABASE_SSL_STREAMAUTOMATOR=false` para el stack local. Si apuntas `DATABASE_URL_STREAMAUTOMATOR` a Supabase remoto, define también `DATABASE_SSL_STREAMAUTOMATOR=true` en `docker/.env` o `.env.dev`.
+**StreamAutomator: `The server does not support SSL connections`** — el Postgres del contenedor `postgres` no usa TLS. `compose.full.yml` fuerza `DATABASE_SSL_STREAMAUTOMATOR=false` para el stack local. Si apuntas `DATABASE_URL_STREAMAUTOMATOR` a Supabase remoto, define también `DATABASE_SSL_STREAMAUTOMATOR=true` en `infrastructure/docker/.env` o `.env.dev`.
 
 Puertos platform dev: billing **4080**, notifications **4081**, search **4082**, internal **4083**, knowledge **4084**, fitness **4090**.
 
-**502 en `/billing/` (u otros `*.railway.internal`)** — el gateway en Railway usa `resolver [fd12::10]`; en Docker local, `compose.dev.yml` monta `docker/nginx/resolver.local.conf` (`127.0.0.11`). Tras cambiar resolver, recarga gateway:
+**502 en `/billing/` (u otros `*.railway.internal`)** — el gateway en Railway usa `resolver [fd12::10]`; en Docker local, `compose.dev.yml` monta `infrastructure/docker/nginx/resolver.local.conf` (`127.0.0.11`). Tras cambiar resolver, recarga gateway:
 
 ```powershell
 docker compose -f compose.full.yml -f compose.dev.yml up -d gateway --force-recreate
@@ -37,7 +37,7 @@ docker compose -f compose.full.yml -f compose.dev.yml up -d gateway --force-recr
 
 ## Entorno
 
-1. Copia `.env.example` a `.env` si aún no existe (`docker/.env` está en `.gitignore`) y fija `ENV=dev`/`prod`.
+1. Copia `.env.example` a `.env` si aún no existe (`infrastructure/docker/.env` está en `.gitignore`) y fija `ENV=dev`/`prod`.
 2. Copia `.env.dev.example` a `.env.dev` y rellena secretos; ese archivo alimenta **auth, core-api, streamautomator y akoenet** vía `env_file`. Para **Twitch con credenciales distintas** por producto usa `TWITCH_CLIENT_ID_STREAMAUTOMATOR` / `TWITCH_CLIENT_SECRET_STREAMAUTOMATOR` y `TWITCH_CLIENT_ID_AKOENET` / `TWITCH_CLIENT_SECRET_AKOENET` (`compose.full.yml` las inyecta sólo en el servicio correspondiente). `compose.full.yml` fija además puertos, Postgres/Redis internos, **`FRONTEND_URL` distinto por producto** (StreamAutomator `:3000`, AkoeNet/Core `:5173`) y **`SCHEDULER_API_BASE_URL`** de AkoeNet hacia StreamAutomator.
 3. En producción, usa secretos fuertes y no subas `.env.dev`.
 
@@ -65,8 +65,8 @@ docker compose -f compose.full.yml -f compose.dev.yml run --rm akoenet-backend n
 
 El código público de referencia es [ChristianDVillar/Stream-Schedule](https://github.com/ChristianDVillar/Stream-Schedule) (`backend/`, `frontend/` en la raíz del repo).
 
-En el workspace Dakinis, el mismo producto suele vivir en **`../apps/streamautomator`** con layout **monorepo**: API en **`apps/streamautomator/apps/api`** (Compose: `streamautomator-api` → `context: ../apps/streamautomator/apps/api`) y web en **`apps/streamautomator/apps/web`**. El servicio HTTP debe escuchar en **`0.0.0.0`** y **`PORT`** (p. ej. `4002` en este stack) para Docker, Railway y el gateway.
+En el workspace Dakinis, el mismo producto suele vivir en **`apps/streamautomator`** (raíz del workspace) con layout **monorepo**: API en **`apps/streamautomator/apps/api`** (Compose: `streamautomator-api` → `context: ../../apps/streamautomator/apps/api`) y web en **`apps/streamautomator/apps/web`**. El servicio HTTP debe escuchar en **`0.0.0.0`** y **`PORT`** (p. ej. `4002` en este stack) para Docker, Railway y el gateway.
 
 ## Rutas de build
 
-Los `Dockerfile` viven en cada repo (`platform/auth`, `platform/core`, etc.); los contextos en `compose.full.yml` son relativos a esta carpeta (`../platform/...`, `../apps/...`).
+Los `Dockerfile` viven en cada repo (`platform/auth`, `platform/core`, etc.); los contextos en `compose.full.yml` son relativos a esta carpeta (`../../platform/...`, `../../apps/...`).

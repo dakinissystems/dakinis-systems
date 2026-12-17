@@ -7,13 +7,11 @@ title = "dakinis gitleaks"
 useDefault = true
 
 [allowlist]
-description = "Test fixtures, examples, and documentation placeholders"
+description = "Example env files, lockfiles, and known placeholder patterns — not whole docs/ or README trees"
 paths = [
   '''(^|/)\.env\.example$''',
   '''(^|/)\.env\..*\.example$''',
   '''(^|/).*\.dakinis-keys\.example\.json$''',
-  '''(^|/)docs/.*\.md$''',
-  '''(^|/).*README.*\.md$''',
   '''(^|/)API_READY\.md$''',
   '''(^|/)package-lock\.json$''',
   '''(^|/)pnpm-lock\.yaml$''',
