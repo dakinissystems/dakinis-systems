@@ -3,7 +3,7 @@
   "status": "production",
   "commercialLive": "deferred-B6",
   "description": "Platform billing — plans, Stripe subscriptions, invoices, usage metering.",
-  "baseUrl": "https://billing.dakinissystems.com",
+  "baseUrl": "https://api.dakinissystems.com/billing",
   "gatewayPrefix": "/billing/",
   "schema": "billing",
   "notes": [
