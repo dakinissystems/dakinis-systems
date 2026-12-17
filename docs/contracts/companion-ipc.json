@@ -1,0 +1,132 @@
+{
+  "contract": "companion-ipc",
+  "version": "0.3.8",
+  "status": "wire-spec-from-code",
+  "notes": [
+    "Experimental — working name 'Dakinis Companion'",
+    "v0.3.8: fix runtime.benchmark includeOllama camelCase; C2 sample RSS ~12MiB; pipe trust-boundary docs",
+    "v0.3.7: auth.rotate + deep audit redact; runtime.benchmark; adversarial tests",
+    "v0.3.6: Gate 0.4 start — memory/provider via Guardian; memory confidence/expiry; symlink jail; shell deny",
+    "v0.3.5: executor rate/cost budget (sliding 60s); health.ping.execBudget",
+    "v0.3.4: provider.probe + tunable router thresholds; Desktop Probe/workspace status",
+    "v0.3.3: FS jail (WORKSPACE_ROOT), env ± device-agent, human checklist/env docs",
+    "ADR → docs/adr/ADR-019-companion-runtime.md · GATE → dakinis-companion/docs/GATE-0.4-SECURITY-EFFICIENCY.md"
+  ],
+  "runtimeVerification": {
+    "methodsInCode": "PASS (cargo test 81 ok 2026-12-17)",
+    "hubOrDesktopClient": "PARTIAL (dakinis-desktop companion_ipc + UI + probe)",
+    "ollamaLive": "PARTIAL (provider.probe hits /api/tags; infer still UNVERIFIED in CI)",
+    "deviceAgentEnv": "PASS optional (sysinfo + device-agent IPC enrichment)",
+    "fsJail": "PASS (jail + symlink escape deny; .git writes blocked; not OS sandbox)",
+    "guardianCoverage": "PASS memory.* + provider.infer + executor (Gate A3/A4)",
+    "efficiencyBenchmarks": "PARTIAL (runtime.benchmark + scripts/benchmark-companion.ps1; human numbers OPEN)"
+  },
+  "description": "Local NDJSON IPC for the Dakinis Companion runtime (Guardian + cognition + memory + FS jail).",
+  "canonicalSource": {
+    "ownerRepo": "dakinis-companion",
+    "versionConst": "src/lib.rs::CONTRACT_VERSION"
+  },
+  "transport": {
+    "encoding": "NDJSON",
+    "maxMessageBytes": 65536,
+    "windows": { "endpoint": "\\\\.\\pipe\\dakinis-companion", "remoteClients": "rejected" },
+    "unix": { "endpoint": "$XDG_RUNTIME_DIR/dakinis/companion.sock", "mode": "0600" },
+    "stdio": "--stdio"
+  },
+  "envelope": {
+    "request": {
+      "id": "string (unique in ~5min window — replay rejected)",
+      "method": "string",
+      "params": "object",
+      "auth": { "role": "human|orchestrator|executor", "token": "human only" }
+    }
+  },
+  "methods": {
+    "health.ping": {},
+    "catalog.list": {},
+    "policy.evaluate": { "params": { "action": "Action" }, "result": { "decision": "Decision", "action": "normalized Action" } },
+    "policy.grants": {},
+    "policy.reload": { "notes": "atomic reload; corrupt file retains previous grants", "errors": ["grants_reload_failed"] },
+    "approval.request": {},
+    "approval.status": {},
+    "approval.list": { "result": { "items": "ApprovalRequest[]", "count": "number" } },
+    "approval.decide": { "caller": "human+token" },
+    "approval.consume": { "notes": "re-evaluates policy after reload" },
+    "audit.tail": {},
+    "router.select": {
+      "params": { "task": "TaskProfile", "environment": "optional", "measure": "bool default true" },
+      "result": { "decision": "RouteDecision", "environment": "Environment (measured unless measure=false)" }
+    },
+    "env.snapshot": { "result": "EnvSnapshot from sysinfo ± optional device-agent" },
+    "provider.infer": {
+      "params": { "task": "TaskProfile", "infer": { "prompt": "string", "system": "optional (defaults to identity SYSTEM_PROMPT)", "model": "optional" }, "measure": "bool" },
+      "providers": { "local": "Ollama DAKINIS_COMPANION_OLLAMA_URL", "cloud": "DAKINIS_COMPANION_CLOUD_URL + optional TOKEN" },
+      "errors": ["provider_not_needed", "provider_unavailable", "provider_http_error"]
+    },
+    "provider.probe": {
+      "result": {
+        "available": "bool",
+        "latencyMs": "number",
+        "models": "string[]",
+        "lightPresent": "bool",
+        "advancedPresent": "bool",
+        "thresholds": "ThresholdSnapshot",
+        "guidance": "string[]"
+      }
+    },
+    "runtime.benchmark": {
+      "params": { "includeOllama": "bool default true" },
+      "result": { "companionRssMb": "number?", "freeMemoryMb": "number", "ollama": "optional", "guidance": "string[]" }
+    },
+    "auth.rotate": {
+      "caller": "human+token",
+      "result": { "rotated": true, "token": "new human token (once)", "tokenPath": "string?" },
+      "errors": ["auth_rotate_unavailable", "auth_forbidden", "auth_token_invalid"]
+    },
+    "identity.get": { "result": "IdentityProfile + systemPrompt" },
+    "executor.run": {
+      "params": { "action": "Action", "forceAfterConsume": "bool", "timeoutMs": "number" },
+      "notes": "Guardian first; remotes dry-run; companion.memory + fs.workspace real (jail via WORKSPACE_ROOT); rate/cost budget",
+      "errors": ["exec_policy_denied", "exec_unsupported", "exec_timeout", "exec_budget_exceeded", "exec_failed"]
+    },
+    "memory.put": { "params": { "layer": "identity|personal|projects|operational|experiential", "key": "string", "value": "string", "source": "string" } },
+    "memory.get": {},
+    "memory.list": {},
+    "memory.delete": {},
+    "memory.search": {},
+    "emergency.stop": {},
+    "emergency.resume": { "caller": "human+token" },
+    "emergency.status": {}
+  },
+  "config": {
+    "grants": "%config%/grants.json",
+    "humanToken": "%config%/human.token or DAKINIS_COMPANION_HUMAN_TOKEN",
+    "audit": "%data%/audit.jsonl (rotate ~5MiB, redact secrets, optional DAKINIS_COMPANION_AUDIT_FAIL_CLOSED)",
+    "memory": "%data%/memory.db",
+    "cloudAllowed": "DAKINIS_COMPANION_CLOUD_ALLOWED",
+    "workspaceRoot": "DAKINIS_COMPANION_WORKSPACE_ROOT (required for fs.workspace)",
+    "fsMaxReadBytes": "DAKINIS_COMPANION_FS_MAX_READ_BYTES",
+    "fsMaxWriteBytes": "DAKINIS_COMPANION_FS_MAX_WRITE_BYTES",
+    "localAdvancedMinFreeMb": "DAKINIS_COMPANION_LOCAL_ADVANCED_MIN_FREE_MB",
+    "localLightMinFreeMb": "DAKINIS_COMPANION_LOCAL_LIGHT_MIN_FREE_MB",
+    "longInputChars": "DAKINIS_COMPANION_LONG_INPUT_CHARS",
+    "keepAliveSecs": "DAKINIS_COMPANION_KEEP_ALIVE_SECS",
+    "execMaxPerMinute": "DAKINIS_COMPANION_EXEC_MAX_PER_MINUTE",
+    "execMaxCostPerMinute": "DAKINIS_COMPANION_EXEC_MAX_COST_PER_MINUTE",
+    "onBattery": "DAKINIS_COMPANION_ON_BATTERY",
+    "online": "DAKINIS_COMPANION_ONLINE",
+    "disableDeviceAgent": "DAKINIS_COMPANION_DISABLE_DEVICE_AGENT",
+    "humanChecklist": "dakinis-companion/docs/HUMAN-CHECKLIST-AND-ENV.md"
+  },
+  "errorCodes": [
+    "method_not_found", "invalid_params", "internal", "unknown_tool", "policy_denied",
+    "approval_not_required", "approval_not_found", "approval_not_pending", "approval_not_approved",
+    "approval_expired", "approval_action_mismatch", "approval_policy_revoked", "approvals_exhausted",
+    "emergency_stop", "auth_forbidden", "auth_token_required", "auth_token_invalid",
+    "grants_reload_failed", "audit_failed", "replay_detected", "replay_window_full",
+    "provider_not_needed", "provider_unavailable", "provider_http_error", "memory_error",
+    "policy_denied", "policy_requires_approval",
+    "auth_rotate_unavailable",
+    "exec_policy_denied", "exec_unsupported", "exec_timeout", "exec_budget_exceeded", "exec_failed"
+  ]
+}

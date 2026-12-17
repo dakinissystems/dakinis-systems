@@ -22,6 +22,7 @@ Registro de decisiones arquitectónicas Dakinis. Formato: **contexto → decisi�
 | [ADR-016](./ADR-016-org-venture-location.md) | Organization → Venture → Location |
 | [ADR-017](./ADR-017-session-revocation-fail-open.md) | Session revocation fail-open |
 | [ADR-018](./ADR-018-execution-context.md) | Execution context (async) — Proposed |
+| [ADR-019](./ADR-019-companion-runtime.md) | Companion: runtime local híbrido, Policy Engine primero — Accepted |
 
 Índice por dominios → [`../architecture/README.md`](../architecture/README.md)
 
