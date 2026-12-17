@@ -1,6 +1,6 @@
 # ADR-019 — Companion: runtime local híbrido con Policy Engine primero
 
-**Estado:** Accepted · 17 dic 2026 · repo [`dakinis-companion`](https://github.com/dakinissystems/dakinis-companion) (nombre de trabajo) · contrato **v0.3.6** · Gate → Security & Efficiency v0.4 (en curso)
+**Estado:** Accepted · 17 dic 2026 · repo [`dakinis-companion`](https://github.com/dakinissystems/dakinis-companion) (nombre de trabajo) · contrato **v0.4.0** · Gate → Security & Efficiency v0.4 (**mínimo cerrado**; B5/peer-ACL residuales)
 
 ## Contexto
 
@@ -29,6 +29,6 @@ Restricciones:
 
 - ✅ Runtime con límites verificables por tests; capacidades detrás del Guardian.
 - ✅ Desktop cliente parcial; memoria con procedencia/confianza/vigencia; FS jail + budgets.
-- ⚠️ Gate v0.4 aún abierto: benchmarks de consumo, peer ACL del pipe, sandbox OS.
+- ✅ Gate v0.4 mínimo cerrado (A–E). Residuales: peer ACL del pipe, GPU/batería laptop, sandbox OS (B5) si se reabre shell.
 - ⚠️ Nombre definitivo abierto (CMP-NAME).
 - ⚪ Experimental: no forzar STATUS hasta gate + cliente E2E sólido.

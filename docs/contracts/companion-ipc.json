@@ -1,9 +1,10 @@
 {
   "contract": "companion-ipc",
-  "version": "0.3.8",
+  "version": "0.4.0",
   "status": "wire-spec-from-code",
   "notes": [
     "Experimental — working name 'Dakinis Companion'",
+    "v0.4.0: Security & Efficiency Gate mínimo cerrado (A–E); C2 idle+Ollama+infer; B5/peer-ACL residuales documentados",
     "v0.3.8: fix runtime.benchmark includeOllama camelCase; C2 sample RSS ~12MiB; pipe trust-boundary docs",
     "v0.3.7: auth.rotate + deep audit redact; runtime.benchmark; adversarial tests",
     "v0.3.6: Gate 0.4 start — memory/provider via Guardian; memory confidence/expiry; symlink jail; shell deny",
@@ -14,12 +15,13 @@
   ],
   "runtimeVerification": {
     "methodsInCode": "PASS (cargo test 81 ok 2026-12-17)",
-    "hubOrDesktopClient": "PARTIAL (dakinis-desktop companion_ipc + UI + probe)",
-    "ollamaLive": "PARTIAL (provider.probe hits /api/tags; infer still UNVERIFIED in CI)",
+    "hubOrDesktopClient": "PARTIAL (dakinis-desktop companion_ipc + Grants/Bench/Rotate UI)",
+    "ollamaLive": "PASS local sample (probe + provider.infer qwen2.5:7b 2026-12-17; still UNVERIFIED in CI)",
     "deviceAgentEnv": "PASS optional (sysinfo + device-agent IPC enrichment)",
     "fsJail": "PASS (jail + symlink escape deny; .git writes blocked; not OS sandbox)",
     "guardianCoverage": "PASS memory.* + provider.infer + executor (Gate A3/A4)",
-    "efficiencyBenchmarks": "PARTIAL (runtime.benchmark + scripts/benchmark-companion.ps1; human numbers OPEN)"
+    "efficiencyBenchmarks": "PASS mínimo C2 (idle RSS ~11MiB + Ollama latency + infer wall-time; GPU/battery OPEN)",
+    "gate04": "PASS mínimo closed → contract 0.4.0 (B5 OS sandbox out-of-scope)"
   },
   "description": "Local NDJSON IPC for the Dakinis Companion runtime (Guardian + cognition + memory + FS jail).",
   "canonicalSource": {
