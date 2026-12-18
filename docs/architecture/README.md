@@ -21,6 +21,7 @@ Dakinis Platform
 | Área | Documento |
 |------|-----------|
 | **Principios** (reglas, no implementación) | [`principles.md`](./principles.md) |
+| **UX de producto** (resultado antes que funcionalidad) | [`../ux/README.md`](../ux/README.md) · [UX-01](../ux/UX-01-resultado-antes-que-funcionalidad.md) |
 | **Core Platform** (dentro de Dakinis One) | [`../platform/core.md`](../platform/core.md) |
 | **Hospitality UX / Shell** | [`../domains/hospitality/ux.md`](../domains/hospitality/ux.md) |
 | **Hospitality Delivery / Channel Bus** | [`../domains/hospitality/delivery.md`](../domains/hospitality/delivery.md) |

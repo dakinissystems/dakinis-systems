@@ -44,3 +44,6 @@ Cualquier PR de dominio Hospitality / CRM / Connectors debe poder justificarse c
 
 12. **Documentar decisiones, no el diario**  
     ADR = por qué. Changelog / STATUS = qué pasó ayer.
+
+13. **Resultado antes que funcionalidad (UX-01)**  
+    El usuario no debe aprender el sistema para obtener valor. Entrada clara → resultado claro; config avanzada progresiva. Norma → [`../ux/UX-01-resultado-antes-que-funcionalidad.md`](../ux/UX-01-resultado-antes-que-funcionalidad.md) · [ADR-020](../adr/ADR-020-ux-resultado-antes-funcionalidad.md).
