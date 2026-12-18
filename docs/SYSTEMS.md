@@ -89,6 +89,7 @@ flowchart LR
 | CRM | [`domains/crm/overview.md`](./domains/crm/overview.md) |
 | Connectors SDK | [`architecture/connector-sdk.md`](./architecture/connector-sdk.md) |
 | Principios | [`architecture/principles.md`](./architecture/principles.md) |
+| UX producto (UX-01) | [`ux/README.md`](./ux/README.md) · [`UX-01`](./ux/UX-01-resultado-antes-que-funcionalidad.md) |
 
 ### Login (SSO)
 
