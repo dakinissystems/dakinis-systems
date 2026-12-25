@@ -40,7 +40,8 @@ Detalle: [`core-api.json`](./core-api.json).
 | `knowledge` / `search` / `notifications` | scaffold | L1–L3 |
 | `akoenet-assistant.json` | scaffold_with_event_bridge | L8 |
 | `akoenet-backend` / `streamautomator-api` / `finance-api` | beta | SA Stripe propio ≠ B6 |
-| `payroll` / `studio` / `fitness` / `media` | experimental/scaffold | Fuera P0 |
+| `payroll` / `studio` / `fitness` / `media` | experimental/scaffold | Fuera P0 · `studio` = IDE cloud, no emisión |
+| `stream-studio.json` / `creator-events.json` | scaffold | Bridge OBS local en código · sin motor de captura · no desplegado |
 | `desktop-agent-ipc.json` | wire-spec-from-code | Experimental |
 | `companion-ipc.json` | wire-spec-from-code | Experimental · ADR-019 |
 

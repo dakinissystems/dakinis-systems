@@ -33,6 +33,7 @@ Repositorio de **orquestación** (gateway, Docker, SQL, legal, scripts).
 | **Contratos HTTP** | [`contracts/`](./contracts/) | Eng |
 | **Política DEFERRED (B6 · System Health)** | [`engineering/billing-b6-deferred-2026-12-11.md`](./engineering/billing-b6-deferred-2026-12-11.md) · [`engineering/hub-system-health-deferred-2026-12-11.md`](./engineering/hub-system-health-deferred-2026-12-11.md) | Eng |
 | **Producto AkoeNet AI** | [`AKOENET-ASSISTANT.md`](./AKOENET-ASSISTANT.md) | Eng · Product |
+| **Ecosistema creador (SA · AkoeNet · Stream Studio)** | [`products/creator-ecosystem/`](./products/creator-ecosystem/README.md) | Eng · Product |
 
 ---
 

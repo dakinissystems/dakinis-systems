@@ -1,0 +1,27 @@
+{
+  "service": "dakinis-stream-studio",
+  "status": "scaffold",
+  "version": "0.1.0",
+  "description": "Estudio de emisión local. No confundir con dakinis-studio-api (Developer OS / projects/studio).",
+  "checkout": "apps/stream-studio",
+  "docs": "docs/products/creator-ecosystem/04-stream-studio.md",
+  "dependsOnCloud": false,
+  "optionalIntegrations": ["streamautomator", "akoenet", "obs-websocket"],
+  "localBridge": {
+    "status": "local_code",
+    "bind": "127.0.0.1:17890",
+    "role": "eventos, comandos allowlist, auth opcional; sin procesar vídeo",
+    "obsWebsocket": "v5 client in adapters/obs-websocket"
+  },
+  "capabilitiesTarget": {
+    "offlineCaptureEncodeStream": true,
+    "accountRequiredToStream": false,
+    "recordingsLocalByDefault": true,
+    "obsSceneImport": "planned",
+    "hardwareEncode": "planned"
+  },
+  "notes": [
+    "status=scaffold — Local Bridge local; sin fork OBS ni binario de captura",
+    "No enrutar este producto por /studio/ (reservado al IDE cloud)"
+  ]
+}
