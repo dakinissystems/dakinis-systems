@@ -1,6 +1,7 @@
 # Dakinis Studio — backend & catalog
 
-> **Developer OS** cloud: Studio API + servicios desacoplados + runtimes multi-lenguaje.
+> **Developer OS** cloud: Studio API + servicios desacoplados + runtimes multi-lenguaje.  
+> **No** es el estudio de emisión. Ese producto de trabajo es **Stream Studio** → [`../../docs/products/creator-ecosystem/`](../../docs/products/creator-ecosystem/README.md).
 
 | Path | Rol |
 |------|-----|

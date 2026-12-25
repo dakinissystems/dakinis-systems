@@ -8,7 +8,7 @@
 |---------|-------------|
 | **Dakinis Systems** | Empresa / organización |
 | **Plataforma** | Capacidades compartidas (Auth, Gateway, Billing, Internal API, AI, Search, Notifications, Knowledge, DES) |
-| **Producto** | Aplicación orientada a usuarios finales (Dakinis One, LifeFlow, StreamAutomator, AkoeNet, Hub, Landing, Tabletop…) |
+| **Producto** | Aplicación orientada a usuarios finales (Dakinis One, LifeFlow, StreamAutomator, AkoeNet, Hub, Landing, Tabletop, Stream Studio…) |
 | **Servicio** | Proceso desplegable (API, worker) que implementa plataforma o producto |
 | **Paquete compartido** | Librería npm (DES / `dakinis-shared`), no un servicio Railway |
 | **Dakinis One** | Nombre comercial del producto ERP / Business OS |

@@ -128,6 +128,7 @@ flowchart LR
 | **LifeFlow** | Finanzas personales | `finance.dakinissystems.com` · `finance-api…` |
 | **AkoeNet** | Comunidad / chat · `@AI` | `api.akoenet.dakinissystems.com` |
 | **StreamAutomator** (SA) | Automatización streams | `api.streamautomator.com` |
+| **Stream Studio** | Emisión local (bridge OBS local; sin motor; ≠ IDE Studio) | checkout `apps/stream-studio` · docs [`products/creator-ecosystem/`](./products/creator-ecosystem/README.md) |
 | **Tabletop** | Juegos de mesa | `tabletop.dakinissystems.com` |
 | **Billing** | Stripe · suscripciones | `/billing/` vía Gateway |
 | **Internal API** | Orquestación Hub / invites / eventos | `/internal/` |
