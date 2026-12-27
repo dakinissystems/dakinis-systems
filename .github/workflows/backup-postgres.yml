@@ -14,7 +14,7 @@ permissions:
 jobs:
   backup:
     runs-on: ubuntu-latest
-    if: github.repository == 'dakinissystems/dakinis-systems'
+    if: github.repository == 'dakinissystems/dakinis-systems' && github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@v7
 
@@ -56,7 +56,7 @@ jobs:
         with:
           name: postgres-backup-${{ github.run_id }}
           path: backup.sql.gz
-          retention-days: 14
+          retention-days: 7
 
       - name: Restore test reminder
         run: |

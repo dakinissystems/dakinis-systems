@@ -30,6 +30,10 @@ const targets = [
   { dir: "apps/landing", label: "dakinis-landing" },
   { dir: "finanzas", label: "lifeflow" },
   { dir: "DND", label: "dakinis-tabletop" },
+  { dir: "apps/stream-studio", label: "dakinis-stream-studio" },
+  { dir: "apps/nexus-browser", label: "dakinis-browser" },
+  { dir: "dakinis-desktop", label: "dakinis-desktop" },
+  { dir: "apps/messenger", label: "dakinis-chat" },
 ];
 
 function copyFile(src, dest) {
