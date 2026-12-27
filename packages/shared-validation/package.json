@@ -29,7 +29,7 @@
     "directory": "packages/shared-validation"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.24.0"
   },
   "license": "UNLICENSED"
 }

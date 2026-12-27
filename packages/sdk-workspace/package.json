@@ -10,7 +10,7 @@
     "@dakinissystems/shared-platform": "file:../shared-platform"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.24.0"
   },
   "files": [
     "src"
