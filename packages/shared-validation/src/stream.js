@@ -5,6 +5,10 @@ export const AUTOMATION_TRIGGER_TYPES = [
   "stream.started",
   "stream.scheduled",
   "stream.ended",
+  "content.publication.failed",
+  "twitch.follow",
+  "twitch.subscription",
+  "obs.scene.changed",
 ];
 
 export const automationActionSchema = z.object({
