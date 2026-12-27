@@ -17,7 +17,7 @@
     "@dakinissystems/shared-des": "file:../shared-des"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.24.0"
   },
   "files": [
     "src"

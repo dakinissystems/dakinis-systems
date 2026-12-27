@@ -24,6 +24,6 @@
     "test:imports": "node -e \"import('./shared-des/src/index.js').then(() => console.log('shared-des OK')); import('./design-system/src/index.js').then(() => console.log('design-system OK'))\""
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.24.0"
   }
 }

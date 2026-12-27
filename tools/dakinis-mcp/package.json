@@ -12,7 +12,7 @@
     "inspect": "npx @modelcontextprotocol/inspector node src/index.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.24.0"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.25.0",

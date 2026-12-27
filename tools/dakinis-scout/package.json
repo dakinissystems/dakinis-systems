@@ -16,6 +16,6 @@
     "send:opportunity": "node scripts/send-test.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.24.0"
   }
 }

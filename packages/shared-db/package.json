@@ -21,7 +21,7 @@
     "pg": "^8.22.0"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.24.0"
   },
   "scripts": {
     "test": "node --test test/outbox-publisher.test.js"
