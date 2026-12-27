@@ -119,8 +119,9 @@ URLs → [`OPERATIONS.md`](./OPERATIONS.md) · mapa → [`SYSTEMS.md`](./SYSTEMS
 | Internal API | 🟡 | — |
 | Core | 🟡 | Validación de jornada real del piloto (pendiente) · contrato exec [ADR-018](./adr/ADR-018-execution-context.md) (**Proposed**, no Accepted) |
 | LifeFlow | 🟡 | Cutover SQLite→PG (**migración** abierta) · sync parcial ✅ · E2E **UNVERIFIED** |
-| AkoeNet | 🟡 | Assistant scaffolds ≠ live (no expandir) |
-| StreamAutomator | 🟡 | Lockfile API ⏸ `read:packages` (**ops**) |
+| AkoeNet | 🟡 | Assistant scaffolds ≠ live (no expandir) · webhook clip + widget live en código local (**UNVERIFIED** prod) |
+| StreamAutomator | 🟡 | Lockfile API ⏸ `read:packages` (**ops**) · retry failed + EventSub live + LIVE Helix/Kick en código local (**UNVERIFIED** prod) |
+| Stream Studio | ⚪ | Local Bridge + obs-websocket en `apps/stream-studio` · **no** hay motor ni binario · ≠ Dakinis Studio (IDE) · [`products/creator-ecosystem/`](./products/creator-ecosystem/README.md) |
 | Tabletop | 🟠 | SQLite → Supabase (**migración**) |
 | Landing | 🟢 | Screenshot Hub real |
 

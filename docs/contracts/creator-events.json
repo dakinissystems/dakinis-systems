@@ -1,0 +1,49 @@
+{
+  "contract": "creator-events",
+  "version": "0.1.0",
+  "status": "scaffold",
+  "description": "Envelope y tipos internos del ecosistema creador. No son nombres de EventSub/YouTube. Traducción en adaptadores.",
+  "envelope": {
+    "id": "string (evt_…)",
+    "type": "string",
+    "version": "number",
+    "source": { "product": "streamautomator | akoenet | stream-studio | obs-bridge | local-bridge", "instanceId": "string" },
+    "workspaceId": "string",
+    "occurredAt": "ISO-8601",
+    "correlationId": "string?",
+    "causationId": "string?",
+    "idempotencyKey": "string?",
+    "payload": "object"
+  },
+  "events": {
+    "stream.scheduled": "Contenido de directo programado (SA, ya existe como evento de plataforma)",
+    "stream.started": "Directo iniciado (Kick webhook CONFIRMADO; Twitch EventSub stream.online en código local UNVERIFIED prod; bots vía API key PARCIAL)",
+    "stream.ended": "Directo terminado",
+    "content.published": "Destino publicado",
+    "content.publication.failed": "Destino fallido tras reintentos",
+    "obs.connected": "Bridge ve OBS/Stream Studio",
+    "obs.scene.changed": "Cambio de escena",
+    "studio.stream.started": "Stream Studio inició emisión",
+    "studio.stream.ended": "Stream Studio detuvo emisión",
+    "studio.recording.completed": "Grabación local lista",
+    "akoenet.community.message.received": "Mensaje de comunidad autorizado"
+  },
+  "commands": {
+    "studio.scene.switch": "Cambiar escena (allowlist + auth local)",
+    "studio.stream.start": "Iniciar emisión — confirmación local",
+    "studio.stream.stop": "Detener emisión — confirmación local",
+    "studio.recording.start": "Iniciar grabación",
+    "studio.recording.stop": "Detener grabación",
+    "studio.alert.show": "Alerta nativa ligera",
+    "studio.source.toggle": "Mostrar/ocultar fuente"
+  },
+  "commandPolicy": {
+    "remoteControlDefault": "disabled until user enables",
+    "destructiveRequiresLocalConfirm": true,
+    "noAdminPortsOnInternet": true
+  },
+  "notes": [
+    "status=scaffold — no hay bus creator-events desplegado",
+    "SA ya emite stream.started/ended/scheduled a Internal API; este contrato unifica el sobre, no afirma un bus nuevo en producción"
+  ]
+}
