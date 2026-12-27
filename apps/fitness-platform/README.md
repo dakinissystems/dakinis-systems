@@ -13,7 +13,7 @@ Desde esta carpeta:
 ```powershell
 # Desde apps/fitness-platform
 Copy-Item api\.env.example api\.env -Force
-npm install
+npm ci
 npm run db:push -w api; npm run db:seed -w api
 npm run dev
 ```
@@ -23,7 +23,7 @@ Equivalente en bash / PowerShell 7+
 ```bash
 cd apps/fitness-platform
 cp api/.env.example api/.env    # o: Copy-Item en Windows
-npm install
+npm ci
 npm run db:push -w api && npm run db:seed -w api
 npm run dev
 ```

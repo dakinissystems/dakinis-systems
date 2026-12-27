@@ -1,6 +1,6 @@
 ﻿# Dakinis — Estado actual
 
-> **Fuente canónica de estado** · actualizar al cerrar hitos · **16 dic 2026** (header; hechos de tablas por fecha de evidence)  
+> **Fuente canónica de estado** · actualizar al cerrar hitos · **28 dic 2026** (header; hechos de tablas por fecha de evidence)  
 > Sistemas → [`SYSTEMS.md`](./SYSTEMS.md) · Roadmap → [`ROADMAP.md`](./ROADMAP.md) · Narrativa → [`company/WHAT-IS-DAKINIS.md`](./company/WHAT-IS-DAKINIS.md) · Ops → [`OPERATIONS.md`](./OPERATIONS.md) · Seguridad → [`SECURITY.md`](./SECURITY.md)  
 > Deuda deliberada (clientes capa C · Billing Live B6 · scaffolds) → [`TECH-DEBT.md`](./TECH-DEBT.md) · contratos vocabulario → [`contracts/README.md`](./contracts/README.md)  
 > **STRUCT S1–S14 cerrado** (16 dic 2026 · SoT/mirrors/links/banners/catalog) ≠ cierre de producto. System Health / Search·Knowledge·Notif = **LATER**.  
@@ -21,7 +21,7 @@ Cierra el backlog de **implementación del agente** (PRs shippables sin abrir su
 | Billing E2E Live (B6) | ⏸ **DEFERRED** | Hasta cliente verdadero — no es “próximo foco” · [`engineering/billing-b6-deferred-2026-12-11.md`](./engineering/billing-b6-deferred-2026-12-11.md) |
 | Puerta 8 condiciones + evidencia viva | 🔒 seguridad | Código/ops parcial; no confundir con backlog agente |
 | System Health (Hub) / SSE platform / Glovo·Uber | ⏸ **LATER / DEFERRED** | No inventar dashboards ni endpoints en este ciclo · [`engineering/hub-system-health-deferred-2026-12-11.md`](./engineering/hub-system-health-deferred-2026-12-11.md) |
-| Resend live · Search worker · SA API lockfile | 🔧 ops | Env / `read:packages` |
+| Resend live · Search worker | 🔧 ops | Env |
 | LifeFlow / Tabletop cutover PG | 📦 migración | Bajo demanda |
 | Hub UI API keys · Rules Engine · restock | 🚫 no superficie | API keys Core ✅; UI no |
 
@@ -120,7 +120,7 @@ URLs → [`OPERATIONS.md`](./OPERATIONS.md) · mapa → [`SYSTEMS.md`](./SYSTEMS
 | Core | 🟡 | Validación de jornada real del piloto (pendiente) · contrato exec [ADR-018](./adr/ADR-018-execution-context.md) (**Proposed**, no Accepted) |
 | LifeFlow | 🟡 | Cutover SQLite→PG (**migración** abierta) · sync parcial ✅ · E2E **UNVERIFIED** |
 | AkoeNet | 🟡 | Assistant scaffolds ≠ live (no expandir) · webhook clip + widget live en código local (**UNVERIFIED** prod) |
-| StreamAutomator | 🟡 | Lockfile API ⏸ `read:packages` (**ops**) · retry failed + EventSub live + LIVE Helix/Kick en código local (**UNVERIFIED** prod) |
+| StreamAutomator | 🟡 | Lockfile API en `main` ([#39](https://github.com/dakinissystems/dakinis-streamautomator/pull/39)) · retry failed + EventSub live + LIVE Helix/Kick en código local (**UNVERIFIED** prod) |
 | Stream Studio | ⚪ | Local Bridge + obs-websocket en `apps/stream-studio` · **no** hay motor ni binario · ≠ Dakinis Studio (IDE) · [`products/creator-ecosystem/`](./products/creator-ecosystem/README.md) |
 | Tabletop | 🟠 | SQLite → Supabase (**migración**) |
 | Landing | 🟢 | Screenshot Hub real |
@@ -180,7 +180,7 @@ Smokes → [`OPERATIONS.md`](./OPERATIONS.md).
 1. **Dakinis One** — validar SQLite → live controlado → piloto (jornada real). No compras ni ración todavía.  
 2. **Seguridad de plataforma** — evidencia puerta 2º negocio; JWT workspace AkoeNet / miembros / tenant Search donde falte.  
 3. **Hub** — contexto rol/org/venture/ubicación. **No** rehacer Mi día ni widgets Core/LifeFlow.  
-4. **StreamAutomator** — Overlay Manager guiado · lockfile API cuando exista `read:packages`. **No** Rules Engine.  
+4. **StreamAutomator** — Overlay Manager guiado. **No** Rules Engine.  
 5. **Billing test + ciclo de vida de datos** — Live ⏸ B6 **DEFERRED**. Requisitos → § *Ciclo de vida de los datos* abajo.
 
 **Después de P0 (valor):** compras/rentabilidad One · Creator Workflow SA · Decision Simulator LifeFlow.

@@ -29,7 +29,7 @@ Tras valor demostrable en el piloto (no confundir con DEFERRED):
 | Compras / rentabilidad One | Post-P0 valor (STATUS) |
 | Creator Workflow (StreamAutomator) | Post-P0 valor |
 | Decision Simulator (LifeFlow) | Post-P0 valor · cutover PG sigue migración |
-| Ops menores citados en STATUS | Resend live · Search worker · SA lockfile (`read:packages`) — cuando haya env |
+| Ops menores citados en STATUS | Resend live · Search worker — cuando haya env |
 
 ---
 

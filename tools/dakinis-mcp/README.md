@@ -16,7 +16,7 @@ Thin [Model Context Protocol](https://modelcontextprotocol.io) server for Cursor
 
 ```bash
 cd tools/dakinis-mcp
-npm install
+npm ci
 cp .env.example .env   # optional; Cursor usually injects env via mcp.json
 ```
 

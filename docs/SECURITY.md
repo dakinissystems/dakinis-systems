@@ -29,9 +29,9 @@
 | Cabeceras + rate limit Gateway | [x] | Redeploy 23 jul |
 | Uptime externo + alerta | [x] | UptimeRobot Free · 7 monitores · [`OPERATIONS.md#monitorizacion`](./OPERATIONS.md#monitorizacion) |
 | Uptime probes GH Actions | [x] | Cron · CF challenge = warning |
-| Dependabot + `npm audit` CI | [x] | Org + Core |
+| Dependabot + `npm audit` CI | [x] | Alertas Dependabot activas en la org (incl. tabletop / search) |
 | Secret scanning (privados) | [~] | Sin GHAS · **Gitleaks** CI + pre-commit |
-| Dependabot/CodeQL repos restantes | [ ] | Revisar tabletop / search |
+| Dependabot/CodeQL repos restantes | [~] | CodeQL default setup: systems, Core, StreamAutomator, AkoeNet Client. Tabletop/search piden GHAS. Tras los lockfiles, Dependabot ve alertas que antes no leía; siguen abiertas en Core, AkoeNet Client/backend, Billing, Search, Notifications, Internal API y StreamAutomator |
 | PR Security Review template | [x] | `.github/pull_request_template.md` |
 | Rotación periódica secretos | [~] | Dual-key en código · calendario 90d |
 
