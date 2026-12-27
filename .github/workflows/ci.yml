@@ -20,7 +20,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "22.24.0"
           registry-url: https://npm.pkg.github.com
           scope: "@dakinissystems"
 
@@ -90,7 +90,7 @@ jobs:
         if: hashFiles('apps/akoenet/Client/package.json') != ''
         working-directory: apps/akoenet/Client
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN != '' && secrets.NODE_AUTH_TOKEN || github.token }}
+          NODE_AUTH_TOKEN: ${{ github.event_name == 'pull_request' && github.token || secrets.NODE_AUTH_TOKEN != '' && secrets.NODE_AUTH_TOKEN || github.token }}
         run: |
           # No package-lock.json in Client — do not use npm ci / cache: npm.
           set -euo pipefail
@@ -102,7 +102,7 @@ jobs:
         if: hashFiles('platform/core/package.json') != ''
         working-directory: platform/core
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN != '' && secrets.NODE_AUTH_TOKEN || github.token }}
+          NODE_AUTH_TOKEN: ${{ github.event_name == 'pull_request' && github.token || secrets.NODE_AUTH_TOKEN != '' && secrets.NODE_AUTH_TOKEN || github.token }}
         run: |
           set -euo pipefail
           echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> "$NPM_CONFIG_USERCONFIG"
@@ -113,7 +113,7 @@ jobs:
         if: hashFiles('platform/auth/package.json') != ''
         working-directory: platform/auth
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN != '' && secrets.NODE_AUTH_TOKEN || github.token }}
+          NODE_AUTH_TOKEN: ${{ github.event_name == 'pull_request' && github.token || secrets.NODE_AUTH_TOKEN != '' && secrets.NODE_AUTH_TOKEN || github.token }}
         run: |
           set -euo pipefail
           echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> "$NPM_CONFIG_USERCONFIG"
@@ -141,12 +141,12 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "22.24.0"
           registry-url: https://npm.pkg.github.com
           scope: "@dakinissystems"
       - name: Syntax check (${{ matrix.service }})
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN != '' && secrets.NODE_AUTH_TOKEN || github.token }}
+          NODE_AUTH_TOKEN: ${{ github.event_name == 'pull_request' && github.token || secrets.NODE_AUTH_TOKEN != '' && secrets.NODE_AUTH_TOKEN || github.token }}
         run: |
           # Nested platform clones are gitignored in the control repo; prefer platform/<svc>.
           # Those services do not commit package-lock.json — use npm install (not npm ci).
@@ -211,12 +211,12 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "22.24.0"
 
       - name: npm audit (${{ matrix.name }})
         continue-on-error: ${{ matrix.optional == true }}
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN || github.token }}
+          NODE_AUTH_TOKEN: ${{ github.event_name == 'pull_request' && github.token || secrets.NODE_AUTH_TOKEN || github.token }}
         run: |
           # apps/ and platform/ are not in the control-repo checkout (.gitignore); skip missing paths.
           if [ ! -f "${{ matrix.path }}/package.json" ]; then

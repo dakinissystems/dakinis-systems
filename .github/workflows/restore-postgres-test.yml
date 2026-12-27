@@ -15,7 +15,7 @@ permissions:
 jobs:
   restore-test:
     runs-on: ubuntu-latest
-    if: github.repository == 'dakinissystems/dakinis-systems'
+    if: github.repository == 'dakinissystems/dakinis-systems' && github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@v7
 
