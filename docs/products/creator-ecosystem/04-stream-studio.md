@@ -1,7 +1,7 @@
 # Dakinis Stream Studio — producto de emisión
 
 > Nombre de trabajo. **No** es Dakinis Studio (IDE).  
-> Carpeta: `apps/stream-studio` · madurez: ⚪ scaffold · Local Bridge + obs-websocket en código · **no** hay motor de captura.
+> Carpeta: `apps/stream-studio` · madurez: ⚪ Experimental · Local Bridge + obs-websocket en código · **no** hay motor de captura.
 
 ## Objetivo
 
@@ -11,17 +11,20 @@ No ganar a OBS por número de efectos. Ganar por estabilidad, plugins que no se 
 
 ## Motor
 
-Recomendación: **OBS Studio / libobs con modificaciones mínimas** + UI/extensiones Dakinis.
+Preferencia: **aplicación propia Dakinis enlazada con libobs**. No está aprobada.
 
 | Alternativa | Decisión |
 |-------------|----------|
-| Fork alejado de upstream | Evitar: rompe plugins (queja principal) |
-| App propia + libobs | Viable si se respetan licencias |
+| App propia + libobs | Preferencia. Una app así no hereda sola los plugins de la UI de OBS |
+| Diff mínimo sobre OBS | Alternativa si la matriz de plugins demuestra que hace falta el frontend de OBS |
+| Fork alejado de upstream | Evitar: rompe plugins |
 | Motor FFmpeg/GStreamer desde cero | No en esta fase |
+
+Quien ya usa OBS puede seguir con OBS + StreamAutomator. Hoy ese es el camino usable: mando local, sin motor Dakinis. El mando lista las escenas como la UI de OBS y guarda el cambio de escena como `obs.scene.changed`. El 27 dic 2026 el bridge habitual de `:17890` cargó ese código: OBS conectado, sin directo ni grabación. Ese mismo día una regla de StreamAutomator consumió esos cambios de escena en local y en producción, con ejecuciones confirmadas y sin duplicar al recargar. Solo está integrado el trigger de cambio de escena. La matriz está en `apps/stream-studio/docs/PLUGIN-COMPATIBILITY.md`. La clasificación provisional está en `apps/stream-studio/docs/PLUGIN-TRIAGE.md`. A2: `apps/stream-studio/docs/A2-STATUS.md` — investigación GO; aprobar arquitectura NO-GO. Comparativa: `apps/stream-studio/docs/ARCHITECTURE-COMPARE.md`. El contrato de integración está en `apps/stream-studio/docs/STREAMAUTOMATOR-INTEGRATION.md`. El alcance está en `apps/stream-studio/docs/PRODUCT-SCOPE.md`. Los flujos de hoy están en `apps/stream-studio/docs/FLOWS.md`. La investigación de usuarios está en `apps/stream-studio/docs/USER-RESEARCH.md`. El inventario de licencias está en `apps/stream-studio/docs/LICENSE-INVENTORY.md`. Las preguntas para el asesor están en `apps/stream-studio/docs/LEGAL-QUESTIONS.md`. La prioridad legal está en `apps/stream-studio/docs/LEGAL-PRIORITY.md`.
 
 GPL-2.0-or-later: si se distribuye un derivado, hay que cumplir código fuente. Marca OBS separada de la identidad Dakinis.
 
-**Este scaffold no incluye el fork.** El estudio legal y el build Windows van antes de copiar upstream.
+**Este scaffold no incluye el fork.** El estudio legal y el build Windows van antes de copiar upstream. El inventario técnico y el preflight de toolchain ya están en el checkout `apps/stream-studio`; el dictamen GPL sigue pendiente. GO para preparar el motor; NO-GO para clonar. El nombre comercial no está cerrado: ver `apps/stream-studio/docs/NAME-CHECK.md`.
 
 ## Capas
 
@@ -29,7 +32,7 @@ GPL-2.0-or-later: si se distribuye un derivado, hay que cumplir código fuente. 
 |------|------------|-----|
 | Motor | OBS/libobs | A/V nativo |
 | App | Qt/C++ al inicio | UI; layout familiar para usuarios OBS |
-| Plugins OBS | existentes | Compatibilidad heredada, best-effort |
+| Plugins OBS | existentes | Carga ≠ uso. Best-effort. El primer paquete no incluye plugins de terceros |
 | SDK Dakinis | propio, versionado | Extensiones estables |
 | Local Bridge | proceso aparte | Cloud, sin vídeo |
 | Flow (P2) | editor de cables 2D | Interacciones locales; no duplica SA |
@@ -59,7 +62,7 @@ Aceptación: ninguna función nueva si empeora de forma clara el bench vs OBS co
 
 ## Compatibilidad
 
-Importar escenas/perfiles OBS cuando sea viable. No prometer todos los plugins.
+Importar escenas/perfiles OBS cuando sea viable. No prometer todos los plugins. Una app propia con libobs no hereda la UI de OBS.
 
 Camino de usuario:
 
@@ -75,4 +78,4 @@ Lobito valoró el **sistema de cables**, no un clon 3D. Flow = nodos locales (ev
 
 ## Estructura prevista (cuando exista motor)
 
-Ver README del checkout `apps/stream-studio`. Hay Local Bridge loopback; no hay motor ni binario.
+Ver README del checkout `apps/stream-studio`. Hay Local Bridge loopback; no hay motor ni binario. El mando no sustituye a OBS.

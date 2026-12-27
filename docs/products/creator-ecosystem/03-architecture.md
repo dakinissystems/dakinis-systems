@@ -6,20 +6,19 @@
 
 | Producto | Hace | No hace |
 |----------|------|---------|
-| **Stream Studio** | Captura, escenas, audio, encode, grabación, emisión local | Calendario cloud, comunidad, encoder en servidor |
+| **Stream Studio** | Hoy: mando local del OBS ya instalado. Objetivo no aprobado: captura, escenas, audio, encode, grabación y emisión local | Calendario cloud, comunidad, encoder en servidor |
 | **StreamAutomator** | Contenido, agenda, publicación, automatización, salud | Captura de pantalla, mezclador |
 | **AkoeNet** | Comunidad, chat, voz, anuncios | Motor de directo |
 | **Dakinis Studio** (IDE) | Desarrollo cloud | Streaming |
-| **Local Bridge** | Eventos/comandos PC ↔ cloud; cola offline | Procesar vídeo |
+| **Local Bridge** | Eventos y comandos en el PC; hoy loopback hacia el mando y StreamAutomator | Procesar vídeo |
 | **OBS / Streamlabs / …** | Siguen siendo emisores válidos | No hace falta migrar para usar SA |
 
 ```
 PC del creador                         Cloud Dakinis
 ─────────────                         ─────────────
 OBS  ──┐
-Stream Studio ── Local Bridge ── Gateway ── StreamAutomator
-Streamlabs* ───┘                      └── AkoeNet
-                                      └── Auth / Hub / Internal
+Stream Studio ── Local Bridge ── navegador SA en el mismo PC
+Streamlabs* ───┘                 └── Gateway ── StreamAutomator / AkoeNet / Auth
 
 * según APIs reales; capacidades distintas por adaptador
 ```
@@ -31,7 +30,7 @@ Streamlabs* ───┘                      └── AkoeNet
 - SA: [`../../contracts/streamautomator-api.json`](../../contracts/streamautomator-api.json)
 - AkoeNet: [`../../contracts/akoenet-backend.json`](../../contracts/akoenet-backend.json)
 
-Eventos internos (`stream.started`, `obs.scene.changed`, …) **no** copian el nombre del proveedor. El adaptador traduce.
+Eventos internos (`stream.started`, `obs.scene.changed`, …) **no** copian el nombre del proveedor. El adaptador traduce. En el Local Bridge actual, `CurrentProgramSceneChanged` se guarda como `obs.scene.changed`. StreamAutomator acepta ambos nombres y los convierte al trigger interno `obs.scene.changed`. La API cloud no alcanza `127.0.0.1`.
 
 ## Capacidades, no booleanos de marketing
 
@@ -39,7 +38,7 @@ Cada adaptador declara lo que **puede hacer ahora** (escenas, start/stop, chat, 
 
 ## Local Bridge
 
-Servicio ligero. Auth. Allowlist de comandos. Confirmación en acciones destructivas. El usuario puede apagar control remoto. Sin puertos de admin en Internet.
+Servicio ligero. Auth. Allowlist de comandos. Confirmación en acciones destructivas. El usuario puede apagar control remoto. Sin puertos de admin en Internet. En el Local Bridge actual, `{ confirm: true }` es bandera de protocolo; la confirmación humana es el diálogo de la página local. El token no protege frente a XSS del origen autorizado ni frente a malware del mismo usuario. StreamAutomator en este PC lee el bridge; no habla con obs-websocket directo. El segundo adaptador de Stream Studio no existe: el motor no está iniciado.
 
 Compatible con:
 

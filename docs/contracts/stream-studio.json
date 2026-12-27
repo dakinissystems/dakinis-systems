@@ -10,8 +10,13 @@
   "localBridge": {
     "status": "local_code",
     "bind": "127.0.0.1:17890",
-    "role": "eventos, comandos allowlist, auth opcional; sin procesar vídeo",
-    "obsWebsocket": "v5 client in adapters/obs-websocket"
+    "role": "eventos, comandos allowlist, auth de comandos; sin procesar vídeo",
+    "obsWebsocket": "v5 client in adapters/obs-websocket",
+    "contract": "apps/stream-studio/contracts/local-bridge.json",
+    "scenes": "GET /v1/scenes in OBS UI order, top to bottom",
+    "events": "CurrentProgramSceneChanged stored as obs.scene.changed; SA accepts both names and maps them to obs.scene.changed",
+    "saBrowser": "same PC reads loopback; cloud API cannot reach 127.0.0.1",
+    "guards": "Host loopback con puerto, Origin exacto, token obligatorio en escrituras, confirm de protocolo en start/stop, remoto off por defecto"
   },
   "capabilitiesTarget": {
     "offlineCaptureEncodeStream": true,
@@ -22,6 +27,7 @@
   },
   "notes": [
     "status=scaffold — Local Bridge local; sin fork OBS ni binario de captura",
+    "Hoy el producto usable es el mando de OBS. El motor propio no está iniciado",
     "No enrutar este producto por /studio/ (reservado al IDE cloud)"
   ]
 }
