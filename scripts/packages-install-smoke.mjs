@@ -9,9 +9,10 @@
  */
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
@@ -204,8 +205,17 @@ function collectSpecs() {
   return out;
 }
 
-async function smokeImport(specifier) {
-  await import(specifier);
+/**
+ * Import a specifier installed in the smoke workdir.
+ * ESM resolves bare names from this file, not from process.cwd(), so the
+ * package is resolved against the workdir before it is imported.
+ * @param {string} smokeRoot
+ * @param {string} specifier
+ */
+async function smokeImport(smokeRoot, specifier) {
+  const requireFromSmoke = createRequire(path.join(smokeRoot, "package.json"));
+  const resolved = requireFromSmoke.resolve(specifier);
+  await import(pathToFileURL(resolved).href);
 }
 
 /**
@@ -311,14 +321,7 @@ async function main() {
       continue;
     }
     try {
-      // Resolve from smoke workdir so node_modules is found
-      const prev = process.cwd();
-      process.chdir(work);
-      try {
-        await smokeImport(s.name);
-      } finally {
-        process.chdir(prev);
-      }
+      await smokeImport(work, s.name);
       console.log(`${s.dir} ok`);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -337,13 +340,7 @@ async function main() {
 
   for (const sub of EXTRA_SUBPATH_SMOKES) {
     try {
-      const prev = process.cwd();
-      process.chdir(work);
-      try {
-        await smokeImport(sub);
-      } finally {
-        process.chdir(prev);
-      }
+      await smokeImport(work, sub);
       console.log(`${sub.replace(`${SCOPE}/`, "")} ok`);
     } catch (err) {
       console.error(

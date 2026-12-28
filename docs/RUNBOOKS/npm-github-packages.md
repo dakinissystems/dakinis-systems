@@ -68,4 +68,5 @@ Install smoke (opcional): workflow **Packages install smoke** → `scripts/packa
 | 403 publish | Job sin `packages: write` |
 | Package not found | Aún no publicado o nombre/versión incorrectos |
 | `ERR_UNKNOWN_FILE_EXTENSION` (.jsx) | Root reexporta JSX — el smoke lo clasifica install-only; consumers necesitan bundler |
+| `Cannot find package` importado desde `scripts/packages-install-smoke.mjs` | El install quedó en la carpeta temporal; el import ESM tiene que resolverse desde esa carpeta, no desde el script |
 | Smoke pin drift | Ya no: versiones se leen del `package.json` del mono en el commit del workflow |
