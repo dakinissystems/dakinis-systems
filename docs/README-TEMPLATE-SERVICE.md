@@ -42,7 +42,7 @@ Errores relevantes, timeouts, auth entre servicios.
 ## Local
 
 ```bash
-npm install
+npm ci
 cp .env.example .env
 npm run dev
 # worker si aplica:

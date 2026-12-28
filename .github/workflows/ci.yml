@@ -92,10 +92,14 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ github.event_name == 'pull_request' && github.token || secrets.NODE_AUTH_TOKEN != '' && secrets.NODE_AUTH_TOKEN || github.token }}
         run: |
-          # No package-lock.json in Client — do not use npm ci / cache: npm.
+          # Nested Client clone is gitignored here; use the lockfile when the clone is present.
           set -euo pipefail
           echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> "$NPM_CONFIG_USERCONFIG"
-          npm install --no-audit --no-fund
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
           npm run build:ci
 
       - name: Core — API build smoke
@@ -106,7 +110,11 @@ jobs:
         run: |
           set -euo pipefail
           echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> "$NPM_CONFIG_USERCONFIG"
-          npm install --no-audit --no-fund
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
           npm run build
 
       - name: Auth — unit tests (DEV-CI-STD)
@@ -117,7 +125,11 @@ jobs:
         run: |
           set -euo pipefail
           echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> "$NPM_CONFIG_USERCONFIG"
-          npm install --omit=dev --no-audit --no-fund
+          if [ -f package-lock.json ]; then
+            npm ci --omit=dev --no-audit --no-fund
+          else
+            npm install --omit=dev --no-audit --no-fund
+          fi
           node --check src/app.js
           npm test
 
@@ -149,14 +161,18 @@ jobs:
           NODE_AUTH_TOKEN: ${{ github.event_name == 'pull_request' && github.token || secrets.NODE_AUTH_TOKEN != '' && secrets.NODE_AUTH_TOKEN || github.token }}
         run: |
           # Nested platform clones are gitignored in the control repo; prefer platform/<svc>.
-          # Those services do not commit package-lock.json — use npm install (not npm ci).
+          # Use npm ci when the nested clone includes package-lock.json.
           set -euo pipefail
           svc="${{ matrix.service }}"
           for cand in "platform/$svc" "$svc"; do
             if [ -f "$cand/package.json" ]; then
               cd "$cand"
               echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> "$NPM_CONFIG_USERCONFIG"
-              npm install --omit=dev --no-audit --no-fund
+              if [ -f package-lock.json ]; then
+                npm ci --omit=dev --no-audit --no-fund
+              else
+                npm install --omit=dev --no-audit --no-fund
+              fi
               node --check src/server.js
               if [ -f src/worker.js ]; then node --check src/worker.js; fi
               exit 0
