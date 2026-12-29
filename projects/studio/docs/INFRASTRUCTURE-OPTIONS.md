@@ -4,11 +4,11 @@ Fecha: 2026-12-29. Precios consultados ese día, sin impuestos; confirmar antes 
 
 ## Recomendación
 
-**Hacer una prueba de concepto con Railway Sandboxes.** Cada workspace sería una VM aislada, en el proveedor que
-Dakinis ya usa. Elimina de raíz tres de los riesgos altos: socket de Docker, kernel compartido y acceso a la red
-interna. A cambio, hay que sustituir la capa de Docker del API.
+**Usar Railway Sandboxes.** La prueba del 2026-12-29 salió bien (resultados más abajo). Cada workspace sería una VM
+aislada, en el proveedor que Dakinis ya usa. Elimina tres de los riesgos altos: socket de Docker, kernel compartido
+y acceso a la red interna. A cambio, hay que sustituir la capa de Docker del API.
 
-**Plan B: Fly Machines**, si la terminal o la persistencia no convencen en la prueba.
+**Plan B: Fly Machines**, si el límite de sandboxes o la espera al despertar resultan inaceptables.
 
 **Un servidor propio con Docker y gVisor** aprovecha el código actual casi sin cambios, pero deja a Dakinis a cargo
 del firewall, las cuotas, los parches y las copias. Solo lo elegiría para un piloto cerrado.
@@ -30,15 +30,50 @@ usuario. Encendido todo el mes serían unos 28 USD, así que el reposo automáti
 
 Un servicio normal de Railway no sirve: no ofrece acceso al socket de Docker.
 
-## Qué debe responder la prueba con Railway
+## Resultados de la prueba en Railway
 
-1. **Terminal**: ¿se obtiene un PTY con cambio de tamaño? La documentación del SDK describe entrada interactiva y
-   reconexión, pero no menciona PTY; SSH es la alternativa.
-2. **Persistencia**: comportamiento con `destroyAfterIdleMinutes: 0` y copia externa de los archivos. Un sandbox
-   destruido pierde su disco.
-3. **Tiempo** hasta tener terminal y análisis al despertar.
-4. **Archivos**: el API los lee hoy del disco local; pasaría a leerlos del sandbox, manteniendo las revisiones.
-5. **Región** europea disponible.
+Un sandbox de 2 vCPU y 2 GB y otro con el tamaño por defecto, en un proyecto temporal ya eliminado. Medido desde el PC
+de desarrollo con el CLI 5.76.0 y SSH. Son pocas muestras: sirven como orden de magnitud.
+
+| Pregunta | Resultado |
+|---|---|
+| Terminal | PTY real por SSH y también por `exec` con un PTY creado dentro. Ctrl-C funciona y `stty` cambia el tamaño |
+| Latencia por tecla | Mediana de 54 ms por `exec` y 70 ms por SSH |
+| Abrir un canal nuevo | Alrededor de 1 s; hay que mantener uno abierto por sesión |
+| Crear un sandbox | 3,3 s |
+| Dormir | A los 133 s, con el reposo fijado en 2 minutos |
+| Despertar | 5,1 s hasta la salida del primer comando. Archivos y paquetes intactos; procesos perdidos |
+| Análisis TypeScript | Primer diagnóstico a los 15 s tras despertar; 5 s en caliente |
+| Archivos | 500 archivos (3 MB comprimidos): 1,9 s de subida y 1,8 s de bajada, sin diferencias |
+| Región | `europe-west4`, asignada sin pedirla |
+| Aislamiento | Kernel propio. Sin acceso entre los dos sandboxes (IPv4 e IPv6) ni al servicio de metadatos |
+
+### Lo que condiciona el diseño
+
+- **Cortar el cliente no cierra el shell.** Tras matar los clientes quedaron dos shells vivos y el sandbox no se
+  durmió; al cerrarlos, sí. El API debe terminar cada sesión explícitamente o el workspace facturará sin parar.
+- **Tamaño por defecto: 4 vCPU y 4 GB.** Hay que fijar siempre `resources`. El CLI no permite tamaño ni reposo: hace
+  falta el SDK o la API.
+- **Límite de 50 sandboxes por entorno** en el plan actual (Hobby). Los dormidos también cuentan.
+- **La destrucción por inactividad borra el disco**, y su plazo sigue corriendo mientras duerme. Hay que desactivarla
+  (`destroyAfterIdleMinutes: 0`) y mantener una copia externa.
+- **La salida a internet está abierta.** Un usuario puede consumir CPU y tráfico a cargo de Dakinis: hacen falta
+  cuotas por usuario. La cuenta no tiene límite de gasto configurado.
+- **El usuario es root dentro de su VM.** Ninguna credencial de Studio debe entrar en ella, tampoco la de Git.
+
+### Sin probar
+
+SDK y API HTTP con token de proyecto, el aviso de cambio de tamaño del protocolo SSH, `destroyAfterIdleMinutes: 0`,
+la imagen propia, Python, la copia externa, varios usuarios a la vez y la latencia desde un servicio de Railway.
+
+## Diseño propuesto
+
+1. Interfaz de runtime con dos implementaciones: Docker, para desarrollo local, y Railway.
+2. Un único `exec` persistente por workspace con un agente pequeño dentro, que multiplexe terminales, LSP y archivos.
+   Evita el segundo de espera por operación y permite cerrarlo todo al desconectar.
+3. Las revisiones de archivos se calculan en el agente, junto al disco, para no perder la detección de cambios externos.
+4. Las operaciones de Git con credenciales se quedan fuera del sandbox del usuario.
+5. Reposo a los 5 minutos, destrucción automática desactivada y copia periódica fuera del sandbox.
 
 En el código, el cambio se concentra en `services/runtime.js`, `services/docker.js` y `lib/workspace-fs.js`.
 
