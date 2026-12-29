@@ -4,7 +4,9 @@ from email.parser import Parser
 from pathlib import Path
 import json
 import re
+import shutil
 import subprocess
+import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,6 +81,13 @@ HEADERS = {
 }
 
 
+def http_request(cid, data):
+    # Keep nc input open briefly after the request so Nginx can finish
+    # loopback proxy requests before BusyBox signals a client disconnect.
+    return docker("exec", "-i", cid, "sh", "-c",
+                  "(cat; sleep 0.25) | nc -w 5 127.0.0.1 80", data=data)
+
+
 def telemetry(cid):
     marker = "sensitive-canary"
 
@@ -86,7 +95,7 @@ def telemetry(cid):
         request = (f"POST /_csp-report HTTP/1.1\r\nHost: localhost\r\n"
                    f"Content-Type: {mime}\r\nContent-Length: {len(body)}\r\n"
                    f"Connection: close\r\n\r\n").encode() + body
-        raw = docker("exec", "-i", cid, "nc", "-w", "5", "127.0.0.1", "80", data=request)
+        raw = http_request(cid, request)
         if raw.split()[1:2] != [str(expected)]:
             raise RuntimeError(f"CSP collector expected {expected}: {raw[:40]}")
 
@@ -117,18 +126,59 @@ def telemetry(cid):
     print("CSP telemetry passed")
 
 
-def gateway():
-    routes = (GATEWAY / "routes/default.conf").read_text(encoding="utf8")
-    hosts = set(re.findall(r"proxy_pass https?://([a-zA-Z0-9.-]+)", routes))
+def docs_nonce():
+    """Exercise the real proxy filter against a loopback-only HTML fixture."""
+    policy = "default-src 'self';script-src 'self';script-src-attr 'none';object-src 'none'"
+    with tempfile.TemporaryDirectory() as tmp:
+        routes = shutil.copytree(GATEWAY / "routes", Path(tmp) / "routes")
+        conf = routes / "default.conf"
+        source = conf.read_text(encoding="utf8")
+        upstream = "https://api.akoenet.dakinissystems.com/docs/;"
+        if source.count(upstream) != 1:
+            raise RuntimeError("Missing Swagger HTML proxy")
+        conf.write_text(source.replace(upstream, "http://127.0.0.1:8080/docs/;"), encoding="utf8")
+        (routes / "fixture.conf").write_text("""
+server {
+    listen 127.0.0.1:8080;
+    location = /docs/ {
+        default_type text/html;
+        add_header Content-Security-Policy "POLICY";
+        add_header ETag '"fixture"';
+        if ($http_if_none_match) { return 304; }
+        return 200 '<html></html>';
+    }
+}
+""".replace("POLICY", policy), encoding="utf8")
+        with nginx(routes) as cid:
+            nonces = set()
+            for _ in range(2):
+                req = (b"GET /akoenet/docs/?test=1 HTTP/1.1\r\nHost: localhost\r\n"
+                       b'If-None-Match: "fixture"\r\nConnection: close\r\n\r\n')
+                raw = http_request(cid, req)
+                status, _, rest = raw.partition("\r\n")
+                headers = Parser().parsestr(rest, headersonly=True)
+                if status.split()[1:2] != ["200"] or headers.get("Cache-Control") != "private, no-store" or "ETag" in headers:
+                    raise RuntimeError("Swagger HTML must not reuse cached nonces")
+                enforced = headers.get("Content-Security-Policy", "")
+                match = re.search(r" 'nonce-([A-Za-z0-9+/]{22}==)'", enforced)
+                if not match or match[1] in nonces:
+                    raise RuntimeError("Expected a fresh 128-bit nonce")
+                nonces.add(match[1])
+                for name, baseline in [("Content-Security-Policy", policy),
+                                       ("Content-Security-Policy-Report-Only", DOCS_CSP)]:
+                    expected = baseline.replace("script-src 'self'", "script-src 'self'" + match[0])
+                    if headers.get_all(name) != [expected]:
+                        raise RuntimeError("Unexpected policy: " + name)
+    print("Swagger nonce and cache checks passed")
+
+
+@contextmanager
+def nginx(routes_dir):
+    routes = (routes_dir / "default.conf").read_text(encoding="utf8")
+    hosts = set(re.findall(r"proxy_pass https?://([a-zA-Z0-9.-]+)", routes)) - {"127.0.0.1"}
     args = ["--add-host=" + h + ":127.0.0.1" for h in sorted(hosts)]
-    cases = [("GET", "/akoenet/docs/", 502), ("GET", "/akoenet/docs-other", 502), ("GET", "/_csp-report", 405),
-             ("GET", "/health", 200), ("GET", "/akoenet/docs", 302),
-             ("GET", "/auth/header-test", 502)]
-    for route in ("auth", "core", "streamautomator", "finance/api", "fitness",
-                  "ai", "billing", "notifications", "search", "knowledge"):
-        cases.append(("OPTIONS", "/" + route + "/header-test", 204))
     with isolated(*args, "-v", str(GATEWAY / "nginx.conf") + ":/etc/nginx/nginx.conf:ro",
-                  "-v", str(GATEWAY / "routes") + ":/etc/nginx/routes:ro",
+                  "-v", str(routes_dir) + ":/etc/nginx/routes:ro",
                   "nginx:1.27-alpine") as cid:
         for _ in range(20):
             if docker("exec", cid, "sh", "-c", "wget -qO- http://127.0.0.1/health || true"):
@@ -136,10 +186,20 @@ def gateway():
             time.sleep(.2)
         else:
             raise TimeoutError("Gateway readiness")
+        yield cid
+
+
+def gateway():
+    cases = [("GET", "/akoenet/docs/", 502), ("GET", "/akoenet/docs-other", 502), ("GET", "/_csp-report", 405),
+             ("GET", "/health", 200), ("GET", "/akoenet/docs", 302),
+             ("GET", "/auth/header-test", 502)]
+    for route in ("auth", "core", "streamautomator", "finance/api", "fitness",
+                  "ai", "billing", "notifications", "search", "knowledge"):
+        cases.append(("OPTIONS", "/" + route + "/header-test", 204))
+    with nginx(GATEWAY / "routes") as cid:
         for method, path, expected in cases:
             request = f"{method} {path} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"
-            raw = docker("exec", "-i", cid, "nc", "-w", "5", "127.0.0.1", "80",
-                         data=request.encode())
+            raw = http_request(cid, request.encode())
             status, _, rest = raw.partition("\r\n")
             if status.split()[1:2] != [str(expected)]:
                 raise RuntimeError(f"{method} {path}: expected {expected}, got {status}")
@@ -158,5 +218,6 @@ def gateway():
 
 
 if __name__ == "__main__":
+    docs_nonce()
     database()
     gateway()
