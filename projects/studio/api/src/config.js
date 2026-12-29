@@ -59,6 +59,15 @@ export function loadConfig(env = process.env) {
       devToken: production ? "" : env.STUDIO_DEV_TOKEN || readDevToken(dataDir),
     },
     runtime: {
+      backend: oneOf("STUDIO_RUNTIME_BACKEND", env.STUDIO_RUNTIME_BACKEND || "docker", ["docker", "railway"]),
+      railway: {
+        token: String(env.STUDIO_RAILWAY_TOKEN || "").trim(),
+        // Sin actividad del usuario se corta el agente, y el sandbox se duerme poco después.
+        idleMs: (Number(env.STUDIO_IDLE_MINUTES) || 30) * 60_000,
+        sleepAfterIdleMinutes: 2,
+        // 0: nunca se destruye solo. Un sandbox destruido pierde los archivos del workspace.
+        destroyAfterIdleMinutes: Number(env.STUDIO_RAILWAY_DESTROY_MINUTES) || 0,
+      },
       roles: roles(env.STUDIO_RUNTIME_ROLES),
       socketPath:
         env.DOCKER_SOCKET ||
@@ -67,7 +76,7 @@ export function loadConfig(env = process.env) {
       hostDataDir: env.STUDIO_HOST_DATA_DIR || dataDir,
       network: env.STUDIO_DOCKER_NETWORK || "dakinis-studio",
       // "none": sin red. "open": internet y también la red del host; requiere firewall (ver README).
-      egress: parseEgress(env.STUDIO_RUNTIME_EGRESS || (production ? "none" : "open")),
+      egress: oneOf("STUDIO_RUNTIME_EGRESS", env.STUDIO_RUNTIME_EGRESS || (production ? "none" : "open"), ["none", "open"]),
       // Runtime OCI alternativo con más aislamiento, p. ej. "runsc" (gVisor).
       ociRuntime: env.STUDIO_OCI_RUNTIME || "",
       gitCaFile: env.STUDIO_GIT_CA_FILE || "",
@@ -88,8 +97,8 @@ export function loadConfig(env = process.env) {
   };
 }
 
-function parseEgress(value) {
-  if (!["none", "open"].includes(value)) throw new Error("STUDIO_RUNTIME_EGRESS debe ser none u open");
+function oneOf(name, value, allowed) {
+  if (!allowed.includes(value)) throw new Error(`${name} debe ser uno de: ${allowed.join(", ")}`);
   return value;
 }
 

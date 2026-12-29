@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { HttpError } from "../lib/http.js";
-import { createDemuxer } from "./docker.js";
 
 const MAX_MESSAGE = 16 * 1024 * 1024;
 
@@ -36,13 +35,10 @@ export function createLspGateway({ runtime, servers }) {
       const proc = await runtime.spawn(session, { id: `lsp-${randomUUID()}`, tty: false, cmd: server.command });
       let stderr = "";
       const read = createLspReader(onMessage, () => proc.kill());
-      proc.socket.on(
-        "data",
-        createDemuxer((name, chunk) => {
-          if (name === "stdout") read(chunk);
-          else stderr = (stderr + chunk.toString("utf8")).slice(-2000);
-        }),
-      );
+      proc.onOutput((name, chunk) => {
+        if (name === "stdout") read(chunk);
+        else stderr = (stderr + chunk.toString("utf8")).slice(-2000);
+      });
       proc.socket.on("error", () => {});
       proc.socket.on("end", () => proc.socket.end());
       proc.socket.on("close", () => onExit(stderr.trim()));

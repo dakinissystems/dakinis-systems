@@ -60,25 +60,31 @@ export function createRoutes({ config, catalogs, store, runtime, terminals, git,
   add("DELETE", S, async ({ user, id, query }) => {
     const purge = query.get("purge") === "true";
     // Desvincular primero impide que otra petición recree el contenedor durante el borrado.
-    store.remove(user, id, { purge: false });
+    await store.remove(user, id, { purge: false });
+    const target = store.get(user, id);
     try {
-      await runtime.remove(id);
+      await terminals.closeSession(id);
+      await runtime.remove(target, { purge });
     } catch (err) {
       store.switchTo(user, id);
       throw err;
     }
-    await terminals.closeSession(id);
-    if (purge) store.remove(user, id, { purge });
+    if (purge) await store.remove(user, id, { purge });
     return null;
   });
   add("GET", `${S}/state`, ({ user, id }) => store.getState(user, id));
   add("PUT", `${S}/state`, async ({ req, user, id }) => store.putState(user, id, await parseJson(req)));
   add("POST", `${S}/switch`, ({ user, id }) => store.switchTo(user, id));
 
-  add("GET", `${S}/files/tree`, ({ user, id, query }) => store.tree(user, id, query.get("path")));
-  add("GET", `${S}/files/read`, ({ user, id, query }) => store.read(user, id, required(query, "path")));
+  // Con sandboxes remotos, leer un archivo enciende una máquina: exige el mismo permiso.
+  const files = (user) => {
+    if (config.runtime.backend === "railway") requireRole(user, config.runtime.roles, "el runtime");
+    return store;
+  };
+  add("GET", `${S}/files/tree`, ({ user, id, query }) => files(user).tree(user, id, query.get("path")));
+  add("GET", `${S}/files/read`, ({ user, id, query }) => files(user).read(user, id, required(query, "path")));
   add("POST", `${S}/files/ops`, async ({ req, user, id }) => {
-    const result = store.applyOps(user, id, await parseJson(req));
+    const result = await files(user).applyOps(user, id, await parseJson(req));
     events.emit("files", { sessionId: id, origin: "api", revision: result.revision, paths: result.paths });
     return result;
   });
@@ -115,7 +121,7 @@ export function createRoutes({ config, catalogs, store, runtime, terminals, git,
   add("POST", `${S}/ai/chat`, async ({ req, user, id }) => {
     store.get(user, id);
     const { messages, path } = await parseJson(req);
-    const file = path ? store.read(user, id, path) : null;
+    const file = path ? await files(user).read(user, id, path) : null;
     return ai.chat(user, { messages, file: file?.encoding === "utf-8" ? file : null });
   });
 

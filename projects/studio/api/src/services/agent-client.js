@@ -1,12 +1,15 @@
 import { readFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
 import { Duplex, PassThrough } from "node:stream";
+import { deflateSync } from "node:zlib";
 
-const AGENT = readFileSync(new URL("../../../runtime/agent/agent.py", import.meta.url));
+// Comprimido: Railway rechaza órdenes de más de 32 KB.
+const AGENT = deflateSync(readFileSync(new URL("../../../runtime/agent/agent.py", import.meta.url)), { level: 9 });
 const PING_MS = 15_000;
 
 /** Orden de shell que arranca el agente sin tener que copiar antes ningún archivo al sandbox. */
 export const agentCommand = () =>
-  `exec python3 -u -c "import base64;exec(base64.b64decode('${AGENT.toString("base64")}'))"`;
+  `exec python3 -u -c "import base64,zlib;exec(zlib.decompress(base64.b64decode('${AGENT.toString("base64")}')))"`;
 
 /**
  * Cliente del agente (`runtime/agent/agent.py`) sobre cualquier canal bidireccional de bytes.
@@ -15,7 +18,11 @@ export const agentCommand = () =>
 export function createAgentClient({ input, output }, { pingMs = PING_MS, readyMs = 30_000 } = {}) {
   /** @type {Map<string, any>} */
   const procs = new Map();
+  /** @type {Map<number, { resolve: Function, reject: Function }>} */
+  const calls = new Map();
+  let nextCall = 1;
   let closed = null;
+  const closeListeners = new Set();
   let answered = true;
   let markReady, failReady;
   const ready = new Promise((resolve, reject) => ([markReady, failReady] = [resolve, reject]));
@@ -33,8 +40,11 @@ export function createAgentClient({ input, output }, { pingMs = PING_MS, readyMs
     failReady(err);
     for (const p of procs.values()) p.fail(err);
     procs.clear();
+    for (const c of calls.values()) c.reject(err);
+    calls.clear();
     // Cerrar la entrada basta para que el agente mate sus procesos y termine.
     input.end();
+    for (const listener of closeListeners) listener(err);
   }
 
   const readyTimer = setTimeout(() => close(new Error("el agente no respondió")), readyMs);
@@ -57,6 +67,13 @@ export function createAgentClient({ input, output }, { pingMs = PING_MS, readyMs
       clearTimeout(readyTimer);
       return markReady();
     }
+    if (m.ev === "fs") {
+      const call = calls.get(m.id);
+      calls.delete(m.id);
+      if (m.error) call?.reject(Object.assign(new Error(m.message || m.error), { agentCode: m.error }));
+      else call?.resolve(m.result);
+      return;
+    }
     procs.get(m.proc)?.event(m);
   }
 
@@ -78,9 +95,21 @@ export function createAgentClient({ input, output }, { pingMs = PING_MS, readyMs
       return Boolean(closed);
     },
     close: () => close(),
+    onClose: (listener) => (closed ? listener(closed) : closeListeners.add(listener)),
+
+    /** Operación de archivos; los errores previstos llevan `agentCode`. */
+    async fs(action, args) {
+      await ready;
+      if (closed) throw closed;
+      return new Promise((resolve, reject) => {
+        const id = nextCall++;
+        calls.set(id, { resolve, reject });
+        send({ op: "fs", id, do: action, ...args });
+      });
+    },
 
     /** @returns {Promise<{ socket: Duplex, stderr: PassThrough, exit: Promise<number>, resize: Function, kill: Function }>} */
-    async spawn({ id, cmd, tty = false, env, cwd, cols, rows }) {
+    async spawn({ id = randomUUID(), cmd, tty = false, env, cwd, cols, rows }) {
       await ready;
       if (closed) throw closed;
       if (procs.has(id)) throw new Error("proc repetido");
@@ -133,6 +162,10 @@ export function createAgentClient({ input, output }, { pingMs = PING_MS, readyMs
       });
       return {
         socket, stderr, exit,
+        onOutput(listener) {
+          socket.on("data", (chunk) => listener("stdout", chunk));
+          stderr.on("data", (chunk) => listener("stderr", chunk));
+        },
         resize: async (cols, rows) => send({ op: "resize", proc: id, cols, rows }),
         async kill() {
           send({ op: "kill", proc: id });

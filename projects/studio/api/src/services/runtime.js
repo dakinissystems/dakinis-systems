@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { HttpError } from "../lib/http.js";
+import { createDemuxer } from "./docker.js";
 
 /**
  * Señala a todos los procesos de la sesión (setsid) del exec, incluidos los que el shell dejó
@@ -162,6 +163,7 @@ export function createRuntimeManager({ config, runtimes, docker }) {
       });
       return {
         socket,
+        onOutput: (listener) => socket.on("data", tty ? (chunk) => listener("stdout", chunk) : createDemuxer(listener)),
         resize: (cols, rows) => docker.resizeExec(execId, cols, rows),
         async kill() {
           await docker
@@ -175,8 +177,8 @@ export function createRuntimeManager({ config, runtimes, docker }) {
       };
     },
 
-    /** Elimina el contenedor. Si nunca se creó, no hace falta Docker. */
-    async remove(sessionId) {
+    /** Elimina el contenedor; los archivos están en el host. Si nunca se creó, no hace falta Docker. */
+    async remove({ id: sessionId }) {
       await pending.get(sessionId)?.catch(() => {});
       try {
         await docker.request("DELETE", `/containers/${nameOf(sessionId)}?force=true`);
@@ -219,6 +221,8 @@ export function createRuntimeManager({ config, runtimes, docker }) {
         await docker.request("DELETE", `/containers/${name}?force=true`).catch(() => {});
       }
     },
+
+    close() {},
 
     async status(session) {
       try {

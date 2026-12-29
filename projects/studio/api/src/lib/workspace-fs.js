@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { join } from "node:path";
 import { HttpError } from "./http.js";
 
@@ -13,6 +13,9 @@ const MAX_TREE_NODES = 5000;
 const LAZY_DIRS = new Set(["node_modules", ".venv", "venv", "__pycache__", "target", "dist", "build", ".next"]);
 
 const outside = () => new HttpError(400, "invalid_path", "la ruta atraviesa un enlace simbólico");
+
+/** @param {Buffer | null} data */
+export const contentHash = (data) => data && createHash("sha1").update(data).digest("hex");
 
 /** Valida una ruta relativa al workspace y devuelve sus componentes. */
 export function splitPath(path, { allowRoot = false } = {}) {
@@ -206,5 +209,24 @@ export function listTree(root, path, languageOf) {
   return {
     root: { name: start.at(-1) ?? "workspace", path: start.join("/") || "/", type: "folder", children },
     truncated,
+  };
+}
+
+/** Archivos en el disco del API (runtime Docker). Mismo contrato que `createSandboxFiles`. */
+export function createLocalFiles(rootOf) {
+  return {
+    read: async (s, path) => readRaw(rootOf(s.id), path),
+    type: async (s, path) => pathType(rootOf(s.id), path),
+    mkdir: async (s, path) => makeDir(rootOf(s.id), path),
+    remove: async (s, path) => void removePath(rootOf(s.id), path),
+    move: async (s, from, to) => movePath(rootOf(s.id), from, to),
+    tree: async (s, path, languageOf) => listTree(rootOf(s.id), path, languageOf),
+    /** @param {{ path: string, data: Buffer, expect: string | null }[]} writes @returns rutas cambiadas; si hay alguna no escribe */
+    async write(s, writes) {
+      const root = rootOf(s.id);
+      const changed = writes.filter((w) => contentHash(readRaw(root, w.path)) !== w.expect).map((w) => w.path);
+      if (!changed.length) for (const w of writes) writeRaw(root, w.path, w.data);
+      return changed;
+    },
   };
 }

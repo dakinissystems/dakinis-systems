@@ -19,11 +19,11 @@ export function jwt(claims = {}, { secret = SECRET, alg = "HS256" } = {}) {
   return `${input}.${createHmac("sha256", secret).update(input).digest("base64url")}`;
 }
 
-export async function startApp(env = {}, dataDir = mkdtempSync(join(tmpdir(), "studio-test-"))) {
+export async function startApp(env = {}, dataDir = mkdtempSync(join(tmpdir(), "studio-test-")), overrides) {
   const config = loadConfig({
     JWT_SECRET: SECRET, STUDIO_DATA_DIR: dataDir, PORT: "0", STUDIO_DEV_TOKEN: "dev-token", ...env,
   });
-  const app = createApp(config);
+  const app = createApp(config, overrides);
   await new Promise((r) => app.server.listen(0, "127.0.0.1", r));
   const { port } = app.server.address();
   const api = async (method, path, body, { token = jwt(), headers } = {}) => {
