@@ -1,21 +1,32 @@
 # Dakinis Studio API
 
-Facade for Session Manager + File Sync. OpenAPI: [`openapi.yaml`](./openapi.yaml).
+Backend de Dakinis Studio. Contrato: [`openapi.yaml`](./openapi.yaml) · Configuración: [`.env.example`](./.env.example).
 
-## Run
+## Uso
 
 ```powershell
-cd projects/studio/api
+npm install
+npm run runtimes -- node-22 python-3.13   # imágenes Docker de los runtimes
 npm run dev
+npm test                                  # sin Docker
+npm run test:runtime                      # con Docker e imagen node-22
 ```
 
-## Smoke
+## Cómo funciona
 
-```powershell
-curl http://127.0.0.1:4090/v1/health
-curl http://127.0.0.1:4090/v1/sessions
-curl http://127.0.0.1:4090/v1/catalog/runtimes
-curl "http://127.0.0.1:4090/v1/sessions/00000000-0000-4000-a000-000000000001/files/read?path=package.json"
-```
+- **Archivos**: en `STUDIO_DATA_DIR/sessions/<id>/workspace`. Cada archivo tiene su revisión; los cambios
+  hechos desde la terminal o Git también la suben, así que una edición sobre una versión vieja da 409.
+- **Runtime**: un contenedor por sesión, creado la primera vez que hace falta. Sin capabilities, usuario sin
+  privilegios, límites de memoria, CPU y procesos, y sin comunicación entre contenedores.
+- **Git y LSP** se ejecutan dentro de ese contenedor, nunca en el host.
+- **Terminales**: siguen vivas al desconectarse el cliente. Se pierden si se reinicia el API.
 
-MVP uses in-memory store with one demo session. Production → Postgres + Redis.
+## Producción
+
+- `JWT_SECRET` o `JWT_JWKS_URL` son obligatorios.
+- `STUDIO_RUNTIME_ROLES` y `STUDIO_DEPLOY_ROLES` vacíos no conceden acceso a nadie.
+- El API necesita el socket de Docker, que equivale a root en ese host: usa una máquina dedicada.
+  Un servicio normal de Railway no ofrece ese socket.
+- Los contenedores salen a internet. Bloquea en el firewall del host el acceso a la red interna y a los
+  metadatos del proveedor.
+- Una sola instancia: sesiones y terminales no se comparten entre réplicas.

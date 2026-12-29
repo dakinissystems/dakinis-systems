@@ -5,9 +5,12 @@
 
 | Path | Rol |
 |------|-----|
-| [`api/`](./api/) | Studio API facade (sessions, file sync) — Node 20+ |
+| [`api/`](./api/) | Studio API: sesiones, archivos, terminal, Git, LSP, IA, deploy — Node 22+ |
 | [`catalog/`](./catalog/) | Runtimes Docker + registro LSP (extensible) |
+| [`runtime/`](./runtime/) | Dockerfiles de los runtimes propios (Node, Python) |
 | [`docs/LANGUAGE-COMPATIBILITY.md`](./docs/LANGUAGE-COMPATIBILITY.md) | Compatibilidad con lenguajes actuales |
+
+> **Estado: 0.2.0 experimental.** Funciona en local; no desplegar hasta cerrar las validaciones de seguridad e infraestructura.
 
 ## Contratos
 
@@ -25,13 +28,17 @@ Auth: JWT Dakinis (`platform/auth`) — mismo token que Hub/AkoeNet.
 
 ## Desarrollo local
 
+Requiere Docker para terminal, Git y LSP; sin él solo funcionan los archivos.
+
 ```powershell
 cd projects/studio/api
-cp .env.example .env
 npm install
-npm run dev
-# http://127.0.0.1:4090/health
+npm run runtimes -- node-22   # construye la imagen (una vez)
+npm run dev                   # http://127.0.0.1:4090 · imprime el token de desarrollo
 ```
+
+En otra consola, `npm run dev` en `projects/dakinis-studio-mobile` y entra con ese token.
+El puerto 4090 coincide con `fitness-platform-api` de `compose.dev.yml`: usa `PORT` si levantas ambos.
 
 ## Cliente móvil
 
