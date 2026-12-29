@@ -3,9 +3,9 @@
   "version": 1,
   "description": "LSP Service registry — maps languageId (VS Code compatible) to language server. Extensible without API changes.",
   "servers": [
-    { "languageId": "typescript", "serverId": "typescript-language-server", "extensions": [".ts", ".tsx"], "phase": "mvp" },
-    { "languageId": "javascript", "serverId": "typescript-language-server", "extensions": [".js", ".jsx", ".mjs", ".cjs"], "phase": "mvp" },
-    { "languageId": "python", "serverId": "pyright", "extensions": [".py", ".pyi"], "phase": "mvp" },
+    { "languageId": "typescript", "serverId": "typescript-language-server", "command": ["typescript-language-server", "--stdio"], "extensions": [".ts", ".tsx"], "phase": "mvp" },
+    { "languageId": "javascript", "serverId": "typescript-language-server", "command": ["typescript-language-server", "--stdio"], "extensions": [".js", ".jsx", ".mjs", ".cjs"], "phase": "mvp" },
+    { "languageId": "python", "serverId": "pyright", "command": ["pyright-langserver", "--stdio"], "extensions": [".py", ".pyi"], "phase": "mvp" },
     { "languageId": "go", "serverId": "gopls", "extensions": [".go"], "phase": "growth" },
     { "languageId": "rust", "serverId": "rust-analyzer", "extensions": [".rs"], "phase": "growth" },
     { "languageId": "java", "serverId": "jdtls", "extensions": [".java"], "phase": "growth" },

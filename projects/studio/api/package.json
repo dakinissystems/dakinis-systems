@@ -1,16 +1,21 @@
 {
   "name": "dakinis-studio-api",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Dakinis Studio API — Session Manager + File Sync (language-agnostic)",
+  "description": "Dakinis Studio API — sesiones, archivos, terminal, Git, LSP, IA y deploy",
   "scripts": {
-    "dev": "node --watch src/server.js",
+    "dev": "node --env-file-if-exists=.env --watch-path=src src/server.js",
     "start": "node src/server.js",
+    "test": "node --test \"test/*.test.js\"",
+    "test:runtime": "node --test test/runtime/runtime.test.js",
+    "runtimes": "node scripts/runtimes.mjs",
     "health": "node -e \"fetch('http://127.0.0.1:'+(process.env.PORT||4090)+'/v1/health').then(r=>r.json()).then(console.log)\""
   },
   "engines": {
     "node": ">=22.24.0"
   },
-  "dependencies": {}
+  "dependencies": {
+    "ws": "^8.23.4"
+  }
 }

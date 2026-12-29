@@ -1,12 +1,12 @@
 {
   "service": "dakinis-studio-api",
-  "status": "scaffold",
-  "version": "0.1.0",
-  "description": "Dakinis Studio Cloud — Session Manager + File Sync. Language-agnostic API.",
+  "status": "experimental",
+  "version": "0.2.0",
+  "description": "Dakinis Studio Cloud — sesiones, archivos, terminal, Git, LSP, IA y deploy. API agnóstica al lenguaje.",
   "baseUrl": "https://api.dakinissystems.com/studio/v1",
   "localUrl": "http://127.0.0.1:4090/v1",
   "openApi": "projects/studio/api/openapi.yaml",
-  "auth": "Bearer JWT (platform/auth) — MVP scaffold open on /health and /catalog/*",
+  "auth": "Bearer JWT (platform/auth, HS256 o ES256/JWKS). Público solo /health y /catalog/*. Token de desarrollo fuera de producción.",
   "languageAgnostic": true,
   "catalogs": {
     "runtimes": "projects/studio/catalog/runtimes.json",
@@ -17,15 +17,16 @@
     "GET /sessions": "List dev sessions (multi-workspace)",
     "POST /sessions": "Body: { name, runtimeId, workspaceId?, repoUrl?, branch? }",
     "GET /sessions/:id": "Session metadata",
-    "DELETE /sessions/:id": "Detach session",
+    "DELETE /sessions/:id": "Detach y elimina el contenedor; ?purge=true borra también los archivos",
     "GET /sessions/:id/state": "UI state: tabs, cursors, terminals, git branch",
-    "PUT /sessions/:id/state": "Persist UI snapshot",
-    "POST /sessions/:id/switch": "Focus workspace"
+    "PUT /sessions/:id/state": "Persist UI snapshot; 409 si revision no es la vigente",
+    "POST /sessions/:id/switch": "Focus workspace",
+    "GET /me": "Usuario y funciones habilitadas"
   },
   "fileSync": {
-    "GET /sessions/:id/files/tree": "Tree snapshot",
-    "GET /sessions/:id/files/read": "Query: path, revision?",
-    "POST /sessions/:id/files/ops": "Body: { baseRevision?, ops: [ patch|insert|delete|rename|move|blob ] }"
+    "GET /sessions/:id/files/tree": "Árbol; ?path= para carpetas marcadas lazy",
+    "GET /sessions/:id/files/read": "Query: path",
+    "POST /sessions/:id/files/ops": "Body: { baseRevision?, ops: [ write|patch|insert|delete|rename|move|mkdir|remove ] } — baseRevision por op = revisión del archivo"
   },
   "catalog": {
     "GET /catalog/runtimes": "Docker runtime stacks (any Linux language)",
@@ -33,25 +34,47 @@
   },
   "websocket": {
     "url": "wss://api.dakinissystems.com/studio/ws",
-    "channels": ["file:ops", "terminal", "logs", "ai:stream"],
-    "status": "planned"
+    "channels": [
+      "file:ops",
+      "terminal",
+      "lsp"
+    ],
+    "status": "implemented",
+    "auth": "Primer mensaje { type: auth, token }"
   },
   "plannedServices": [
-    "pty",
-    "lsp-gateway",
-    "git",
-    "runtime-manager",
-    "deploy-engine",
     "agent-runtime",
-    "telemetry"
+    "telemetry",
+    "secret-manager",
+    "plugin-runtime",
+    "ai-streaming",
+    "blob-storage"
   ],
-  "consumers": ["dakinis-studio-mobile", "studio-web-future"],
+  "consumers": [
+    "dakinis-studio-mobile",
+    "studio-web-future"
+  ],
   "relatedDocs": [
     "projects/studio/README.md",
     "projects/studio/docs/LANGUAGE-COMPATIBILITY.md",
     "projects/dakinis-studio-mobile/docs/VISION.md"
   ],
   "notes": [
-    "status=scaffold — Studio Cloud experimental; not golden-path P0"
-  ]
+    "Funciona en local; sin desplegar: falta la ruta /studio en el gateway y un host con Docker para los runtimes"
+  ],
+  "runtime": {
+    "GET /sessions/:id/runtime": "Estado del contenedor",
+    "GET /sessions/:id/terminals": "Terminales vivas"
+  },
+  "git": {
+    "GET /sessions/:id/git/{status,diff,log,branches}": "Lectura",
+    "POST /sessions/:id/git/{setup,checkout,commit,push,pull}": "credentials? solo se usa en esa petición"
+  },
+  "ai": {
+    "POST /sessions/:id/ai/chat": "Body: { messages, path? } → dakinis-ai"
+  },
+  "deploy": {
+    "GET /deploy/services": "Solo STUDIO_DEPLOY_TARGETS",
+    "POST /deploy/services/:id/redeploy": "Redeploy en Railway"
+  }
 }
