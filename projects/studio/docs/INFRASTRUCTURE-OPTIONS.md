@@ -75,6 +75,19 @@ la imagen propia, Python, la copia externa, varios usuarios a la vez y la latenc
 4. Las operaciones de Git con credenciales se quedan fuera del sandbox del usuario.
 5. Reposo a los 5 minutos, destrucción automática desactivada y copia periódica fuera del sandbox.
 
+### Estado
+
+- **Entorno**: `studio` (`0e121c5a-9a03-4be7-9305-665590c437ee`), vacío, dentro del proyecto `vivacious-fascination`.
+  Comparte proyecto con Chat y Mythos, que siguen en `production`.
+- **Hecho**: agente (`runtime/agent/agent.py`) y su cliente (`api/src/services/agent-client.js`), con terminal, cambio de
+  tamaño, ejecución y cierre de procesos. Todavía no están conectados al API. Las pruebas pasan en Docker y en un
+  sandbox de Railway, usando el CLI como canal. Si el API cae sin avisar, el agente termina a los 60 s.
+- **Falta**: canal con token de proyecto, crear y dormir sandboxes desde el API, archivos y revisiones en el agente,
+  Git con credenciales y copia externa.
+
+Para repetir la prueba contra un sandbox real (en Windows, con la ruta completa a `railway.exe`):
+`STUDIO_AGENT_SHELL='["railway","sandbox","exec","-p","<proyecto>","-e","<entorno>","--id","<id>","--"]' node --test test/runtime/agent.test.js`
+
 En el código, el cambio se concentra en `services/runtime.js`, `services/docker.js` y `lib/workspace-fs.js`.
 
 ## Fuentes
