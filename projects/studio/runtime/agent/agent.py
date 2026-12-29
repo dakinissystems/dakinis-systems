@@ -4,6 +4,7 @@ Multiplexa procesos (con o sin PTY) sobre un único canal stdin/stdout, una lín
   -> {op: spawn, proc, cmd, tty?, env?, cwd?, cols?, rows?} | {op: input, proc, d} | {op: eof, proc}
      {op: resize, proc, cols, rows} | {op: kill, proc} | {op: ping} | {op: fs, id, do, ...}
   <- {ev: ready} | {ev: started, proc} | {ev: out, proc, s: 1|2, d} | {ev: exit, proc, code}
+     {ev: ack, proc} por cada `input` entregado al proceso
      {ev: error, proc, message} | {ev: pong} | {ev: fs, id, result} | {ev: fs, id, error, message}
 `d` va en base64. Si el canal se cierra o el API deja de enviar mensajes, el agente mata todos los
 procesos y termina: un shell huérfano impediría que el sandbox se durmiera y seguiría facturando.
@@ -114,6 +115,7 @@ class Proc:
                 view = memoryview(data)
                 while view:
                     view = view[os.write(self.stdin, view):]
+                send(ev="ack", proc=self.id)
             except OSError:
                 break
         os.close(self.stdin)

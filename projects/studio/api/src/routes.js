@@ -95,6 +95,11 @@ export function createRoutes({ config, catalogs, store, runtime, terminals, git,
     return store.get(user, id);
   };
   add("GET", `${S}/runtime`, ({ user, id }) => runtime.status(session(user, id)));
+  add("POST", `${S}/runtime/restore`, ({ user, id }) => {
+    const s = session(user, id);
+    if (!runtime.restore) throw new HttpError(501, "not_implemented", "Este servidor guarda los archivos en su propio disco");
+    return runtime.restore(s);
+  });
   add("GET", `${S}/terminals`, ({ user, id }) => ({ items: terminals.list(session(user, id).id) }));
 
   const changed = async (id, work) => {

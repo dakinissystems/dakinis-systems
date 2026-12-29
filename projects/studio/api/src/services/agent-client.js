@@ -1,11 +1,14 @@
 import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
-import { Duplex, PassThrough } from "node:stream";
+import { Duplex, PassThrough, Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import { deflateSync } from "node:zlib";
 
 // Comprimido: Railway rechaza órdenes de más de 32 KB.
 const AGENT = deflateSync(readFileSync(new URL("../../../runtime/agent/agent.py", import.meta.url)), { level: 9 });
 const PING_MS = 15_000;
+/** Trozos de entrada sin confirmar por proceso; el agente admite 256 en cola. */
+const WINDOW = 64;
 
 /** Orden de shell que arranca el agente sin tener que copiar antes ningún archivo al sandbox. */
 export const agentCommand = () =>
@@ -117,13 +120,22 @@ export function createAgentClient({ input, output }, { pingMs = PING_MS, readyMs
       let settle, abort;
       const exit = new Promise((resolve, reject) => ([settle, abort] = [resolve, reject]));
       exit.catch(() => {});
+      let unacked = 0;
+      let resume = null;
+      const release = () => {
+        const done = resume;
+        resume = null;
+        done?.(closed);
+      };
       const socket = new Duplex({
         read() {},
         write(chunk, _enc, done) {
           for (let i = 0; i < chunk.length; i += 64 * 1024) {
             send({ op: "input", proc: id, d: chunk.toString("base64", i, i + 64 * 1024) });
+            unacked++;
           }
-          done(closed);
+          if (unacked < WINDOW || closed || !procs.has(id)) done(closed);
+          else resume = done;
         },
         final(done) {
           send({ op: "eof", proc: id });
@@ -135,6 +147,7 @@ export function createAgentClient({ input, output }, { pingMs = PING_MS, readyMs
         let started = false;
         const finish = () => {
           procs.delete(id);
+          release();
           socket.push(null);
           stderr.end();
         };
@@ -143,6 +156,8 @@ export function createAgentClient({ input, output }, { pingMs = PING_MS, readyMs
             if (m.ev === "started") {
               started = true;
               resolve();
+            } else if (m.ev === "ack") {
+              if (--unacked < WINDOW) release();
             } else if (m.ev === "out") (m.s === 2 ? stderr : { write: (d) => socket.push(d) }).write(Buffer.from(m.d, "base64"));
             else if (m.ev === "exit") {
               finish();
@@ -186,7 +201,8 @@ export function createAgentClient({ input, output }, { pingMs = PING_MS, readyMs
       proc.socket.on("data", collect("stdout"));
       proc.stderr.on("data", collect("stderr"));
       const ended = Promise.all([proc.socket, proc.stderr].map((s) => new Promise((r) => s.once("end", r))));
-      proc.socket.end(stdin);
+      const fed = stdin instanceof Readable ? pipeline(stdin, proc.socket) : void proc.socket.end(stdin);
+      fed?.catch(() => proc.kill());
       let timedOut = false;
       const timer = setTimeout(() => {
         timedOut = true;
@@ -194,7 +210,7 @@ export function createAgentClient({ input, output }, { pingMs = PING_MS, readyMs
       }, timeoutMs);
       try {
         const code = await proc.exit;
-        await ended;
+        await Promise.all([ended, fed]);
         return {
           code: timedOut ? 124 : code,
           stdout: Buffer.concat(chunks.stdout).toString("utf8"),

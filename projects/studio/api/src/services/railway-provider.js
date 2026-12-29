@@ -2,6 +2,9 @@ import { PassThrough, Writable } from "node:stream";
 import { Sandbox, SandboxNotFoundError } from "railway";
 import { HttpError } from "../lib/http.js";
 import { agentCommand } from "./agent-client.js";
+import { workspaceLost } from "./sandbox-runtime.js";
+
+const GONE = ["DESTROYED", "DESTROYING", "FAILED"];
 
 /** Plantilla del runtime: Railway la construye una vez y la reutiliza mientras no cambien los pasos. */
 export function runtimeTemplate(runtime) {
@@ -26,8 +29,8 @@ export function createRailwayProvider({ config, runtimes }) {
       if (!(err instanceof SandboxNotFoundError)) throw err;
     }
     // Nunca se sustituye por uno vacío: ocultaría que los archivos se han perdido.
-    if (!sandbox || ["DESTROYED", "DESTROYING", "FAILED"].includes(sandbox.status)) {
-      throw new HttpError(410, "workspace_lost", "La máquina de este workspace ya no existe");
+    if (!sandbox || GONE.includes(sandbox.status)) {
+      throw workspaceLost();
     }
     return sandbox;
   }
@@ -46,6 +49,14 @@ export function createRailwayProvider({ config, runtimes }) {
         destroyAfterIdleMinutes: config.railway.destroyAfterIdleMinutes,
       });
       return sandbox.id;
+    },
+
+    /** Máquina mínima de un solo uso. Si el API muere a medias, Railway la destruye sola. */
+    async createOnce() {
+      const sandbox = await Sandbox.create({
+        ...auth, resources: { cpu: 1, memoryGB: 1 }, networkIsolation: "ISOLATED", destroyAfterIdleMinutes: 5,
+      });
+      return { id: sandbox.id, env: {} };
     },
 
     async open(id) {
@@ -70,6 +81,15 @@ export function createRailwayProvider({ config, runtimes }) {
         await (await Sandbox.connect(id, auth)).destroy();
       } catch (err) {
         if (!(err instanceof SandboxNotFoundError)) throw err;
+      }
+    },
+
+    async exists(id) {
+      try {
+        return !GONE.includes((await Sandbox.connect(id, auth)).status);
+      } catch (err) {
+        if (err instanceof SandboxNotFoundError) return false;
+        throw err;
       }
     },
 

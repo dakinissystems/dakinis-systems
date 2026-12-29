@@ -141,6 +141,8 @@ export function createSessionStore({ dataDir, runtimes, maxSessionsPerUser }) {
     touch,
     useFiles: (next) => (files = next),
 
+    backupFile: (id) => join(dir(id), "backup.tgz"),
+
     /** Recuerda qué sandbox contiene los archivos de la sesión. */
     setSandbox(id, sandboxId) {
       const s = sessions.get(id);

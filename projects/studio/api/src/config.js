@@ -65,6 +65,8 @@ export function loadConfig(env = process.env) {
         // Sin actividad del usuario se corta el agente, y el sandbox se duerme poco después.
         idleMs: (Number(env.STUDIO_IDLE_MINUTES) || 30) * 60_000,
         sleepAfterIdleMinutes: 2,
+        backupMs: (Number(env.STUDIO_BACKUP_MINUTES) || 30) * 60_000,
+        backupMaxBytes: (Number(env.STUDIO_BACKUP_MAX_MB) || 512) * 1024 * 1024,
         // 0: nunca se destruye solo. Un sandbox destruido pierde los archivos del workspace.
         destroyAfterIdleMinutes: Number(env.STUDIO_RAILWAY_DESTROY_MINUTES) || 0,
       },
