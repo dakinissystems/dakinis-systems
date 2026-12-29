@@ -26,7 +26,9 @@ export function splitPath(path, { allowRoot = false } = {}) {
   const parts = clean.split("/");
   for (const p of parts) {
     if (!p || p === "." || p === ".." || /[\0\\]/.test(p) || Buffer.byteLength(p) > 255) throw bad("ruta no válida");
-    if (p.toLowerCase() === ".git") throw bad("la carpeta .git no es accesible por esta API");
+    if (p === "__proto__") throw bad("nombre reservado");
+    // GIT~1 es el nombre corto que NTFS da a .git.
+    if (/^\.git$|^git~\d+$/i.test(p)) throw bad("la carpeta .git no es accesible por esta API");
     if (process.platform === "win32" && (/[<>:"|?*\x00-\x1f]|[. ]$/.test(p) || WIN_RESERVED.test(p))) {
       throw bad("nombre no admitido en Windows");
     }

@@ -685,6 +685,7 @@ components:
       required: [token]
       properties:
         username: { type: string, default: x-access-token }
+        host: { type: string, default: github.com, description: Only for sessions without repoUrl; the token is sent to no other host }
         token: { type: string }
 
     OpWrite:

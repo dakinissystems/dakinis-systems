@@ -66,6 +66,11 @@ export function loadConfig(env = process.env) {
       // Ruta del directorio de datos vista por el daemon (si el API corre en un contenedor).
       hostDataDir: env.STUDIO_HOST_DATA_DIR || dataDir,
       network: env.STUDIO_DOCKER_NETWORK || "dakinis-studio",
+      // "none": sin red. "open": internet y también la red del host; requiere firewall (ver README).
+      egress: parseEgress(env.STUDIO_RUNTIME_EGRESS || (production ? "none" : "open")),
+      // Runtime OCI alternativo con más aislamiento, p. ej. "runsc" (gVisor).
+      ociRuntime: env.STUDIO_OCI_RUNTIME || "",
+      gitCaFile: env.STUDIO_GIT_CA_FILE || "",
       memoryBytes: (Number(env.STUDIO_RUNTIME_MEMORY_MB) || 2048) * 1024 * 1024,
       cpus: Number(env.STUDIO_RUNTIME_CPUS) || 2,
       maxTerminals: Number(env.STUDIO_MAX_TERMINALS) || 5,
@@ -81,6 +86,11 @@ export function loadConfig(env = process.env) {
       targets: parseTargets(env.STUDIO_DEPLOY_TARGETS),
     },
   };
+}
+
+function parseEgress(value) {
+  if (!["none", "open"].includes(value)) throw new Error("STUDIO_RUNTIME_EGRESS debe ser none u open");
+  return value;
 }
 
 function parseTargets(raw) {

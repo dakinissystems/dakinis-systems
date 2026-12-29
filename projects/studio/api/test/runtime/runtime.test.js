@@ -35,6 +35,17 @@ test("git: iniciar, commit, diff, ramas y push fallido", async () => {
   assert.equal((await app.api("POST", `${S()}/git/push`, { credentials: { token: "t0k" } })).status, 422);
 });
 
+test("git: operaciones simultáneas no chocan por index.lock", async () => {
+  await ops([{ op: "write", path: "c.txt", content: "0" }]);
+  const calls = [];
+  for (let i = 0; i < 6; i++) {
+    calls.push(app.api("GET", `${S()}/git/status`));
+    calls.push(app.api("POST", `${S()}/git/checkout`, { branch: `par-${i}`, create: true }));
+  }
+  calls.push(app.api("POST", `${S()}/git/commit`, { message: "paralelo" }));
+  assert.deepEqual([...new Set((await Promise.all(calls)).map((r) => r.status))], [200]);
+});
+
 test("terminal: PTY real, aislada, sobrevive a la reconexión", async () => {
   ws.send({ channel: "terminal", type: "open", reqId: 1, sessionId: id, cols: 91, rows: 30 });
   const { terminalId } = await ws.until((m) => m.type === "opened" && m.reqId === 1);

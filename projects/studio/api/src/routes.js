@@ -59,10 +59,16 @@ export function createRoutes({ config, catalogs, store, runtime, terminals, git,
   add("GET", S, ({ user, id }) => store.view(user, id));
   add("DELETE", S, async ({ user, id, query }) => {
     const purge = query.get("purge") === "true";
-    store.get(user, id);
+    // Desvincular primero impide que otra petición recree el contenedor durante el borrado.
+    store.remove(user, id, { purge: false });
+    try {
+      await runtime.remove(id);
+    } catch (err) {
+      store.switchTo(user, id);
+      throw err;
+    }
     await terminals.closeSession(id);
-    await runtime.remove(id);
-    store.remove(user, id, { purge });
+    if (purge) store.remove(user, id, { purge });
     return null;
   });
   add("GET", `${S}/state`, ({ user, id }) => store.getState(user, id));
