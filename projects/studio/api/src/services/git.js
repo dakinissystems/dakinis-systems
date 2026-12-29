@@ -28,30 +28,90 @@ export function parseStatus(raw) {
   return out;
 }
 
+const ISOLATED_PRELUDE = `
+origin=$1 url=$2; shift 2
+git config --file /tmp/gitconfig "credential.$origin.helper" \\
+  '!f() { [ "$1" = get ] && echo "username=$STUDIO_GIT_USER" && echo "password=$STUDIO_GIT_TOKEN"; }; f'
+git init -q --bare /tmp/repo
+`;
+const PUSH = `
+echo /workspace/.git/objects > /tmp/repo/objects/info/alternates
+git push "$url" "$1:refs/heads/$2"
+`;
+// Los objetos se escriben directamente en el workspace; las referencias las aplica después el API.
+const FETCH = `
+export GIT_OBJECT_DIRECTORY=/workspace/.git/objects
+seed=$1; shift
+[ "$seed" = - ] || git update-ref refs/studio/seed "$seed"
+git fetch -q --no-tags "$url" "$@"
+git for-each-ref --format='%(objectname) %(refname)' refs/remotes/origin refs/tags
+`;
+
 export function createGitService({ runtime }) {
   /** Git siempre corre dentro del contenedor: hooks y config del repo no tocan el host. */
-  async function git(session, args, { credentials, timeoutMs, allowFail = false } = {}) {
-    const cmd = ["git", "-c", "safe.directory=/workspace"];
-    const env = ["GIT_TERMINAL_PROMPT=0"];
-    if (credentials) {
-      const { username = "x-access-token", token } = credentials;
-      if (typeof token !== "string" || typeof username !== "string" || /[\r\n\0]/.test(token + username)) {
-        throw new HttpError(400, "bad_request", "credenciales no válidas");
-      }
-      // El token va en el entorno del proceso: ni en argumentos ni en .git/config.
-      env.push(`STUDIO_GIT_USER=${username}`, `STUDIO_GIT_TOKEN=${token}`);
-      cmd.push(
-        "-c", "credential.helper=",
-        "-c", 'credential.helper=!f() { echo "username=$STUDIO_GIT_USER"; echo "password=$STUDIO_GIT_TOKEN"; }; f',
-      );
+  async function git(session, args, { timeoutMs, allowFail = false } = {}) {
+    const result = await runtime.exec(session, {
+      cmd: ["git", ...args], timeoutMs,
+      // Sin bloqueos opcionales, un `status` no choca con el git que se use en la terminal.
+      env: ["GIT_TERMINAL_PROMPT=0", "GIT_OPTIONAL_LOCKS=0"],
+    });
+    return allowFail ? result : check(result);
+  }
+
+  function check(result) {
+    if (result.code === 0) return result;
+    const text = (result.stderr || result.stdout).trim().slice(-1500);
+    if (/not a git repository/i.test(text)) throw new HttpError(409, "git_not_initialized", "El workspace no es un repositorio Git");
+    throw new HttpError(422, "git_failed", text || `git terminó con código ${result.code}`);
+  }
+
+  /**
+   * Operación con token. Corre en un contenedor aparte y con un repositorio temporal que solo
+   * comparte los objetos: ni los procesos del workspace ven el token, ni su .git/config, hooks o
+   * filtros (que el código del usuario controla) se ejecutan junto a él.
+   */
+  async function withToken(session, { username = "x-access-token", token }, url, script, args, timeoutMs) {
+    if (typeof token !== "string" || !token || typeof username !== "string" || /[\r\n\0]/.test(token + username)) {
+      throw new HttpError(400, "bad_request", "credenciales no válidas");
     }
-    const result = await runtime.exec(session, { cmd: [...cmd, ...args], env, timeoutMs });
-    if (result.code !== 0 && !allowFail) {
-      const text = (result.stderr || result.stdout).trim().slice(-1500);
-      if (/not a git repository/i.test(text)) throw new HttpError(409, "git_not_initialized", "El workspace no es un repositorio Git");
-      throw new HttpError(422, "git_failed", text || `git terminó con código ${result.code}`);
+    return check(await runtime.isolated(session, {
+      cmd: ["sh", "-ec", ISOLATED_PRELUDE + script, "git", url.origin, url.href, ...args],
+      env: [
+        "GIT_TERMINAL_PROMPT=0", "GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_GLOBAL=/tmp/gitconfig", "GIT_DIR=/tmp/repo",
+        `STUDIO_GIT_USER=${username}`, `STUDIO_GIT_TOKEN=${token}`,
+      ],
+      timeoutMs,
+    }));
+  }
+
+  /** URL a la que se permite enviar el token: el workspace puede reescribir su remoto. */
+  async function tokenRemote(session, credentials) {
+    const raw = (await git(session, ["remote", "get-url", "origin"], { allowFail: true })).stdout.trim();
+    const expected = session.repoUrl ? new URL(session.repoUrl).host : String(credentials.host || "github.com");
+    let url = null;
+    try {
+      url = new URL(raw);
+    } catch {
+      /* se rechaza abajo */
     }
-    return result;
+    if (url?.protocol !== "https:" || url.username || url.password || url.host !== expected) {
+      throw new HttpError(422, "remote_not_allowed", `El remoto origin debe ser https://${expected}/… para usar un token`);
+    }
+    return url;
+  }
+
+  async function fetchWithToken(session, credentials, url, refspecs, seed) {
+    const { stdout } = await withToken(session, credentials, url, FETCH, [seed || "-", ...refspecs], 10 * 60_000);
+    const updates = stdout.split("\n").filter(Boolean).map((line) => {
+      const m = /^([0-9a-f]{40,64}) (refs\/(?:remotes\/origin|tags)\/[^\s~^:?*[\\]+)$/.exec(line);
+      if (!m) throw new HttpError(422, "git_failed", "referencia remota no admitida");
+      return `update ${m[2]} ${m[1]}\n`;
+    });
+    for (let i = 0; i < updates.length; i += 300) {
+      check(await runtime.exec(session, {
+        cmd: ["sh", "-c", 'printf %s "$0" | git update-ref --stdin', updates.slice(i, i + 300).join("")],
+      }));
+    }
   }
 
   const paths = (list) => {
@@ -64,7 +124,7 @@ export function createGitService({ runtime }) {
   const service = {
     async status(session) {
       try {
-        const { stdout } = await git(session, ["status", "--porcelain=v2", "--branch", "-z"]);
+        const { stdout } = await git(session, ["status", "--porcelain=v2", "--branch", "--untracked-files=all", "-z"]);
         return parseStatus(stdout);
       } catch (err) {
         if (err.payload?.error === "git_not_initialized") return { initialized: false, files: [] };
@@ -78,9 +138,15 @@ export function createGitService({ runtime }) {
         await git(session, ["init", "-b", session.branch]);
         return service.status(session);
       }
-      await git(session, ["clone", "--branch", session.branch, "--", session.repoUrl, "."], {
-        credentials, timeoutMs: 10 * 60_000,
-      });
+      if (credentials) {
+        await git(session, ["init", "-b", session.branch]);
+        await git(session, ["remote", "add", "origin", session.repoUrl]);
+        await fetchWithToken(session, credentials, new URL(session.repoUrl),
+          ["+refs/heads/*:refs/remotes/origin/*", "+refs/tags/*:refs/tags/*"]);
+        await git(session, ["checkout", "-B", session.branch, "--track", `origin/${session.branch}`], { timeoutMs: 5 * 60_000 });
+      } else {
+        await git(session, ["clone", "--branch", session.branch, "--", session.repoUrl, "."], { timeoutMs: 10 * 60_000 });
+      }
       return service.status(session);
     },
 
@@ -132,17 +198,46 @@ export function createGitService({ runtime }) {
     async push(session, { credentials } = {}) {
       const { branch } = await service.status(session);
       if (!branch) throw new HttpError(409, "detached_head", "No hay una rama activa");
-      await git(session, ["push", "-u", "origin", `refs/heads/${branch}:refs/heads/${branch}`], {
-        credentials, timeoutMs: 5 * 60_000,
-      });
+      branchName(branch);
+      if (!credentials) {
+        await git(session, ["push", "-u", "origin", `refs/heads/${branch}:refs/heads/${branch}`], { timeoutMs: 5 * 60_000 });
+        return service.status(session);
+      }
+      const url = await tokenRemote(session, credentials);
+      const sha = (await git(session, ["rev-parse", "--verify", `refs/heads/${branch}^{commit}`])).stdout.trim();
+      await withToken(session, credentials, url, PUSH, [sha, branch], 5 * 60_000);
+      await git(session, ["update-ref", `refs/remotes/origin/${branch}`, sha]);
+      await git(session, ["branch", `--set-upstream-to=origin/${branch}`, branch], { allowFail: true });
       return service.status(session);
     },
 
     async pull(session, { credentials } = {}) {
       // Solo avance rápido: un conflicto a medias es difícil de resolver desde el móvil.
-      await git(session, ["pull", "--ff-only"], { credentials, timeoutMs: 5 * 60_000 });
+      if (!credentials) {
+        await git(session, ["pull", "--ff-only"], { timeoutMs: 5 * 60_000 });
+        return service.status(session);
+      }
+      const { branch } = await service.status(session);
+      if (!branch) throw new HttpError(409, "detached_head", "No hay una rama activa");
+      branchName(branch);
+      const url = await tokenRemote(session, credentials);
+      const tracking = `refs/remotes/origin/${branch}`;
+      const seed = (await git(session, ["rev-parse", "--verify", "-q", `${tracking}^{commit}`], { allowFail: true })).stdout.trim();
+      await fetchWithToken(session, credentials, url, [`+refs/heads/${branch}:${tracking}`], seed);
+      await git(session, ["merge", "--ff-only", tracking], { timeoutMs: 5 * 60_000 });
       return service.status(session);
     },
   };
-  return service;
+
+  // Una operación a la vez por workspace: dos simultáneas chocarían por .git/index.lock.
+  const tails = new Map();
+  const queued = (fn) => (session, ...args) => {
+    const run = (tails.get(session.id) ?? Promise.resolve()).then(() => fn(session, ...args));
+    const tail = run.catch(() => {}).then(() => {
+      if (tails.get(session.id) === tail) tails.delete(session.id);
+    });
+    tails.set(session.id, tail);
+    return run;
+  };
+  return Object.fromEntries(Object.entries(service).map(([name, fn]) => [name, queued(fn)]));
 }

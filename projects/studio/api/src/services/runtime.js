@@ -1,3 +1,4 @@
+import { createHash, randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { HttpError } from "../lib/http.js";
 
@@ -48,57 +49,81 @@ export function createRuntimeManager({ config, runtimes, docker }) {
     return networkReady;
   }
 
+  function containerSpec({ image, network, mounts, env, restart }) {
+    return {
+      Image: image,
+      User: user,
+      Entrypoint: ["sleep", "infinity"],
+      Cmd: [],
+      WorkingDir: "/workspace",
+      Env: env,
+      HostConfig: {
+        Mounts: mounts,
+        NetworkMode: network,
+        Init: true,
+        ReadonlyRootfs: true,
+        Tmpfs: { "/tmp": "rw,exec,nosuid,nodev,size=512m,mode=1777" },
+        Memory: config.memoryBytes,
+        MemorySwap: config.memoryBytes,
+        NanoCpus: config.cpus * 1e9,
+        PidsLimit: 512,
+        CapDrop: ["ALL"],
+        SecurityOpt: ["no-new-privileges"],
+        ...(config.ociRuntime ? { Runtime: config.ociRuntime } : {}),
+        ...(restart ? { RestartPolicy: { Name: restart } } : {}),
+      },
+    };
+  }
+
+  async function create(name, spec, runtimeId) {
+    if (spec.HostConfig.NetworkMode === config.network) await ensureNetwork();
+    try {
+      await docker.request("POST", `/containers/create?name=${name}`, spec);
+    } catch (err) {
+      if (err.dockerStatus !== 404) throw err;
+      throw new HttpError(
+        503, "runtime_image_missing",
+        `Falta la imagen ${spec.Image}. En el servidor: npm run runtimes -- ${runtimeId}`,
+      );
+    }
+  }
+
   async function start(session) {
     const image = runtimes.get(session.runtimeId)?.image;
     if (!image) {
       throw new HttpError(503, "runtime_unavailable", `El runtime ${session.runtimeId} no define imagen`);
     }
     const name = nameOf(session.id);
+    const base = join(config.hostDataDir, "sessions", session.id);
+    const spec = containerSpec({
+      image,
+      network: config.egress === "open" ? config.network : "none",
+      mounts: [
+        { Type: "bind", Source: join(base, "workspace"), Target: "/workspace" },
+        { Type: "bind", Source: join(base, "home"), Target: "/home/studio" },
+      ],
+      env: [
+        "HOME=/home/studio", "TERM=xterm-256color", "LANG=C.UTF-8",
+        // En Docker Desktop el montaje pertenece a otro usuario y git lo rechazaría.
+        "GIT_CONFIG_COUNT=1", "GIT_CONFIG_KEY_0=safe.directory", "GIT_CONFIG_VALUE_0=/workspace",
+      ],
+      restart: "unless-stopped",
+    });
+    // Un contenedor creado con otra configuración conservaría permisos antiguos: se recrea.
+    const hash = createHash("sha256").update(JSON.stringify(spec)).digest("hex").slice(0, 16);
+    spec.Labels = { "com.dakinissystems.studio.session": session.id, "com.dakinissystems.studio.spec": hash };
     let info = null;
     try {
       info = await docker.request("GET", `/containers/${name}/json`);
     } catch (err) {
       if (err.dockerStatus !== 404) throw err;
     }
-    if (info?.State.Running) return name;
-    if (!info) {
-      await ensureNetwork();
-      const base = join(config.hostDataDir, "sessions", session.id);
-      try {
-        await docker.request("POST", `/containers/create?name=${name}`, {
-          Image: image,
-          User: user,
-          Entrypoint: ["sleep", "infinity"],
-          Cmd: [],
-          WorkingDir: "/workspace",
-          Env: ["HOME=/home/studio", "TERM=xterm-256color", "LANG=C.UTF-8"],
-          Labels: { "com.dakinissystems.studio.session": session.id },
-          HostConfig: {
-            Mounts: [
-              { Type: "bind", Source: join(base, "workspace"), Target: "/workspace" },
-              { Type: "bind", Source: join(base, "home"), Target: "/home/studio" },
-            ],
-            NetworkMode: config.network,
-            Init: true,
-            Memory: config.memoryBytes,
-            MemorySwap: config.memoryBytes,
-            NanoCpus: config.cpus * 1e9,
-            PidsLimit: 512,
-            CapDrop: ["ALL"],
-            SecurityOpt: ["no-new-privileges"],
-            RestartPolicy: { Name: "unless-stopped" },
-          },
-        });
-      } catch (err) {
-        if (err.dockerStatus === 404) {
-          throw new HttpError(
-            503, "runtime_image_missing",
-            `Falta la imagen ${image}. En el servidor: npm run runtimes -- ${session.runtimeId}`,
-          );
-        }
-        throw err;
-      }
+    if (info && info.Config.Labels?.["com.dakinissystems.studio.spec"] !== hash) {
+      await docker.request("DELETE", `/containers/${name}?force=true`);
+      info = null;
     }
+    if (info?.State.Running) return name;
+    if (!info) await create(name, spec, session.runtimeId);
     await docker.request("POST", `/containers/${name}/start`);
     return name;
   }
@@ -158,6 +183,40 @@ export function createRuntimeManager({ config, runtimes, docker }) {
       } catch (err) {
         const noDaemon = ["ENOENT", "ECONNREFUSED"].includes(err.code);
         if (err.dockerStatus !== 404 && !noDaemon) throw unavailable(err);
+      }
+    },
+
+    /**
+     * Contenedor de un solo uso para manejar credenciales: monta el workspace, pero no comparte
+     * procesos con él, así que el código del usuario no puede leer el entorno.
+     */
+    async isolated(session, options) {
+      const image = runtimes.get(session.runtimeId)?.image;
+      if (!image) throw new HttpError(503, "runtime_unavailable", "El runtime no define imagen");
+      const name = `dakinis-studio-once-${randomUUID()}`;
+      const mounts = [
+        { Type: "bind", Source: join(config.hostDataDir, "sessions", session.id, "workspace"), Target: "/workspace" },
+      ];
+      const env = ["HOME=/tmp", "LANG=C.UTF-8"];
+      if (config.gitCaFile) {
+        mounts.push({ Type: "bind", Source: config.gitCaFile, Target: "/etc/studio-ca.pem", ReadOnly: true });
+        env.push("GIT_SSL_CAINFO=/etc/studio-ca.pem");
+      }
+      // Necesita red aunque el workspace no la tenga: solo ejecuta git contra una URL validada.
+      const spec = containerSpec({ image, network: config.network, mounts, env });
+      spec.WorkingDir = "/tmp";
+      // Si el API muere a medias, el contenedor termina y se borra solo.
+      spec.Entrypoint = ["sleep", String(Math.ceil((options.timeoutMs ?? 60_000) / 1000) + 60)];
+      spec.HostConfig.AutoRemove = true;
+      spec.Labels = { "com.dakinissystems.studio.once": session.id };
+      try {
+        await create(name, spec, session.runtimeId);
+        await docker.request("POST", `/containers/${name}/start`);
+        return await docker.exec(name, options);
+      } catch (err) {
+        throw unavailable(err);
+      } finally {
+        await docker.request("DELETE", `/containers/${name}?force=true`).catch(() => {});
       }
     },
 

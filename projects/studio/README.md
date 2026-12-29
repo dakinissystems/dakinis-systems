@@ -17,6 +17,13 @@
 - OpenAPI 3.1: [`api/openapi.yaml`](./api/openapi.yaml)
 - Referencia monorepo: [`../../docs/contracts/studio-api.json`](../../docs/contracts/studio-api.json)
 
+## Validación y siguientes decisiones
+
+- [Resultados de la validación](./docs/VALIDATION-0.2.0.md)
+- [Revisión de seguridad](./docs/SECURITY-REVIEW.md)
+- [Opciones de infraestructura](./docs/INFRASTRUCTURE-OPTIONS.md)
+- [Integración con el gateway](./docs/GATEWAY-INTEGRATION.md) (diseño)
+
 ## Gateway (futuro)
 
 ```
