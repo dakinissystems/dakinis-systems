@@ -47,6 +47,22 @@ git fetch -q --no-tags "$url" "$@"
 git for-each-ref --format='%(objectname) %(refname)' refs/remotes/origin refs/tags
 `;
 
+// Variantes para runtimes sin disco común: los objetos viajan como paquetes de Git (`transfer`).
+const PUSH_PACK = `
+git index-pack --stdin >/dev/null
+git push "$url" "$1:refs/heads/$2"
+`;
+const FETCH_PACK = `
+shift
+git fetch -q --no-tags "$url" "$@"
+git for-each-ref --format='%(objectname) %(refname)' refs/remotes/origin refs/tags
+`;
+const packCommit = (sha) => ["sh", "-c", 'echo "$0" | git pack-objects --revs --stdout -q', sha];
+const packNew = (seed) => ["sh", "-c", `{
+  git for-each-ref --format='%(objectname)' refs/remotes/origin refs/tags
+  if git cat-file -e "$0" 2>/dev/null; then echo "^$0"; fi
+} | git pack-objects --revs --stdout -q`, seed || "-"];
+
 export function createGitService({ runtime }) {
   /** Git siempre corre dentro del contenedor: hooks y config del repo no tocan el host. */
   async function git(session, args, { timeoutMs, allowFail = false } = {}) {
@@ -70,7 +86,7 @@ export function createGitService({ runtime }) {
    * comparte los objetos: ni los procesos del workspace ven el token, ni su .git/config, hooks o
    * filtros (que el código del usuario controla) se ejecutan junto a él.
    */
-  async function withToken(session, { username = "x-access-token", token }, url, script, args, timeoutMs) {
+  async function withToken(session, { username = "x-access-token", token }, url, script, args, timeoutMs, transfer) {
     if (typeof token !== "string" || !token || typeof username !== "string" || /[\r\n\0]/.test(token + username)) {
       throw new HttpError(400, "bad_request", "credenciales no válidas");
     }
@@ -81,6 +97,7 @@ export function createGitService({ runtime }) {
         `STUDIO_GIT_USER=${username}`, `STUDIO_GIT_TOKEN=${token}`,
       ],
       timeoutMs,
+      ...transfer,
     }));
   }
 
@@ -101,7 +118,9 @@ export function createGitService({ runtime }) {
   }
 
   async function fetchWithToken(session, credentials, url, refspecs, seed) {
-    const { stdout } = await withToken(session, credentials, url, FETCH, [seed || "-", ...refspecs], 10 * 60_000);
+    const { stdout } = await withToken(
+      session, credentials, url, runtime.sharedDisk ? FETCH : FETCH_PACK, [seed || "-", ...refspecs], 10 * 60_000,
+      { receive: { from: packNew(seed), env: ["GIT_DIR=/tmp/repo"], to: ["git", "index-pack", "--stdin"] } });
     const updates = stdout.split("\n").filter(Boolean).map((line) => {
       const m = /^([0-9a-f]{40,64}) (refs\/(?:remotes\/origin|tags)\/[^\s~^:?*[\\]+)$/.exec(line);
       if (!m) throw new HttpError(422, "git_failed", "referencia remota no admitida");
@@ -205,7 +224,8 @@ export function createGitService({ runtime }) {
       }
       const url = await tokenRemote(session, credentials);
       const sha = (await git(session, ["rev-parse", "--verify", `refs/heads/${branch}^{commit}`])).stdout.trim();
-      await withToken(session, credentials, url, PUSH, [sha, branch], 5 * 60_000);
+      await withToken(session, credentials, url, runtime.sharedDisk ? PUSH : PUSH_PACK, [sha, branch], 5 * 60_000,
+        { send: packCommit(sha) });
       await git(session, ["update-ref", `refs/remotes/origin/${branch}`, sha]);
       await git(session, ["branch", `--set-upstream-to=origin/${branch}`, branch], { allowFail: true });
       return service.status(session);
@@ -228,16 +248,6 @@ export function createGitService({ runtime }) {
       return service.status(session);
     },
   };
-
-  for (const name of ["setup", "push", "pull"]) {
-    const run = service[name];
-    service[name] = (session, body) => {
-      if (body?.credentials && !runtime.isolated) {
-        throw new HttpError(501, "git_credentials_unavailable", "Este servidor aún no admite Git con credenciales");
-      }
-      return run(session, body);
-    };
-  }
 
   // Una operación a la vez por workspace: dos simultáneas chocarían por .git/index.lock.
   const tails = new Map();

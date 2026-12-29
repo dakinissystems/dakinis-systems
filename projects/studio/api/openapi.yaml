@@ -235,6 +235,18 @@ paths:
         default:
           $ref: "#/components/responses/Error"
 
+  /sessions/{sessionId}/runtime/restore:
+    post:
+      tags: [runtime]
+      summary: Recreate a lost remote workspace (410 workspace_lost) from its last backup
+      parameters:
+        - $ref: "#/components/parameters/sessionId"
+      responses:
+        "200":
+          description: Restored; same body as GET runtime
+        default:
+          $ref: "#/components/responses/Error"
+
   /sessions/{sessionId}/terminals:
     get:
       tags: [runtime]

@@ -23,7 +23,10 @@ npm run test:runtime                      # con Docker Desktop e imágenes node-
 - **Railway** (`STUDIO_RUNTIME_BACKEND=railway`): cada workspace es una máquina virtual y sus archivos viven en ella; el
   API solo guarda el índice de revisiones. Un agente ([`agent.py`](../runtime/agent/agent.py)) atiende terminales, LSP, Git
   y archivos por una sola conexión. Tras `STUDIO_IDLE_MINUTES` sin actividad del usuario se cierran las terminales y la
-  máquina se duerme. **Aún sin Git con credenciales ni copia externa de los archivos.**
+  máquina se duerme. Git con token usa otra máquina de un solo uso, que el workspace no puede ver.
+- **Copias** (solo Railway): cada `STUDIO_BACKUP_MINUTES`, al quedar inactivo y al desvincular, el API guarda los archivos en
+  `STUDIO_DATA_DIR/sessions/<id>/backup.tgz`, sin `node_modules`, `.venv`, `venv`, `.next` ni `__pycache__`. Si la máquina se
+  pierde, la API responde `410 workspace_lost` y `POST /v1/sessions/<id>/runtime/restore` la recrea con la última copia.
 - **Terminales**: siguen vivas al desconectarse el cliente. Se pierden si se reinicia el API.
 
 ## Producción

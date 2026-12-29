@@ -130,6 +130,9 @@ export function createRuntimeManager({ config, runtimes, docker }) {
   }
 
   return {
+    /** El workspace y los contenedores de un solo uso montan la misma carpeta. */
+    sharedDisk: true,
+
     /** Crea o arranca el contenedor; las llamadas simultáneas comparten el arranque. */
     async ensure(session) {
       if (session.detachedAt) throw new HttpError(409, "session_detached", "Reactiva el workspace antes de usarlo");

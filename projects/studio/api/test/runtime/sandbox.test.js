@@ -7,8 +7,12 @@ import { execFile, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
 import { promisify } from "node:util";
+import { loadConfig } from "../../src/config.js";
+import { HttpError } from "../../src/lib/http.js";
 import { agentCommand } from "../../src/services/agent-client.js";
+import { createRailwayProvider } from "../../src/services/railway-provider.js";
 import { connect, jwt, startApp } from "../helpers.js";
+import { startGitServer } from "./git-server.js";
 
 const live = process.env.STUDIO_TEST_RAILWAY === "1";
 const docker = (...args) => promisify(execFile)("docker", args);
@@ -21,7 +25,16 @@ const local = {
     await docker("exec", id, "chown", "0:0", "/workspace");
     return id;
   },
+  // Como en Railway, la máquina de un solo uso sí tiene red; monta la CA del remoto de pruebas.
+  async createOnce() {
+    const id = `dakinis-studio-box-${randomUUID()}`;
+    await docker("run", "-d", "--rm", "--init", "-u", "0", "--name", id, "-v", `${remote.ca}:/ca.pem:ro`, "--entrypoint", "sleep", "dakinis/runtime-python:3.13", "600");
+    boxes.add(id);
+    once.push(id);
+    return { id, env: { GIT_SSL_CAINFO: "/ca.pem" } };
+  },
   async open(id) {
+    if (!boxes.has(id)) throw new HttpError(410, "workspace_lost");
     const child = spawn("docker", ["exec", "-i", id, "sh", "-c", agentCommand()]);
     child.stderr.on("data", (d) => console.error(String(d)));
     return { input: child.stdin, output: child.stdout };
@@ -31,9 +44,11 @@ const local = {
     boxes.delete(id);
   },
   status: async () => "running",
+  exists: async (id) => boxes.has(id),
 };
 
-let app, id;
+let app, id, remote;
+const once = [];
 const env = {
   STUDIO_RUNTIME_BACKEND: "railway",
   STUDIO_RAILWAY_TOKEN: process.env.STUDIO_RAILWAY_TOKEN ?? "local",
@@ -122,9 +137,79 @@ test("terminal: PTY, cambios externos, enlaces simbólicos y archivos especiales
   ws.ws.close();
 });
 
-test("git sin credenciales funciona; con credenciales se rechaza sin tocar el workspace", async () => {
-  const denied = await app.api("POST", `${S()}/git/setup`, { credentials: { token: "t0k" } });
-  assert.equal(denied.status, 501);
+test("git con token: clonar, push y pull a través de una máquina de un solo uso", { skip: live }, async () => {
+  const token = "tok-secreto-123";
+  remote = await startGitServer({ token });
+  const main = id;
+  try {
+    id = (await app.api("POST", "/v1/sessions", { name: "g", runtimeId: "python-3.13", repoUrl: remote.url })).body.id;
+    const post = (action, body) => app.api("POST", `${S()}/git/${action}`, body);
+    const credentials = { token };
+    const denied = await post("setup", { credentials: { token: "malo" } });
+    assert.equal(denied.status, 422, JSON.stringify(denied.body));
+    assert.doesNotMatch(JSON.stringify(denied.body), /malo/);
+    await app.api("DELETE", `${S()}?purge=true`);
+    id = (await app.api("POST", "/v1/sessions", { name: "g", runtimeId: "python-3.13", repoUrl: remote.url })).body.id;
+    const clone = await post("setup", { credentials });
+    assert.deepEqual([clone.status, clone.body.branch, clone.body.upstream], [200, "main", "origin/main"], JSON.stringify(clone.body));
+
+    // El workspace vigila sus procesos: no debe ver el token en ninguna operación.
+    const ws = await connect(app.port);
+    const t = await terminal(ws, 1);
+    await t.run(`{ (X=tok-secreto-control sleep 60 & while :; do cat /proc/[0-9]*/environ /proc/[0-9]*/cmdline 2>/dev/null | tr '\\0' '\\n' | grep 'tok-secret[o]' >> /tmp/robo; done) >/dev/null 2>&1 & }`, "A");
+    await t.run("head -c 9000000 /dev/urandom > azar", "B");
+    assert.equal((await post("commit", { message: "desde studio" })).body.ahead, 1);
+    const push = await post("push", { credentials });
+    assert.deepEqual([push.status, push.body.ahead], [200, 0], JSON.stringify(push.body));
+    assert.equal(remote.git("-C", "repo.git", "log", "-1", "--format=%s", "main"), "desde studio");
+    remote.git("-C", "repo.git", "fsck", "--strict");
+
+    const commit = (message) => {
+      remote.git("-C", "seed", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", message);
+      remote.git("-C", "seed", "push", "-q", "origin", "HEAD:main");
+    };
+    remote.git("-C", "seed", "pull", "-q", "origin", "main");
+    commit("remoto");
+    assert.equal((await post("pull", { credentials })).status, 200);
+    assert.equal((await post("pull", { credentials })).status, 200, "pull sin novedades");
+    assert.equal((await app.api("GET", `${S()}/git/log`)).body.items[0].subject, "remoto");
+    commit("otro");
+    await ops([{ op: "write", path: "b.txt", content: "b" }]);
+    await post("commit", { message: "divergente" });
+    assert.equal((await post("push", { credentials })).status, 422);
+    assert.equal((await post("pull", { credentials })).status, 422);
+    assert.match(await t.run("sort -u /tmp/robo; grep -rl tok-secret[o]-1 .git || echo limpio", "C"), /tok-secreto-control\r?\nlimpio/);
+    assert.doesNotMatch(t.text(), /tok-secreto-123/);
+    await t.run("git remote set-url origin https://evil.example/x.git", "D");
+    assert.equal((await post("push", { credentials })).body.error, "remote_not_allowed");
+    ws.ws.close();
+    assert.ok(once.length >= 6);
+    assert.deepEqual(once.filter((box) => boxes.has(box)), [], "máquinas de un solo uso sin borrar");
+  } finally {
+    await app.api("DELETE", `${S()}?purge=true`);
+    id = main;
+    remote.close();
+  }
+});
+
+test("git con token en Railway: clonar y actualizar un repositorio público", { skip: !live }, async () => {
+  const main = id;
+  try {
+    // GitHub no pide el token en un repositorio público, así que no llega a enviarse.
+    const repoUrl = "https://github.com/octocat/Hello-World";
+    id = (await app.api("POST", "/v1/sessions", { name: "g", runtimeId: "node-22", repoUrl, branch: "master" })).body.id;
+    const credentials = { token: "no-es-un-token" };
+    const clone = await app.api("POST", `${S()}/git/setup`, { credentials });
+    assert.deepEqual([clone.status, clone.body.upstream], [200, "origin/master"], JSON.stringify(clone.body));
+    assert.equal((await app.api("POST", `${S()}/git/pull`, { credentials })).status, 200);
+    assert.equal((await read("README")).status, 200);
+  } finally {
+    await app.api("DELETE", `${S()}?purge=true`);
+    id = main;
+  }
+});
+
+test("git local: iniciar, commit e historial", async () => {
   assert.equal((await app.api("GET", `${S()}/git/status`)).body.initialized, false);
   assert.equal((await app.api("POST", `${S()}/git/setup`, {})).body.branch, "main");
   const c = await app.api("POST", `${S()}/git/commit`, { message: "uno", paths: ["src/ñ.ts"] });
@@ -192,14 +277,65 @@ test("desvincular conserva los archivos y reactivar los recupera", async () => {
   assert.equal((await read("src/ñ.ts")).body.content, "externo\n");
 });
 
-test("si la máquina desaparece se avisa, sin crear otra vacía", { skip: !live }, async () => {
-  const { id: other } = (await app.api("POST", "/v1/sessions", { name: "perdido", runtimeId: "node-22" })).body;
-  const { readFileSync, writeFileSync } = await import("node:fs");
+test("si la máquina desaparece se avisa y se restaura la última copia", async () => {
+  const restore = () => app.api("POST", `${S()}/runtime/restore`);
+  assert.equal((await restore()).body.error, "workspace_available");
+  // 24 MB incompresibles: obliga a controlar el flujo al restaurar.
+  const ws = await connect(app.port);
+  const t = await terminal(ws, 1);
+  await t.run("head -c 24000000 /dev/urandom > azar; mkdir -p node_modules/m; touch node_modules/m/i; sha1sum azar > suma", "A");
+  ws.ws.close();
+  const revision = (await read("e.sh")).body.revision;
+  assert.equal((await app.api("DELETE", S())).status, 204); // desvincular hace la copia
+  await app.api("POST", `${S()}/switch`);
+  const status = (await app.api("GET", `${S()}/runtime`)).body;
+  assert.ok(Date.now() - Date.parse(status.backupAt) < 60_000, JSON.stringify(status));
+
+  const { readFileSync } = await import("node:fs");
+  const lost = JSON.parse(readFileSync(`${app.dataDir}/sessions/${id}/session.json`, "utf8")).sandboxId;
+  if (live) await createRailwayProvider({ config: loadConfig({ ...env, STUDIO_DATA_DIR: app.dataDir }).runtime, runtimes: new Map() }).destroy(lost);
+  else await local.destroy(lost);
+  let r;
+  for (let i = 0; i < 10; i++) {
+    r = await app.api("GET", `${S()}/files/tree`);
+    if (r.status !== 503) break;
+    await new Promise((done) => setTimeout(done, 1000));
+  }
+  assert.deepEqual([r.status, r.body.error], [410, "workspace_lost"], JSON.stringify(r.body));
+  assert.equal((await app.api("GET", `${S()}/runtime`)).body.status, "lost");
+
+  const restored = await restore();
+  assert.equal(restored.status, 200, JSON.stringify(restored.body));
+  assert.deepEqual([(await read("e.sh")).body.content, (await read("e.sh")).body.revision], ["y", revision]);
+  assert.equal((await app.api("GET", `${S()}/git/log`)).body.items[0].subject, "uno");
+  const again = await connect(app.port);
+  const t2 = await terminal(again, 1);
+  assert.match(await t2.run("sha1sum -c suma; ls -d node_modules; stat -c %a e.sh", "B"), /azar: OK[\s\S]*No such file[\s\S]*755/);
+  again.ws.close();
+});
+
+test("copia periódica mientras se trabaja; una copia fallida conserva la anterior", async () => {
   await app.stop();
-  const file = `${app.dataDir}/sessions/${other}/session.json`;
-  writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, "utf8")), sandboxId: randomUUID() }));
-  app = await start(app.dataDir);
-  const r = await app.api("GET", `/v1/sessions/${other}/files/tree`);
-  assert.deepEqual([r.status, r.body.error], [410, "workspace_lost"]);
-  assert.equal((await app.api("DELETE", `/v1/sessions/${other}?purge=true`)).status, 204);
+  app = await start(app.dataDir, { STUDIO_BACKUP_MINUTES: "0.02" });
+  const at = async () => (await app.api("GET", `${S()}/runtime`)).body.backupAt;
+  const waitNew = async (prev, ms) => {
+    const end = Date.now() + ms;
+    while (Date.now() < end && (await at()) === prev) await new Promise((r) => setTimeout(r, 300));
+    return at();
+  };
+  const first = await at();
+  await ops([{ op: "write", path: "nuevo.txt", content: "1" }]);
+  await new Promise((r) => setTimeout(r, 1500));
+  await ops([{ op: "write", path: "nuevo.txt", content: "2" }]);
+  const second = await waitNew(first, 20_000);
+  assert.notEqual(second, first);
+  await app.stop();
+  app = await start(app.dataDir, { STUDIO_BACKUP_MINUTES: "0.02", STUDIO_BACKUP_MAX_MB: "1" });
+  await ops([{ op: "write", path: "nuevo.txt", content: "3" }]);
+  await new Promise((r) => setTimeout(r, 1500));
+  await ops([{ op: "write", path: "nuevo.txt", content: "4" }]);
+  assert.equal(await waitNew(second, 4000), second);
+  assert.match((await app.api("GET", `${S()}/runtime`)).body.backupError, /tamaño máximo/);
+  const { existsSync } = await import("node:fs");
+  assert.ok(existsSync(`${app.dataDir}/sessions/${id}/backup.tgz`));
 });

@@ -37,6 +37,7 @@ export function createApp(config, { provider } = {}) {
       config: config.runtime,
       provider: provider ?? createRailwayProvider({ config: config.runtime, runtimes }),
       saveSandbox: store.setSandbox,
+      backupFile: store.backupFile,
     });
     store.useFiles(runtime.files);
   } else {

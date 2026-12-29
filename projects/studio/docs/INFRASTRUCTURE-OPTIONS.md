@@ -79,13 +79,19 @@ la imagen propia, Python, la copia externa, varios usuarios a la vez y la latenc
 
 - **Entorno**: `studio` (`0e121c5a-9a03-4be7-9305-665590c437ee`), vacío, dentro del proyecto `vivacious-fascination`.
   Comparte proyecto con Chat y Mythos, que siguen en `production`.
-- **Hecho**: backend `railway` conectado al API con archivos, revisiones, terminal, LSP y Git sin credenciales. Se activa
-  con `STUDIO_RUNTIME_BACKEND=railway`; por defecto sigue siendo `docker`.
+- **Hecho**: backend `railway` conectado al API con archivos, revisiones, terminal, LSP, Git con y sin token, copias y
+  restauración. Se activa con `STUDIO_RUNTIME_BACKEND=railway`; por defecto sigue siendo `docker`.
 - **Probado en Railway** (`npm run test:railway`): crear la máquina, terminal, diagnósticos de TypeScript, conflictos de
-  revisión, enlaces simbólicos, reinicio del API, corte por inactividad y reactivación. El token de Studio no accede a
-  `production`.
-- **Falta antes de tener usuarios**: copia externa de los archivos, Git con credenciales, cuotas por usuario y límite de
-  gasto. Python en Railway: solo se ha comprobado que la plantilla se construye con sus herramientas.
+  revisión, enlaces simbólicos, reinicio del API, corte por inactividad, reactivación, clonado y actualización de un
+  repositorio público, y restauración tras destruir la máquina. El token de Studio no accede a `production`.
+- **Reposo**: un workspace abandonado con una terminal escribiendo sin parar se durmió a los 173 s de cortar el agente y
+  volvió en 5 s con sus archivos.
+- **Solo probado en local**, con contenedores en lugar de sandboxes: push con token contra un remoto HTTPS de pruebas y
+  que el workspace no pueda leer ese token.
+- **Falta antes de tener usuarios**: cuotas por usuario, límite de gasto en Railway, push contra un repositorio real de
+  GitHub y copia fuera del disco del API. Python en Railway: solo se ha comprobado que la plantilla se construye.
+
+Cada push con token envía el historial completo de la rama a la máquina de un solo uso; con repositorios grandes será lento.
 
 Las plantillas se construyen una vez (20 s Node, 51 s Python); después, crear un workspace tarda unos 3 s. Un mensaje de
 orden no puede pasar de 32 KB, por eso el agente viaja comprimido.
