@@ -12,68 +12,33 @@ updates:
       - dependencies
       - security
 
+  # npm workspaces are covered by their root package.json.
   - package-ecosystem: npm
-    directory: /billing
-    schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 3
-    labels:
-      - dependencies
-      - security
-
-  - package-ecosystem: npm
-    directory: /internal
-    schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 3
-    labels:
-      - dependencies
-      - security
-
-  - package-ecosystem: npm
-    directory: /knowledge
-    schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 3
-    labels:
-      - dependencies
-      - security
-
-  - package-ecosystem: npm
-    directory: /notifications
-    schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 3
-    labels:
-      - dependencies
-      - security
-
-  - package-ecosystem: npm
-    directory: /search
-    schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 3
-    labels:
-      - dependencies
-      - security
-
-  - package-ecosystem: npm
-    directory: /hub
-    schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 3
-    labels:
-      - dependencies
-      - security
-
-  - package-ecosystem: npm
-    directory: /packages
+    directories:
+      - /apps/fitness-platform
+      - /packages
+      - /packages/akoenet-modules
+      - /packages/akoenet-orchestrator
+      - /packages/domain
+      - /packages/payroll
+      - /packages/sdk-auth
+      - /packages/sdk-billing
+      - /packages/sdk-events
+      - /packages/sdk-metrics
+      - /packages/sdk-workspace
+      - /packages/shared-auth
+      - /packages/shared-db
+      - /packages/shared-error
+      - /packages/shared-feature-flags
+      - /packages/shared-foundation
+      - /packages/shared-platform
+      - /packages/shared-validation
+      - /projects/akoenet-media-player/backend
+      - /projects/akoenet-media-player/packages/window-manager
+      - /projects/studio/api
+      - /projects/workspace/packages/addon-sdk
+      - /tools/dakinis-mcp
+      - /tools/dakinis-scout
     schedule:
       interval: weekly
       day: monday
