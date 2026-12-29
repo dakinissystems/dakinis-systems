@@ -39,4 +39,30 @@ function collect(r) {
     r.return(204);
 }
 
-export default {collect};
+// Keep the upstream policy intact except for the known Swagger script directive.
+// Never tag arbitrary inline markup or allow all inline scripts.
+function docs(r) {
+    if (r.status !== 200 || !/^text\/html(?:;|$)/i.test(r.headersOut['Content-Type'] || '')) return;
+    const enforced = 'Content-Security-Policy';
+    const reporting = enforced + '-Report-Only';
+    const policy = r.headersOut[enforced];
+    const directive = /(^|;)(\s*script-src\s+'self')(?=\s*(;|$))/i;
+    if (!policy || policy.includes(',') || !directive.test(policy)) return;
+
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    const nonce = Buffer.from(bytes).toString('base64');
+    const replacement = "$1$2 'nonce-" + nonce + "'";
+    r.headersOut[enforced] = policy.replace(directive, replacement);
+    // Nginx builds may run add_header before or after this filter.
+    if (r.headersOut[reporting]) {
+        r.headersOut[reporting] = r.headersOut[reporting].replace(directive, replacement);
+    } else {
+        r.variables.gateway_csp = r.variables.gateway_csp.replace(directive, replacement);
+    }
+    r.headersOut['Cache-Control'] = 'private, no-store';
+    delete r.headersOut['ETag'];
+    delete r.headersOut['Last-Modified'];
+}
+
+export default {collect, docs};
