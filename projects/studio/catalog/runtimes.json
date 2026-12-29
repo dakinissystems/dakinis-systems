@@ -9,6 +9,10 @@
       "languageIds": ["javascript", "typescript", "jsx", "tsx", "json"],
       "image": "dakinis/runtime-node:22",
       "context": "runtime/node",
+      "sandboxSetup": [
+        "mise use -g node@22",
+        "npm install -g --no-audit --no-fund typescript@5.9.3 typescript-language-server@6.1.0"
+      ],
       "packageManagers": ["npm", "pnpm", "yarn", "bun"],
       "defaultBuild": "npm run build",
       "defaultDev": "npm run dev",
@@ -35,6 +39,11 @@
       "languageIds": ["python"],
       "image": "dakinis/runtime-python:3.13",
       "context": "runtime/python",
+      "sandboxSetup": [
+        "mise use -g python@3.13",
+        "npm install -g --no-audit --no-fund pyright@1.1.414",
+        "pip install --no-cache-dir uv poetry build"
+      ],
       "packageManagers": ["pip", "uv", "poetry"],
       "defaultBuild": "python -m build",
       "defaultDev": "uvicorn main:app --reload",

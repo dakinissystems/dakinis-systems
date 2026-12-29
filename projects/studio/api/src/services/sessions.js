@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { HttpError } from "../lib/http.js";
@@ -19,7 +19,6 @@ export function inferLanguageId(path) {
   return LANGUAGE_BY_EXT[ext] ?? "plaintext";
 }
 
-const sha = (buf) => createHash("sha1").update(buf).digest("hex");
 const readJson = (file) => JSON.parse(readFileSync(file, "utf8"));
 function writeJson(file, value) {
   writeFileSync(`${file}.tmp`, JSON.stringify(value));
@@ -69,7 +68,8 @@ export function branchName(value) {
 /**
  * Sesiones y archivos en disco:
  *   <dataDir>/sessions/<id>/{session,state,index}.json + workspace/ + home/
- * Las operaciones son síncronas: cada petición es atómica respecto a las demás.
+ * Con runtimes remotos el contenido vive en el sandbox (`useFiles`) y aquí solo queda el índice.
+ * Las operaciones de archivos de un mismo workspace se ejecutan de una en una.
  */
 export function createSessionStore({ dataDir, runtimes, maxSessionsPerUser }) {
   const base = join(dataDir, "sessions");
@@ -86,7 +86,18 @@ export function createSessionStore({ dataDir, runtimes, maxSessionsPerUser }) {
   const save = (s) => writeJson(join(dir(s.id), "session.json"), s);
   const loadIndex = (id) => readJson(join(dir(id), "index.json"));
   const saveIndex = (id, index) => writeJson(join(dir(id), "index.json"), index);
-  const publicView = ({ ownerId, ...session }) => session;
+  const publicView = ({ ownerId, sandboxId, ...session }) => session;
+  let files = wfs.createLocalFiles(root);
+  const tails = new Map();
+
+  function exclusive(id, work) {
+    const run = (tails.get(id) ?? Promise.resolve()).then(work);
+    const tail = run.catch(() => {}).then(() => {
+      if (tails.get(id) === tail) tails.delete(id);
+    });
+    tails.set(id, tail);
+    return run;
+  }
 
   function touch(s) {
     s.lastActiveAt = new Date().toISOString();
@@ -104,16 +115,16 @@ export function createSessionStore({ dataDir, runtimes, maxSessionsPerUser }) {
    * Contenido actual y revisión. Los cambios hechos fuera de la API (terminal, git) se
    * detectan por hash y también suben la revisión.
    */
-  function inspect(id, index, path) {
-    const raw = wfs.readRaw(root(id), path);
-    const hash = raw && sha(raw);
+  async function inspect(s, index, path) {
+    const raw = await files.read(s, path);
+    const hash = wfs.contentHash(raw);
     const entry = Object.hasOwn(index.files, path) ? index.files[path] : null;
     if (entry ? entry.hash !== hash : raw) {
       index.files[path] = { rev: (entry?.rev ?? 0) + 1, hash };
       index.dirty = true;
       if (entry) index.revision++;
     }
-    return { raw, revision: raw ? index.files[path].rev : 0 };
+    return { raw, hash, revision: raw ? index.files[path].rev : 0 };
   }
 
   function flush(id, index) {
@@ -128,6 +139,15 @@ export function createSessionStore({ dataDir, runtimes, maxSessionsPerUser }) {
     get: owned,
     view: (user, id) => publicView(owned(user, id)),
     touch,
+    useFiles: (next) => (files = next),
+
+    /** Recuerda qué sandbox contiene los archivos de la sesión. */
+    setSandbox(id, sandboxId) {
+      const s = sessions.get(id);
+      if (!s) throw new HttpError(404, "not_found");
+      s.sandboxId = sandboxId;
+      save(s);
+    },
 
     list(user, { limit, offset, detached = false }) {
       const items = [...sessions.values()]
@@ -178,11 +198,13 @@ export function createSessionStore({ dataDir, runtimes, maxSessionsPerUser }) {
     },
 
     /** Sin `purge` los archivos se conservan y la sesión puede recuperarse con switch. */
-    remove(user, id, { purge }) {
+    async remove(user, id, { purge }) {
       const s = owned(user, id);
       if (purge) {
-        rmSync(dir(id), { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
-        sessions.delete(id);
+        await exclusive(id, () => {
+          rmSync(dir(id), { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+          sessions.delete(id);
+        });
       } else {
         s.detachedAt = new Date().toISOString();
         save(s);
@@ -208,17 +230,21 @@ export function createSessionStore({ dataDir, runtimes, maxSessionsPerUser }) {
       return next;
     },
 
-    tree(user, id, path) {
-      owned(user, id);
-      return { ...wfs.listTree(root(id), path, inferLanguageId), revision: loadIndex(id).revision };
+    async tree(user, id, path) {
+      const tree = await files.tree(owned(user, id), path, inferLanguageId);
+      owned(user, id); // pudo borrarse mientras respondía el sandbox
+      return { ...tree, revision: loadIndex(id).revision };
     },
 
-    read(user, id, path) {
-      owned(user, id);
+    async read(user, id, path) {
       const clean = wfs.splitPath(path).join("/");
-      const index = loadIndex(id);
-      const { raw, revision } = inspect(id, index, clean);
-      flush(id, index);
+      const { raw, revision } = await exclusive(id, async () => {
+        const s = owned(user, id);
+        const index = loadIndex(id);
+        const found = await inspect(s, index, clean);
+        flush(id, index);
+        return found;
+      });
       if (!raw) throw new HttpError(404, "not_found");
       const text = decodeText(raw);
       return {
@@ -236,11 +262,14 @@ export function createSessionStore({ dataDir, runtimes, maxSessionsPerUser }) {
      * la del cuerpo es la del workspace.
      */
     applyOps(user, id, body) {
+      return exclusive(id, () => store.applyOpsNow(user, id, body));
+    },
+
+    async applyOpsNow(user, id, body) {
       const s = owned(user, id);
       if (!Array.isArray(body.ops) || !body.ops.length || body.ops.length > 500) {
         throw new HttpError(400, "bad_request", "ops debe tener entre 1 y 500 operaciones");
       }
-      const dirRoot = root(id);
       const index = loadIndex(id);
       const original = new Map();
       const overlay = new Map(); // path -> string | null
@@ -248,13 +277,13 @@ export function createSessionStore({ dataDir, runtimes, maxSessionsPerUser }) {
       const touched = new Set();
       const conflicts = new Set();
 
-      const load = (path) => {
-        if (!original.has(path)) original.set(path, inspect(id, index, path));
+      const load = async (path) => {
+        if (!original.has(path)) original.set(path, await inspect(s, index, path));
         return original.get(path);
       };
-      const current = (path) => {
+      const current = async (path) => {
         if (overlay.has(path)) return overlay.get(path);
-        const { raw } = load(path);
+        const { raw } = await load(path);
         if (!raw) return null;
         const text = decodeText(raw);
         if (text === null) throw new HttpError(422, "binary_file", `${path} es binario`);
@@ -266,8 +295,8 @@ export function createSessionStore({ dataDir, runtimes, maxSessionsPerUser }) {
           throw new HttpError(400, "bad_request", `la operación ${op.op} debe enviarse sola`);
         }
       };
-      const need = (path) => {
-        const text = current(path);
+      const need = async (path) => {
+        const text = await current(path);
         if (text === null) throw new HttpError(404, "not_found", `${path} no existe`);
         return text;
       };
@@ -290,57 +319,57 @@ export function createSessionStore({ dataDir, runtimes, maxSessionsPerUser }) {
           if (typeof value !== "string") throw new HttpError(400, "bad_request", `${field} requerido`);
           return value;
         };
-        if (op.baseRevision != null && wfs.pathType(dirRoot, source) !== "folder") {
-          if (load(source).revision !== op.baseRevision) {
+        if (op.baseRevision != null && (await files.type(s, source)) !== "folder") {
+          if ((await load(source)).revision !== op.baseRevision) {
             conflicts.add(source);
             continue;
           }
         }
         switch (op.op) {
           case "write":
-            load(source); // rechaza carpetas y registra la revisión previa
+            await load(source); // rechaza carpetas y registra la revisión previa
             put(source, text(op.content, "content"));
             break;
           case "insert": {
-            const prev = need(source);
+            const prev = await need(source);
             const at = int(op.offset, prev.length, "offset");
             put(source, prev.slice(0, at) + text(op.text, "text") + prev.slice(at));
             break;
           }
           case "delete": {
-            const prev = need(source);
+            const prev = await need(source);
             const end = int(op.end, prev.length, "end");
             put(source, prev.slice(0, int(op.start, end, "start")) + prev.slice(end));
             break;
           }
           case "patch":
-            put(source, applyUnifiedDiff(current(source) ?? "", text(op.patch, "patch")));
+            put(source, applyUnifiedDiff((await current(source)) ?? "", text(op.patch, "patch")));
             break;
           case "mkdir":
             structural(op);
             touched.add(source);
-            actions.push(() => wfs.makeDir(dirRoot, source));
+            actions.push(() => files.mkdir(s, source));
             break;
           case "remove":
             structural(op);
-            if (!wfs.pathType(dirRoot, source)) throw new HttpError(404, "not_found", source);
+            if (!(await files.type(s, source))) throw new HttpError(404, "not_found", source);
             touched.add(source);
-            actions.push(() => wfs.removePath(dirRoot, source));
+            actions.push(() => files.remove(s, source));
             break;
           case "rename":
           case "move": {
             structural(op);
             const target = wfs.splitPath(op.to).join("/");
-            if (!wfs.pathType(dirRoot, source)) throw new HttpError(404, "not_found", source);
+            if (!(await files.type(s, source))) throw new HttpError(404, "not_found", source);
             if (target === source || target.startsWith(`${source}/`)) {
               throw new HttpError(400, "bad_request", "destino no válido");
             }
             const caseOnly = target.toLowerCase() === source.toLowerCase();
-            if (!caseOnly && wfs.pathType(dirRoot, target)) {
+            if (!caseOnly && (await files.type(s, target))) {
               throw new HttpError(409, "already_exists", `${target} ya existe`);
             }
             touched.add(source).add(target);
-            actions.push(() => wfs.movePath(dirRoot, source, target));
+            actions.push(() => files.move(s, source, target));
             break;
           }
           case "blob":
@@ -353,29 +382,36 @@ export function createSessionStore({ dataDir, runtimes, maxSessionsPerUser }) {
       if (body.baseRevision != null && body.baseRevision !== index.revision) {
         for (const p of touched) conflicts.add(p);
       }
-      if (conflicts.size) {
+      const rejectConflicts = () => {
+        if (!conflicts.size) return;
         flush(id, index);
         throw new HttpError(409, "revision_conflict", undefined, {
           serverRevision: index.revision,
           conflictingPaths: [...conflicts],
         });
-      }
+      };
+      rejectConflicts();
 
-      for (const act of actions) act();
-      const files = {};
+      for (const act of actions) await act();
+      const writes = [];
       for (const [path, content] of overlay) {
-        const data = Buffer.from(content);
-        wfs.writeRaw(dirRoot, path, data);
+        writes.push({ path, data: Buffer.from(content), expect: (await load(path)).hash });
+      }
+      // La terminal pudo tocar un archivo entre la lectura y la escritura.
+      if (writes.length) for (const path of await files.write(s, writes)) conflicts.add(path);
+      rejectConflicts();
+      const revisions = {};
+      for (const { path, data } of writes) {
         const rev = (index.files[path]?.rev ?? 0) + 1;
-        index.files[path] = { rev, hash: sha(data) };
-        files[path] = rev;
+        index.files[path] = { rev, hash: wfs.contentHash(data) };
+        revisions[path] = rev;
       }
       index.revision++;
       index.dirty = true;
       flush(id, index);
       s.revision++;
       touch(s);
-      return { revision: index.revision, applied: body.ops.length, paths: [...touched], files };
+      return { revision: index.revision, applied: body.ops.length, paths: [...touched], files: revisions };
     },
   };
   return store;

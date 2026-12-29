@@ -229,6 +229,16 @@ export function createGitService({ runtime }) {
     },
   };
 
+  for (const name of ["setup", "push", "pull"]) {
+    const run = service[name];
+    service[name] = (session, body) => {
+      if (body?.credentials && !runtime.isolated) {
+        throw new HttpError(501, "git_credentials_unavailable", "Este servidor aún no admite Git con credenciales");
+      }
+      return run(session, body);
+    };
+  }
+
   // Una operación a la vez por workspace: dos simultáneas chocarían por .git/index.lock.
   const tails = new Map();
   const queued = (fn) => (session, ...args) => {

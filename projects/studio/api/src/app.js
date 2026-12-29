@@ -9,13 +9,18 @@ import { createDeployService } from "./services/deploy.js";
 import { createDocker } from "./services/docker.js";
 import { createGitService } from "./services/git.js";
 import { createLspGateway } from "./services/lsp.js";
+import { createRailwayProvider } from "./services/railway-provider.js";
 import { createRuntimeManager } from "./services/runtime.js";
+import { createSandboxRuntime } from "./services/sandbox-runtime.js";
 import { createSessionStore } from "./services/sessions.js";
 import { createTerminalManager } from "./services/terminals.js";
 import { attachWebSocket } from "./ws.js";
 
-/** Monta el servicio completo sin escuchar todavía. */
-export function createApp(config) {
+/**
+ * Monta el servicio completo sin escuchar todavía.
+ * @param {{ provider?: object }} [overrides] proveedor de sandboxes alternativo para pruebas
+ */
+export function createApp(config, { provider } = {}) {
   const catalogs = {
     runtimes: loadCatalogJson(config, "runtimes.json"),
     lsp: loadCatalogJson(config, "lsp-servers.json"),
@@ -26,9 +31,19 @@ export function createApp(config) {
   const store = createSessionStore({
     dataDir: config.dataDir, runtimes, maxSessionsPerUser: config.maxSessionsPerUser,
   });
-  const runtime = createRuntimeManager({
-    config: config.runtime, runtimes, docker: createDocker(config.runtime.socketPath),
-  });
+  let runtime;
+  if (config.runtime.backend === "railway") {
+    runtime = createSandboxRuntime({
+      config: config.runtime,
+      provider: provider ?? createRailwayProvider({ config: config.runtime, runtimes }),
+      saveSandbox: store.setSandbox,
+    });
+    store.useFiles(runtime.files);
+  } else {
+    runtime = createRuntimeManager({
+      config: config.runtime, runtimes, docker: createDocker(config.runtime.socketPath),
+    });
+  }
   const terminals = createTerminalManager({
     runtime,
     maxTerminals: config.runtime.maxTerminals,
@@ -67,6 +82,7 @@ export function createApp(config) {
     server,
     async close() {
       sockets.close();
+      runtime.close();
       await new Promise((resolve) => {
         server.close(resolve);
         server.closeAllConnections();

@@ -79,16 +79,16 @@ la imagen propia, Python, la copia externa, varios usuarios a la vez y la latenc
 
 - **Entorno**: `studio` (`0e121c5a-9a03-4be7-9305-665590c437ee`), vacío, dentro del proyecto `vivacious-fascination`.
   Comparte proyecto con Chat y Mythos, que siguen en `production`.
-- **Hecho**: agente (`runtime/agent/agent.py`) y su cliente (`api/src/services/agent-client.js`), con terminal, cambio de
-  tamaño, ejecución y cierre de procesos. Todavía no están conectados al API. Las pruebas pasan en Docker y en un
-  sandbox de Railway, usando el CLI como canal. Si el API cae sin avisar, el agente termina a los 60 s.
-- **Falta**: canal con token de proyecto, crear y dormir sandboxes desde el API, archivos y revisiones en el agente,
-  Git con credenciales y copia externa.
+- **Hecho**: backend `railway` conectado al API con archivos, revisiones, terminal, LSP y Git sin credenciales. Se activa
+  con `STUDIO_RUNTIME_BACKEND=railway`; por defecto sigue siendo `docker`.
+- **Probado en Railway** (`npm run test:railway`): crear la máquina, terminal, diagnósticos de TypeScript, conflictos de
+  revisión, enlaces simbólicos, reinicio del API, corte por inactividad y reactivación. El token de Studio no accede a
+  `production`.
+- **Falta antes de tener usuarios**: copia externa de los archivos, Git con credenciales, cuotas por usuario y límite de
+  gasto. Python en Railway: solo se ha comprobado que la plantilla se construye con sus herramientas.
 
-Para repetir la prueba contra un sandbox real (en Windows, con la ruta completa a `railway.exe`):
-`STUDIO_AGENT_SHELL='["railway","sandbox","exec","-p","<proyecto>","-e","<entorno>","--id","<id>","--"]' node --test test/runtime/agent.test.js`
-
-En el código, el cambio se concentra en `services/runtime.js`, `services/docker.js` y `lib/workspace-fs.js`.
+Las plantillas se construyen una vez (20 s Node, 51 s Python); después, crear un workspace tarda unos 3 s. Un mensaje de
+orden no puede pasar de 32 KB, por eso el agente viaja comprimido.
 
 ## Fuentes
 

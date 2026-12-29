@@ -9,13 +9,15 @@
     "start": "node src/server.js",
     "test": "node --test \"test/*.test.js\"",
     "test:runtime": "node --test \"test/runtime/*.test.js\"",
-    "runtimes": "node scripts/runtimes.mjs",
+    "test:railway": "node --env-file=.env scripts/test-railway.mjs",
+    "runtimes": "node --env-file-if-exists=.env scripts/runtimes.mjs",
     "health": "node -e \"fetch('http://127.0.0.1:'+(process.env.PORT||4090)+'/v1/health').then(r=>r.json()).then(console.log)\""
   },
   "engines": {
     "node": ">=22.24.0"
   },
   "dependencies": {
+    "railway": "^3.26.0",
     "ws": "^8.23.4"
   }
 }

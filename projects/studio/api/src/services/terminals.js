@@ -51,7 +51,7 @@ export function createTerminalManager({ runtime, maxTerminals, onQuiet }) {
         };
         terminals.set(id, term);
         const decoder = new StringDecoder("utf8");
-        proc.socket.on("data", (chunk) => {
+        proc.onOutput((_stream, chunk) => {
           const data = decoder.write(chunk);
           term.history = (term.history + data).slice(-HISTORY_CHARS);
           for (const l of term.listeners) l({ type: "output", data });
