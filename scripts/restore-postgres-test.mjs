@@ -14,7 +14,8 @@ import { dumpCompatibleUrl, summarizeDatabaseUrl } from "./lib/pg-dump-url.mjs";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, "..");
 const outDir = join(root, "backups", "postgres");
-const container = "dakinis-postgres-restore-test";
+const container = `dakinis-postgres-restore-test-${process.pid}`;
+let started = false;
 const image = "pgvector/pgvector:pg17";
 
 function run(cmd, args, opts = {}) {
@@ -97,7 +98,6 @@ try {
   console.log(`Backup OK (${sizeMb} MB)`);
 
   console.log("=== 2/3 ephemeral Postgres + restore ===");
-  run("docker", ["rm", "-f", container], { allowFail: true, stdio: "ignore" });
   run("docker", [
     "run",
     "-d",
@@ -112,9 +112,10 @@ try {
     image,
   ]);
 
+  started = true;
   let readyOk = false;
   for (let i = 0; i < 30; i++) {
-    const ready = spawnSync("docker", ["exec", container, "pg_isready", "-U", "test", "-d", "restore_test"], {
+    const ready = spawnSync("docker", ["exec", container, "pg_isready", "-h", "127.0.0.1", "-U", "test", "-d", "restore_test"], {
       stdio: "ignore",
     });
     if (ready.status === 0) {
@@ -178,29 +179,9 @@ try {
   ]);
 
   console.log("=== 3/3 verify ===");
-  run("docker", ["exec", container, "psql", "-U", "test", "-d", "restore_test", "-c", "\\dn"]);
-  const count = spawnSync(
-    "docker",
-    [
-      "exec",
-      container,
-      "psql",
-      "-U",
-      "test",
-      "-d",
-      "restore_test",
-      "-tAc",
-      "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public';",
-    ],
-    { encoding: "utf8" }
-  );
-  const tableCount = Number.parseInt(String(count.stdout || "").trim(), 10);
-  console.log("public tables:", tableCount);
-  if (!Number.isFinite(tableCount) || tableCount < 1) {
-    throw new Error("Restore verification failed: no public tables restored");
-  }
-
-  run("docker", ["rm", "-f", container], { allowFail: true, stdio: "ignore" });
+  run("docker", ["cp", join(__dirname, "verify-postgres-restore.sql"), container + ":/tmp/verify.sql"]);
+  run("docker", ["exec", container, "psql", "-X", "-U", "test", "-d", "restore_test",
+    "-v", "ON_ERROR_STOP=1", "-f", "/tmp/verify.sql"]);
 
   for (const f of readdirSync(outDir)) {
     if (f.startsWith("dakinis-restore-test-") && f.endsWith(".sql.gz") && f !== backupName) {
@@ -215,6 +196,7 @@ try {
   console.log("RESTORE_TEST_PASSED");
   console.log("Backup kept at:", join(outDir, backupName));
 } finally {
+  if (started) run("docker", ["rm", "-fv", container], { allowFail: true, stdio: "ignore" });
   try {
     unlinkSync(envFile);
   } catch {
