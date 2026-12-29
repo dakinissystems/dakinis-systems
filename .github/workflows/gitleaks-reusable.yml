@@ -15,6 +15,10 @@ on:
         description: Gitleaks release version
         type: string
         default: "8.24.2"
+      gitleaks_sha256:
+        description: Linux x64 archive SHA-256 (required for non-default versions)
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -32,12 +36,22 @@ jobs:
 
       - name: Install Gitleaks
         env:
+          CUSTOM_SHA256: ${{ inputs.gitleaks_sha256 }}
           GITLEAKS_VERSION: ${{ inputs.gitleaks_version }}
         run: |
           set -euo pipefail
-          curl -sSL \
-            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
-            | tar -xz -C /usr/local/bin gitleaks
+          [[ "$GITLEAKS_VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]] || exit 1
+          if [[ "$GITLEAKS_VERSION" == "8.24.2" ]]; then
+            sha256="fa0500f6b7e41d28791ebc680f5dd9899cd42b58629218a5f041efa899151a8e"
+          else
+            sha256="${CUSTOM_SHA256:?Provide a trusted gitleaks_sha256 for this version}"
+          fi
+          [[ "$sha256" =~ ^[a-fA-F0-9]{64}$ ]] || exit 1
+          archive="$(mktemp)"
+          trap 'rm -f "$archive"' EXIT
+          curl -fsSL --output "$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          printf '%s  %s\n' "$sha256" "$archive" | sha256sum --check -
+          tar -xzf "$archive" -C /usr/local/bin gitleaks
           chmod +x /usr/local/bin/gitleaks
           gitleaks version
 

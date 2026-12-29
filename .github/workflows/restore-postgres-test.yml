@@ -26,8 +26,8 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${DATABASE_URL:-}" ]; then
-            echo "::warning::BACKUP_DATABASE_URL not set — skip restore test."
-            exit 0
+            echo "::error::BACKUP_DATABASE_URL is required."
+            exit 1
           fi
 
           # GitHub Actions often lacks IPv6; rewrite db.*.supabase.co → session pooler :5432
@@ -53,18 +53,21 @@ jobs:
                 | gzip -c > /out/backup.sql.gz
               ls -lh /out/backup.sql.gz'
 
-          docker run -d --name pg-restore-test \
+          gzip -t backup.sql.gz
+          docker run -d --network none --name pg-restore-test \
             -e POSTGRES_PASSWORD=test \
             -e POSTGRES_USER=test \
             -e POSTGRES_DB=restore_test \
             "$PG_IMAGE"
 
+          trap 'docker rm -fv pg-restore-test' EXIT
           for i in $(seq 1 30); do
-            if docker exec pg-restore-test pg_isready -U test -d restore_test >/dev/null 2>&1; then
+            if docker exec pg-restore-test pg_isready -h 127.0.0.1 -U test -d restore_test >/dev/null 2>&1; then
               break
             fi
             sleep 2
           done
+          docker exec pg-restore-test pg_isready -h 127.0.0.1 -U test -d restore_test
 
           # Stub Supabase roles referenced by GRANT/RLS (same as scripts/restore-postgres-test.mjs).
           # Vanilla pgvector images do not ship anon/authenticated/service_role/….
@@ -80,6 +83,5 @@ jobs:
           gunzip -c backup.sql.gz \
             | grep -vE 'EXTENSION.*(supabase_vault|pg_graphql|pg_net|wrappers|pgsodium|pgjwt|pg_stat_statements)' \
             | docker exec -i pg-restore-test psql -U test -d restore_test -v ON_ERROR_STOP=1
-          docker exec pg-restore-test psql -U test -d restore_test -c '\dn'
-          docker rm -f pg-restore-test
+          docker exec -i pg-restore-test psql -X -U test -d restore_test -v ON_ERROR_STOP=1 < scripts/verify-postgres-restore.sql
           echo "Restore test PASSED."
