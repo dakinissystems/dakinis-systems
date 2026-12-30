@@ -55,11 +55,21 @@ function docs(r) {
     const replacement = "$1$2 'nonce-" + nonce + "'";
     r.headersOut[enforced] = policy.replace(directive, replacement);
     // Nginx builds may run add_header before or after this filter.
-    if (r.headersOut[reporting]) {
-        r.headersOut[reporting] = r.headersOut[reporting].replace(directive, replacement);
-    } else {
-        r.variables.gateway_csp = r.variables.gateway_csp.replace(directive, replacement);
+    const header = r.headersOut[reporting];
+    let reportPolicy = (header || r.variables.gateway_csp).replace(directive, replacement);
+    // Safari 27 desktop reports style-src-attr while Swagger builds SELECTs.
+    // CSP cannot scope attributes by tag. Only relax the known docs rule,
+    // leaving style elements, scripts and every enforced directive unchanged.
+    // Only the docs report-only policy varies. Never use UA detection for enforcement.
+    const ua = r.headersIn['User-Agent'] || '';
+    if (/Macintosh;.*AppleWebKit\/.*Version\/27\.[0-9.]+ Safari\//.test(ua)) {
+        reportPolicy = reportPolicy.replace(
+            /style-src-attr 'unsafe-hashes' 'sha256-[A-Za-z0-9+/=]+';/,
+            "style-src-attr 'unsafe-inline';"
+        );
     }
+    if (header) r.headersOut[reporting] = reportPolicy;
+    else r.variables.gateway_csp = reportPolicy;
     r.headersOut['Cache-Control'] = 'private, no-store';
     delete r.headersOut['ETag'];
     delete r.headersOut['Last-Modified'];
