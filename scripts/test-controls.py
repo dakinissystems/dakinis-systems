@@ -151,9 +151,17 @@ server {
 """.replace("POLICY", policy), encoding="utf8")
         with nginx(routes) as cid:
             nonces = set()
-            for _ in range(2):
+            agents = [
+                ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/27.2 Safari/605.1.15", True),
+                ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/27.2 Safari/605.1.15", True),
+                ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/159.0 Safari/537.36", False),
+                ("Mozilla/5.0 (iPhone; CPU iPhone OS 27_2) AppleWebKit/605.1.15 Version/27.2 Mobile/15E148 Safari/604.1", False),
+                ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/26.1 Safari/605.1.15", False),
+            ]
+            for agent, safari in agents:
                 req = (b"GET /akoenet/docs/?test=1 HTTP/1.1\r\nHost: localhost\r\n"
                        b'If-None-Match: "fixture"\r\nConnection: close\r\n\r\n')
+                req = req.replace(b"Host:", b"User-Agent: " + agent.encode("ascii") + b"\r\nHost:")
                 raw = http_request(cid, req)
                 status, _, rest = raw.partition("\r\n")
                 headers = Parser().parsestr(rest, headersonly=True)
@@ -164,12 +172,15 @@ server {
                 if not match or match[1] in nonces:
                     raise RuntimeError("Expected a fresh 128-bit nonce")
                 nonces.add(match[1])
+                report = DOCS_CSP
+                if safari:
+                    report = re.sub(r"style-src-attr [^;]+;", "style-src-attr 'unsafe-inline';", report)
                 for name, baseline in [("Content-Security-Policy", policy),
-                                       ("Content-Security-Policy-Report-Only", DOCS_CSP)]:
+                                       ("Content-Security-Policy-Report-Only", report)]:
                     expected = baseline.replace("script-src 'self'", "script-src 'self'" + match[0])
                     if headers.get_all(name) != [expected]:
                         raise RuntimeError("Unexpected policy: " + name)
-    print("Swagger nonce and cache checks passed")
+    print("Swagger nonce, cache and Safari report-only checks passed")
 
 
 @contextmanager
