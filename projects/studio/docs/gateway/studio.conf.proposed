@@ -1,0 +1,48 @@
+# PROPUESTA — no la carga el gateway actual. Va dentro del server{} de routes/default.conf.
+# Diseño y motivos: ../GATEWAY-INTEGRATION.md
+#
+# Sin auth_request: Studio valida el JWT (firma, iss, aud, exp) y necesita el usuario, y el
+# WebSocket se autentica en su primer mensaje porque un navegador no puede enviar la cabecera.
+# Sin cabeceras CORS: las pone Studio con su lista de orígenes; duplicarlas rompe al navegador.
+
+set $u_studio studio-api.example.internal;   # host real, pendiente de decidir la infraestructura
+set $p_studio 443;
+
+location = /studio/ws {
+    limit_req zone=public_limit burst=10 nodelay;   # aperturas de conexión, por IP
+
+    proxy_pass https://$u_studio:$p_studio;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $connection_upgrade;
+    proxy_set_header Host $u_studio;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Request-Id $request_id;
+    proxy_ssl_server_name on;
+    proxy_ssl_name $u_studio;
+    proxy_ssl_verify on;
+    proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+
+    proxy_buffering off;
+    proxy_read_timeout 120s;   # Studio hace ping cada 30 s
+    proxy_send_timeout 120s;
+}
+
+location /studio/v1/ {
+    limit_req zone=bff_limit burst=60 nodelay;
+    client_max_body_size 8m;
+
+    proxy_pass https://$u_studio:$p_studio;
+    proxy_http_version 1.1;
+    proxy_set_header Host $u_studio;
+    proxy_set_header Authorization $http_authorization;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Request-Id $request_id;
+    proxy_ssl_server_name on;
+    proxy_ssl_name $u_studio;
+    proxy_ssl_verify on;
+    proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+
+    proxy_connect_timeout 5s;
+    proxy_read_timeout 620s;   # clonar o traer repositorios grandes: límite de 10 min en el API
+}

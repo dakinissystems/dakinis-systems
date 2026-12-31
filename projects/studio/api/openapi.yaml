@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: Dakinis Studio API
-  version: 0.1.0
+  version: 0.2.0
   description: |
-    Facade for Dakinis Studio Cloud — Session Manager, File Sync, catalog.
+    Facade for Dakinis Studio Cloud — sessions, files, Git, terminal, LSP, AI and deploy.
     **Language-agnostic:** paths and ops work for any programming language.
     Auth via Dakinis JWT (platform/auth). Gateway prefix `/studio/v1`.
   contact:
@@ -20,6 +20,10 @@ tags:
   - name: sessions
   - name: files
   - name: catalog
+  - name: runtime
+  - name: git
+  - name: ai
+  - name: deploy
 
 security:
   - bearerAuth: []
@@ -77,15 +81,17 @@ paths:
         - $ref: "#/components/parameters/sessionId"
       responses:
         "200":
+          description: OK
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Session"
     delete:
       tags: [sessions]
-      summary: Detach session (workspace runtime may stay persistent)
+      summary: Detach session and remove its container; files are kept unless purge=true
       parameters:
         - $ref: "#/components/parameters/sessionId"
+        - { name: purge, in: query, schema: { type: boolean, default: false } }
       responses:
         "204":
           description: Detached
@@ -98,6 +104,7 @@ paths:
         - $ref: "#/components/parameters/sessionId"
       responses:
         "200":
+          description: OK
           content:
             application/json:
               schema:
@@ -115,6 +122,7 @@ paths:
               $ref: "#/components/schemas/SessionState"
       responses:
         "200":
+          description: OK
           content:
             application/json:
               schema:
@@ -128,6 +136,7 @@ paths:
         - $ref: "#/components/parameters/sessionId"
       responses:
         "200":
+          description: OK
           content:
             application/json:
               schema:
@@ -146,6 +155,7 @@ paths:
             default: /
       responses:
         "200":
+          description: OK
           content:
             application/json:
               schema:
@@ -168,6 +178,7 @@ paths:
               $ref: "#/components/schemas/FileOpsRequest"
       responses:
         "200":
+          description: OK
           content:
             application/json:
               schema:
@@ -196,10 +207,249 @@ paths:
             type: integer
       responses:
         "200":
+          description: OK
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/FileReadResponse"
+
+  /me:
+    get:
+      tags: [sessions]
+      summary: Current user and enabled features
+      responses:
+        "200":
+          description: OK
+        default:
+          $ref: "#/components/responses/Error"
+
+  /sessions/{sessionId}/runtime:
+    get:
+      tags: [runtime]
+      summary: Workspace container status
+      parameters:
+        - $ref: "#/components/parameters/sessionId"
+      responses:
+        "200":
+          description: OK
+        default:
+          $ref: "#/components/responses/Error"
+
+  /sessions/{sessionId}/runtime/restore:
+    post:
+      tags: [runtime]
+      summary: Recreate a lost remote workspace (410 workspace_lost) from its last backup
+      parameters:
+        - $ref: "#/components/parameters/sessionId"
+      responses:
+        "200":
+          description: Restored; same body as GET runtime
+        default:
+          $ref: "#/components/responses/Error"
+
+  /sessions/{sessionId}/terminals:
+    get:
+      tags: [runtime]
+      summary: Live terminals (open and attach over WebSocket)
+      parameters:
+        - $ref: "#/components/parameters/sessionId"
+      responses:
+        "200":
+          description: OK
+        default:
+          $ref: "#/components/responses/Error"
+
+  /sessions/{sessionId}/git/status:
+    get:
+      tags: [git]
+      summary: Branch, ahead/behind and changed files
+      parameters:
+        - $ref: "#/components/parameters/sessionId"
+      responses:
+        "200":
+          description: OK
+        default:
+          $ref: "#/components/responses/Error"
+
+  /sessions/{sessionId}/git/diff:
+    get:
+      tags: [git]
+      summary: Diff against HEAD
+      parameters:
+        - $ref: "#/components/parameters/sessionId"
+        - { name: path, in: query, required: false, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+        default:
+          $ref: "#/components/responses/Error"
+
+  /sessions/{sessionId}/git/log:
+    get:
+      tags: [git]
+      summary: Recent commits
+      parameters:
+        - $ref: "#/components/parameters/sessionId"
+        - { name: limit, in: query, required: false, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+        default:
+          $ref: "#/components/responses/Error"
+
+  /sessions/{sessionId}/git/branches:
+    get:
+      tags: [git]
+      summary: Local branches
+      parameters:
+        - $ref: "#/components/parameters/sessionId"
+      responses:
+        "200":
+          description: OK
+        default:
+          $ref: "#/components/responses/Error"
+
+  /sessions/{sessionId}/git/setup:
+    post:
+      tags: [git]
+      summary: Clone repoUrl into the empty workspace, or init when there is none
+      parameters:
+        - $ref: "#/components/parameters/sessionId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                credentials: { $ref: "#/components/schemas/GitCredentials" }
+      responses:
+        "200":
+          description: OK
+        default:
+          $ref: "#/components/responses/Error"
+
+  /sessions/{sessionId}/git/checkout:
+    post:
+      tags: [git]
+      summary: Switch or create a branch
+      parameters:
+        - $ref: "#/components/parameters/sessionId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [branch]
+              properties:
+                branch: { type: string }
+                create: { type: boolean }
+      responses:
+        "200":
+          description: OK
+        default:
+          $ref: "#/components/responses/Error"
+
+  /sessions/{sessionId}/git/commit:
+    post:
+      tags: [git]
+      summary: Stage and commit everything, or only paths
+      parameters:
+        - $ref: "#/components/parameters/sessionId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                message: { type: string }
+                paths: { type: array, items: { type: string } }
+      responses:
+        "200":
+          description: OK
+        default:
+          $ref: "#/components/responses/Error"
+
+  /sessions/{sessionId}/git/push:
+    post:
+      tags: [git]
+      summary: Push the current branch to origin
+      parameters:
+        - $ref: "#/components/parameters/sessionId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                credentials: { $ref: "#/components/schemas/GitCredentials" }
+      responses:
+        "200":
+          description: OK
+        default:
+          $ref: "#/components/responses/Error"
+
+  /sessions/{sessionId}/git/pull:
+    post:
+      tags: [git]
+      summary: Fast-forward pull
+      parameters:
+        - $ref: "#/components/parameters/sessionId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                credentials: { $ref: "#/components/schemas/GitCredentials" }
+      responses:
+        "200":
+          description: OK
+        default:
+          $ref: "#/components/responses/Error"
+
+  /sessions/{sessionId}/ai/chat:
+    post:
+      tags: [ai]
+      summary: Chat via dakinis-ai; the server attaches the file at path
+      parameters:
+        - $ref: "#/components/parameters/sessionId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [messages]
+              properties:
+                messages: { type: array, items: { type: object } }
+                path: { type: string }
+      responses:
+        "200":
+          description: OK
+        default:
+          $ref: "#/components/responses/Error"
+
+  /deploy/services:
+    get:
+      tags: [deploy]
+      summary: Allowlisted Railway services and their latest deployment
+      responses:
+        "200":
+          description: OK
+        default:
+          $ref: "#/components/responses/Error"
+
+  /deploy/services/{serviceId}/redeploy:
+    post:
+      tags: [deploy]
+      summary: Redeploy an allowlisted service
+      parameters:
+        - { name: serviceId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+        default:
+          $ref: "#/components/responses/Error"
 
   /catalog/runtimes:
     get:
@@ -208,6 +458,7 @@ paths:
       security: []
       responses:
         "200":
+          description: OK
           content:
             application/json:
               schema:
@@ -220,6 +471,7 @@ paths:
       security: []
       responses:
         "200":
+          description: OK
           content:
             application/json:
               schema:
@@ -231,6 +483,18 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
+
+  responses:
+    Error:
+      description: Error with a stable code in `error`
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error: { type: string }
+              message: { type: string }
 
   parameters:
     sessionId:
@@ -415,18 +679,54 @@ components:
 
     FileOp:
       oneOf:
+        - $ref: "#/components/schemas/OpWrite"
         - $ref: "#/components/schemas/OpPatch"
         - $ref: "#/components/schemas/OpInsert"
         - $ref: "#/components/schemas/OpDelete"
         - $ref: "#/components/schemas/OpRename"
         - $ref: "#/components/schemas/OpMove"
+        - $ref: "#/components/schemas/OpMkdir"
+        - $ref: "#/components/schemas/OpRemove"
         - $ref: "#/components/schemas/OpBlob"
       discriminator:
         propertyName: op
 
+    GitCredentials:
+      type: object
+      description: Used for this request only; never stored
+      required: [token]
+      properties:
+        username: { type: string, default: x-access-token }
+        host: { type: string, default: github.com, description: Only for sessions without repoUrl; the token is sent to no other host }
+        token: { type: string }
+
+    OpWrite:
+      type: object
+      required: [op, path, content]
+      properties:
+        op: { const: write }
+        path: { type: string }
+        content: { type: string }
+        baseRevision: { type: integer, description: 0 means the file must not exist }
+
+    OpMkdir:
+      type: object
+      required: [op, path]
+      properties:
+        op: { const: mkdir }
+        path: { type: string }
+
+    OpRemove:
+      type: object
+      description: Removes a file or folder. Must be the only op in the request.
+      required: [op, path]
+      properties:
+        op: { const: remove }
+        path: { type: string }
+
     OpPatch:
       type: object
-      required: [op, path, baseRevision, patch]
+      required: [op, path, patch]
       properties:
         op:
           const: patch
@@ -436,7 +736,7 @@ components:
           type: integer
         patch:
           type: string
-          description: Unified diff or OT patch — language-agnostic bytes
+          description: Unified diff of a single file; context must match exactly
 
     OpInsert:
       type: object
@@ -448,8 +748,11 @@ components:
           type: string
         offset:
           type: integer
+          description: UTF-16 code units, like the rest of offsets
         text:
           type: string
+        baseRevision:
+          type: integer
 
     OpDelete:
       type: object
@@ -462,6 +765,8 @@ components:
         start:
           type: integer
         end:
+          type: integer
+        baseRevision:
           type: integer
 
     OpRename:
@@ -496,7 +801,7 @@ components:
           type: string
         storageRef:
           type: string
-          description: Dakinis Storage presigned upload id
+          description: Dakinis Storage presigned upload id (not implemented, returns 501)
         mimeType:
           type: string
 
@@ -523,6 +828,10 @@ components:
           type: array
           items:
             type: string
+        files:
+          type: object
+          description: New revision of each written file
+          additionalProperties: { type: integer }
 
     FileOpsConflict:
       type: object
@@ -578,10 +887,14 @@ components:
             type: object
             additionalProperties: true
 
-  # WebSocket (documented; not OpenAPI path)
-  x-websocket:
-    url: wss://api.dakinissystems.com/studio/ws
-    description: |
-      Multiplexed channels: `file:ops`, `terminal`, `logs`, `ai:stream`.
-      Subscribe with `{ "channel", "sessionId", "token" }`.
-      Language-agnostic binary/text frames.
+# WebSocket (documentado aquí; OpenAPI no lo modela)
+x-websocket:
+  url: wss://api.dakinissystems.com/studio/ws
+  description: |
+    JSON. First message `{ "type": "auth", "token" }`, answered with `{ "type": "ready" }`;
+    send it again with a renewed token to keep the connection past its expiry.
+    Then `{ "channel", "type", "sessionId", "reqId"?, ... }`:
+    - `terminal`: open, attach, input, resize, close → opened (with history), output, exit
+    - `lsp`: open (languageId), message, close → opened, message, exit
+    - `file:ops`: subscribe → subscribed, changed
+    Errors: `{ "type": "error", "error", "message", "reqId" }`. Close code 4401 = unauthorized.
